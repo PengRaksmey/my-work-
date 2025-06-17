@@ -50,10 +50,16 @@ const HeaderTop: React.FC<HeaderTopProps> = ({
       extra: "⌘P",
     },
     {
-      key: "3",
+      key: "logout",
       danger: true,
       label: "Logout",
       icon: <LogoutOutlined />,
+      onClick: (e) => {
+        if (e.key === "logout") {
+          localStorage.removeItem("token");
+          window.location.href = "/login";
+        }
+      },
       extra: "⌘L",
     },
   ];

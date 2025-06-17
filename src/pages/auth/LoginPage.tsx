@@ -18,9 +18,10 @@ import {
   Divider,
   Segmented,
   Select,
-  DatePicker,
-  Layout,
+  notification,
 } from "antd";
+import { loginUser } from "../../api/userService";
+import { useNavigate } from "react-router-dom";
 
 const { Title, Text } = Typography;
 interface LoginPageProps {
@@ -41,9 +42,26 @@ const LoginPage: React.FC<LoginPageProps> = ({
     password: string;
     remember?: boolean;
   }
+  const navigate = useNavigate();
 
-  const onFinish = (values: LoginFormValues) => {
-    alert("Received values of form: " + JSON.stringify(values));
+  const onFinish = async (values: LoginFormValues) => {
+    try {
+      await loginUser({
+        login: values.login,
+        password: values.password,
+      });
+      navigate("/"); // Redirect to home
+    } catch (error: any) {
+      const apiError = error?.response?.data;
+      const errorMsg =
+        apiError?.error || // Laravel returns this
+        apiError?.message || // Fallback
+        "An unexpected error occurred";
+      notification.error({
+        message: "Login Failed",
+        description: errorMsg,
+      });
+    }
   };
 
   return (
