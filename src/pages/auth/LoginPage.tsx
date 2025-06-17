@@ -36,8 +36,14 @@ const LoginPage: React.FC<LoginPageProps> = ({
   onLangChange,
   currentLang,
 }) => {
-  const onFinish = (values: any) => {
-    console.log("Received values of form: ", values);
+  interface LoginFormValues {
+    login: string;
+    password: string;
+    remember?: boolean;
+  }
+
+  const onFinish = (values: LoginFormValues) => {
+    alert("Received values of form: " + JSON.stringify(values));
   };
 
   return (
@@ -92,6 +98,7 @@ const LoginPage: React.FC<LoginPageProps> = ({
                 Sign in to continue to your account
               </Text>
 
+              {/* Form Input */}
               <Form
                 name="login"
                 initialValues={{ remember: false }}
@@ -100,15 +107,18 @@ const LoginPage: React.FC<LoginPageProps> = ({
                 onFinish={onFinish}
               >
                 <Form.Item
-                  name="username"
+                  name="login"
                   rules={[
                     {
                       required: true,
-                      message: "Please input your Username!",
+                      message: "Please input your Username or Email!",
                     },
                   ]}
                 >
-                  <Input prefix={<UserOutlined />} placeholder="Username" />
+                  <Input
+                    prefix={<UserOutlined />}
+                    placeholder="Username or Email"
+                  />
                 </Form.Item>
                 <Form.Item
                   name="password"
