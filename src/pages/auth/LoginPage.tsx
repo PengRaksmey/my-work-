@@ -1,0 +1,158 @@
+import React from "react";
+import {
+  LockOutlined,
+  MoonOutlined,
+  SunOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
+import {
+  Button,
+  Checkbox,
+  Form,
+  Input,
+  Flex,
+  Row,
+  Col,
+  Card,
+  Typography,
+  Divider,
+  Segmented,
+  Select,
+  DatePicker,
+  Layout,
+} from "antd";
+
+const { Title, Text } = Typography;
+interface LoginPageProps {
+  onThemeChange: (theme: string) => void;
+  currentTheme: string;
+  onLangChange: (lang: string) => void;
+  currentLang: string;
+}
+
+const LoginPage: React.FC<LoginPageProps> = ({
+  onThemeChange,
+  currentTheme,
+  onLangChange,
+  currentLang,
+}) => {
+  const onFinish = (values: any) => {
+    console.log("Received values of form: ", values);
+  };
+
+  return (
+    <div
+      className="flex items-center justify-center min-h-screen"
+      style={{
+        background: currentTheme === "dark" ? "#444" : "#ddd",
+      }}
+    >
+      <Row justify="center" className="w-full px-4">
+        <Col xs={24} sm={20} md={16} lg={12} xl={10}>
+          <div className="flex items-center justify-center px-4">
+            <Card className="shadow-lg rounded-lg overflow-hidden border-0 w-full max-w-md mx-auto">
+              <div className="text-center mb-6">
+                <div className="flex justify-end mb-10 gap-x-2">
+                  <Segmented
+                    onChange={(value) => {
+                      onThemeChange(value);
+                      localStorage.setItem("appThemeMode", value);
+                    }}
+                    defaultValue={currentTheme}
+                    options={[
+                      { value: "light", icon: <SunOutlined /> },
+                      { value: "dark", icon: <MoonOutlined /> },
+                    ]}
+                  />
+                  <Select
+                    value={currentLang}
+                    className="w-28"
+                    onChange={(value) => {
+                      onLangChange(value);
+                      localStorage.setItem("appLang", value);
+                    }}
+                    options={[
+                      { value: "kmKH", label: "🇰🇭 ខ្មែរ" },
+                      { value: "enUS", label: "🇺🇸 English" },
+                    ]}
+                  />
+                </div>
+                <Title level={2} className="font-semibold">
+                  ប្រព័ន្ធគ្រប់គ្រង
+                </Title>
+                <Text type="secondary">Management System</Text>
+              </div>
+
+              <Divider className="my-4" />
+
+              <Title level={3} className="text-center mb-1">
+                Welcome Back
+              </Title>
+              <Text type="secondary" className="block text-center mb-8">
+                Sign in to continue to your account
+              </Text>
+
+              <Form
+                name="login"
+                initialValues={{ remember: false }}
+                className="w-full mx-auto"
+                layout="vertical"
+                onFinish={onFinish}
+              >
+                <Form.Item
+                  name="username"
+                  rules={[
+                    {
+                      required: true,
+                      message: "Please input your Username!",
+                    },
+                  ]}
+                >
+                  <Input prefix={<UserOutlined />} placeholder="Username" />
+                </Form.Item>
+                <Form.Item
+                  name="password"
+                  rules={[
+                    {
+                      required: true,
+                      message: "Please input your Password!",
+                    },
+                  ]}
+                >
+                  <Input.Password
+                    prefix={<LockOutlined />}
+                    type="password"
+                    placeholder="Password"
+                  />
+                </Form.Item>
+                <Form.Item>
+                  <Flex justify="space-between" align="center">
+                    <Form.Item name="remember" valuePropName="checked" noStyle>
+                      <Checkbox>Remember me</Checkbox>
+                    </Form.Item>
+                    <a href="">Forgot password</a>
+                  </Flex>
+                </Form.Item>
+
+                <Form.Item>
+                  <Button block type="primary" htmlType="submit">
+                    Log in
+                  </Button>
+                </Form.Item>
+              </Form>
+            </Card>
+          </div>
+
+          <div className="text-center mt-6">
+            <Text type="secondary" className="text-sm">
+              © {new Date().getFullYear()} Management System. All rights
+              reserved.
+            </Text>
+          </div>
+        </Col>
+      </Row>
+    </div>
+  );
+};
+
+export default LoginPage;
