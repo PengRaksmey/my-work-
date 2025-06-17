@@ -8,7 +8,7 @@ import {
   Space,
 } from "antd";
 import { Header } from "antd/es/layout/layout";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   AlertOutlined,
   LogoutOutlined,
@@ -18,6 +18,7 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import type { MenuProps } from "antd/lib";
+import { getUserInfo } from "../../api/userService";
 
 interface HeaderTopProps {
   onThemeChange: (theme: string) => void;
@@ -34,10 +35,20 @@ const HeaderTop: React.FC<HeaderTopProps> = ({
   currentLang,
   collapsed,
 }) => {
+  const [user, setUser] = useState<{ username?: string; email?: string }>({});
+
+  useEffect(() => {
+    async function fetchUser() {
+      const data = await getUserInfo();
+      setUser(data);
+    }
+    fetchUser();
+  }, []);
+
   const items: MenuProps["items"] = [
     {
-      key: "1",
-      label: "My Account",
+      key: "email",
+      label: user.email ? `email: ${user.email}` : "",
       disabled: true,
     },
     {
