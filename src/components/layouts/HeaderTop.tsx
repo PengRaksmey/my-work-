@@ -131,7 +131,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({
 
           <Dropdown
             menu={{ items }}
-            placement="bottom"
+            //placement="bottom"
             arrow
             trigger={["click"]}
           >

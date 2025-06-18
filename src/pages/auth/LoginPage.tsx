@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import {
   LockOutlined,
   MoonOutlined,
@@ -18,7 +17,6 @@ import {
   Divider,
   Segmented,
   Select,
-  Alert,
   message,
 } from "antd";
 import { loginUser } from "../../api/userService";

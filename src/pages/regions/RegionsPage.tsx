@@ -1,5 +1,3 @@
-import React from "react";
-
 const RegionsPage = () => {
   return <div>RegionsPage</div>;
 };

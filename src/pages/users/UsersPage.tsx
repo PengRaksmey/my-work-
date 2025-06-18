@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react";
 import { getUsers } from "../../api/userService";
 import { Alert, Table, Tag } from "antd";
+import type { ColumnsType } from "antd/es/table";
+
+type User = {
+  id: number;
+  username: string;
+  email: string;
+  is_active: boolean;
+};
 
 const UsersPage = () => {
-  const [user, setUser] = useState<{
+  const [users, setUsers] = useState<{
     total: number;
-    list: [];
+    list: User[];
     loading: boolean;
     visible: boolean;
   }>({
@@ -14,6 +22,7 @@ const UsersPage = () => {
     loading: true,
     visible: false,
   });
+
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [pagination, setPagination] = useState({
     current: 1,
@@ -24,7 +33,7 @@ const UsersPage = () => {
     try {
       const response = await getUsers();
 
-      setUser((prev) => ({
+      setUsers((prev) => ({
         ...prev,
         total: response.total,
         list: response.data.list,
@@ -41,12 +50,12 @@ const UsersPage = () => {
     fetchUsers();
   }, []);
 
-  const columns = [
+  const columns: ColumnsType<User> = [
     {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (text, record, index) =>
+      render: (_: any, __: User, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
     {
@@ -59,53 +68,17 @@ const UsersPage = () => {
       title: "Email",
       dataIndex: "email",
     },
-    // {
-    //   key: "image",
-    //   title: "Image",
-    //   dataIndex: "image",
-    //   render: (value) =>
-    //     value ? (
-    //       <Image
-    //         src={config.image_path + value}
-    //         width={60}
-    //         height={60}
-    //         alt={value}
-    //         className="object-cover"
-    //       />
-    //     ) : (
-    //       <div className="w-[60px] h-[60px] bg-amber-50"></div>
-    //     ),
-    // },
     {
       key: "is_active",
       title: "Is Active",
       dataIndex: "is_active",
-      render: (value: any) =>
-        value === true ? (
+      render: (value: boolean) =>
+        value ? (
           <Tag color="green">Active</Tag>
         ) : (
           <Tag color="red">Inactive</Tag>
         ),
     },
-    // {
-    //   key: "action",
-    //   title: "Action",
-    //   dataIndex: "action",
-    //   render: (_, data: any) => (
-    //     <div className="flex gap-x-2">
-    //       <Button type="primary" onClick={() => handleBtnEdit(data)}>
-    //         <EditOutlined />
-    //       </Button>
-    //       <Button
-    //         type="primary"
-    //         danger
-    //         //onClick={() => handleBtnDelete(data)}
-    //       >
-    //         <DeleteOutlined />
-    //       </Button>
-    //     </div>
-    //   ),
-    // },
   ];
 
   return (
@@ -114,17 +87,18 @@ const UsersPage = () => {
         <Alert type="error" message={globalError} showIcon className="mb-4" />
       )}
 
-      <h1 className="font-bold">Users: {user.total}</h1>
-      <Table
-        loading={user.loading}
-        dataSource={user.list}
+      <h1 className="font-bold">Users: {users.total}</h1>
+
+      <Table<User>
+        loading={users.loading}
+        dataSource={users.list}
         columns={columns}
         rowKey={(record) => record.id}
         scroll={{ x: "max-content" }}
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
-          total: user.total,
+          total: users.total,
           onChange: (page, pageSize) => {
             setPagination({ current: page, pageSize });
           },
