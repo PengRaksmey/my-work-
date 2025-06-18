@@ -55,7 +55,7 @@ const UsersPage = () => {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (_: any, __: User, index: number) =>
+      render: (_: User, __: User, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
     {
