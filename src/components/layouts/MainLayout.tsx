@@ -150,12 +150,18 @@ const MainLayout: FC<MainLayoutProps> = ({
   const [keyPath, setKeyPath] = useState<string[]>([]);
 
   useEffect(() => {
+    if (!localStorage.getItem("token")) {
+      navigate("/login");
+    }
     const pathKey = location.pathname.replace("/", "") || "/";
     const matchedKeyPath = findKeyPath(items, pathKey);
     if (matchedKeyPath) {
       setKeyPath(matchedKeyPath);
     }
-  }, [location.pathname]);
+  }, [location.pathname, navigate]);
+  if (!localStorage.getItem("token")) {
+    return null; // or a loading spinner
+  }
 
   return (
     <Layout style={{ minHeight: "100vh" }}>

@@ -5,6 +5,11 @@ export const getUsers = async () => {
   return response.data;
 };
 
+export const getUserInfo = async () => {
+  const response = await api.get("/user_info");
+  return response.data;
+};
+
 export const registerUser = async (data: {
   username: string;
   email: string;

@@ -18,9 +18,10 @@ import {
   Divider,
   Segmented,
   Select,
-  DatePicker,
-  Layout,
+  notification,
 } from "antd";
+import { loginUser } from "../../api/userService";
+import { useNavigate } from "react-router-dom";
 
 const { Title, Text } = Typography;
 interface LoginPageProps {
@@ -36,8 +37,31 @@ const LoginPage: React.FC<LoginPageProps> = ({
   onLangChange,
   currentLang,
 }) => {
-  const onFinish = (values: any) => {
-    console.log("Received values of form: ", values);
+  interface LoginFormValues {
+    login: string;
+    password: string;
+    remember?: boolean;
+  }
+  const navigate = useNavigate();
+
+  const onFinish = async (values: LoginFormValues) => {
+    try {
+      await loginUser({
+        login: values.login,
+        password: values.password,
+      });
+      navigate("/"); // Redirect to home
+    } catch (error: any) {
+      const apiError = error?.response?.data;
+      const errorMsg =
+        apiError?.error || // Laravel returns this
+        apiError?.message || // Fallback
+        "An unexpected error occurred";
+      notification.error({
+        message: "Login Failed",
+        description: errorMsg,
+      });
+    }
   };
 
   return (
@@ -92,6 +116,7 @@ const LoginPage: React.FC<LoginPageProps> = ({
                 Sign in to continue to your account
               </Text>
 
+              {/* Form Input */}
               <Form
                 name="login"
                 initialValues={{ remember: false }}
@@ -100,15 +125,18 @@ const LoginPage: React.FC<LoginPageProps> = ({
                 onFinish={onFinish}
               >
                 <Form.Item
-                  name="username"
+                  name="login"
                   rules={[
                     {
                       required: true,
-                      message: "Please input your Username!",
+                      message: "Please input your Username or Email!",
                     },
                   ]}
                 >
-                  <Input prefix={<UserOutlined />} placeholder="Username" />
+                  <Input
+                    prefix={<UserOutlined />}
+                    placeholder="Username or Email"
+                  />
                 </Form.Item>
                 <Form.Item
                   name="password"

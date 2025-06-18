@@ -19,10 +19,10 @@ const api = axios.create({
 
 // Add token to every request (if available)
 api.interceptors.request.use((config) => {
-  //   const token = getToken();
-  //   if (token && config.headers) {
-  //     config.headers.Authorization = `Bearer ${token}`;
-  //   }
+  const token = getToken();
+  if (token && config.headers) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
   return config;
 });
 
