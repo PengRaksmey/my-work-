@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   LockOutlined,
   MoonOutlined,
@@ -18,10 +18,12 @@ import {
   Divider,
   Segmented,
   Select,
-  notification,
+  Alert,
+  message,
 } from "antd";
 import { loginUser } from "../../api/userService";
 import { useNavigate } from "react-router-dom";
+import { mapApiErrorsToForm } from "../../api/mapApiErrors";
 
 const { Title, Text } = Typography;
 interface LoginPageProps {
@@ -43,24 +45,38 @@ const LoginPage: React.FC<LoginPageProps> = ({
     remember?: boolean;
   }
   const navigate = useNavigate();
+  const [form] = Form.useForm();
 
+  // const onFinish = async (values: LoginFormValues) => {
+  //   try {
+  //     await loginUser({
+  //       login: values.login,
+  //       password: values.password,
+  //     });
+  //     navigate("/"); // Redirect to home
+  //   } catch (error: any) {
+  //     const apiError = error?.response?.data;
+  //     const errorMsg =
+  //       apiError?.error || // Laravel returns this
+  //       apiError?.message || // Fallback
+  //       "An unexpected error occurred";
+  //     notification.error({
+  //       message: "Login Failed",
+  //       description: errorMsg,
+  //     });
+  //   }
+  // };
   const onFinish = async (values: LoginFormValues) => {
     try {
-      await loginUser({
-        login: values.login,
-        password: values.password,
-      });
-      navigate("/"); // Redirect to home
-    } catch (error: any) {
-      const apiError = error?.response?.data;
-      const errorMsg =
-        apiError?.error || // Laravel returns this
-        apiError?.message || // Fallback
-        "An unexpected error occurred";
-      notification.error({
-        message: "Login Failed",
-        description: errorMsg,
-      });
+      await loginUser(values);
+      navigate("/");
+    } catch (err: any) {
+      if (err.message) {
+        message.error(err.message); // for <Alert />
+      }
+      if (err.fieldErrors) {
+        form.setFields(mapApiErrorsToForm(err.fieldErrors));
+      }
     }
   };
 
@@ -118,6 +134,7 @@ const LoginPage: React.FC<LoginPageProps> = ({
 
               {/* Form Input */}
               <Form
+                form={form}
                 name="login"
                 initialValues={{ remember: false }}
                 className="w-full mx-auto"

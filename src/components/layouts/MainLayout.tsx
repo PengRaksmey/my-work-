@@ -89,8 +89,8 @@ const items: MenuItem[] = [
     label: "User Management",
     icon: <UsergroupAddOutlined />,
     children: [
-      { key: "user_list", label: "User List" },
-      { key: "role_management", label: "Role Management" },
+      { key: "user_management/users", label: "User List" },
+      { key: "user_management/role_management", label: "Role Management" },
     ],
   },
   {

@@ -10,6 +10,8 @@ import "dayjs/locale/km";
 import RegionsPage from "./pages/regions/RegionsPage";
 import ProvincesPage from "./pages/provinces/ProvincesPage";
 import LoginPage from "./pages/auth/LoginPage";
+import { HappyProvider } from "@ant-design/happy-work-theme";
+import UsersPage from "./pages/users/UsersPage";
 
 function App() {
   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -25,11 +27,11 @@ function App() {
   }, [currentLang, currentTheme]);
 
   const onThemeChange = (theme: string) => {
-    console.log("Theme changed to:", theme);
+    //console.log("Theme changed to:", theme);
     setCurrentTheme(theme);
   };
   const onLangChange = (lang: string) => {
-    console.log("Language changed to:", lang);
+    //console.log("Language changed to:", lang);
     setCurrentLang(lang);
     dayjs.locale(lang);
   };
@@ -49,45 +51,49 @@ function App() {
         theme={themeConfig}
         locale={currentLang === "kmKH" ? kmKH : enUS}
       >
-        <BrowserRouter>
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <MainLayout
-                  onThemeChange={onThemeChange}
-                  currentTheme={currentTheme}
-                  onLangChange={onLangChange}
-                  currentLang={currentLang}
+        <HappyProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <MainLayout
+                    onThemeChange={onThemeChange}
+                    currentTheme={currentTheme}
+                    onLangChange={onLangChange}
+                    currentLang={currentLang}
+                  />
+                }
+              >
+                <Route index element={<OverviewPage />} />
+                {/* User Route */}
+                <Route path="user_management/users" element={<UsersPage />} />
+                <Route
+                  path="school_management/regions"
+                  element={<RegionsPage />}
                 />
-              }
-            >
-              <Route index element={<OverviewPage />} />
-              <Route
-                path="school_management/regions"
-                element={<RegionsPage />}
-              />
-              <Route
-                path="school_management/provinces"
-                element={<ProvincesPage />}
-              />
-              <Route path="*" element={<div>Not Found 404</div>} />
-            </Route>
+                <Route
+                  path="school_management/provinces"
+                  element={<ProvincesPage />}
+                />
+                <Route path="*" element={<div>Not Found 404</div>} />
+              </Route>
 
-            {/* Auth */}
-            <Route
-              path="/login"
-              element={
-                <LoginPage
-                  onThemeChange={onThemeChange}
-                  currentTheme={currentTheme}
-                  onLangChange={onLangChange}
-                  currentLang={currentLang}
-                />
-              }
-            />
-          </Routes>
-        </BrowserRouter>
+              {/* Auth */}
+              <Route
+                path="/login"
+                element={
+                  <LoginPage
+                    onThemeChange={onThemeChange}
+                    currentTheme={currentTheme}
+                    onLangChange={onLangChange}
+                    currentLang={currentLang}
+                  />
+                }
+              />
+            </Routes>
+          </BrowserRouter>
+        </HappyProvider>
       </ConfigProvider>
     </>
   );
