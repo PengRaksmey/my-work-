@@ -3,7 +3,7 @@ import { getUsers } from "../../api/userService";
 import { Alert, Avatar, Image, Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { config } from "../../utils/config";
-import { SyncOutlined, UserOutlined } from "@ant-design/icons";
+import { UserOutlined } from "@ant-design/icons";
 
 type User = {
   id: number;

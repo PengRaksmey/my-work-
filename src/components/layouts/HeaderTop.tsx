@@ -37,24 +37,30 @@ const HeaderTop: React.FC<HeaderTopProps> = ({
   collapsed,
 }) => {
   const [user, setUser] = useState<{
+    id?: number;
+    fullname?: string;
     username?: string;
     email?: string;
-    avatar?: string;
+    phone?: string;
+    gender?: boolean;
+    avatar?: string | null;
+    is_active?: boolean;
+    roles?: string[];
+    permissions?: string[];
   }>({});
 
+  const fetchUser = async () => {
+    const response = await getUserInfo();
+    setUser(response);
+  };
   useEffect(() => {
-    async function fetchUser() {
-      const data = await getUserInfo();
-      setUser(data);
-      console.log(data);
-    }
     fetchUser();
   }, []);
 
   const items: MenuProps["items"] = [
     {
-      key: "email",
-      label: user.email ? `email: ${user.email}` : "",
+      key: "username",
+      label: user.username ? `username: ${user.username}` : "",
       disabled: true,
     },
     {
