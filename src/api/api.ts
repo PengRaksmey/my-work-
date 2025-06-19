@@ -72,9 +72,10 @@
 // export default api;
 
 import axios from "axios";
+import { config } from "../utils/config";
 
 const api = axios.create({
-  baseURL: "http://localhost:8000/api",
+  baseURL: config.base_url,
   headers: {
     Accept: "application/json",
     "Content-Type": "application/json",

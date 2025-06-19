@@ -184,7 +184,7 @@ const MainLayout: FC<MainLayoutProps> = ({
                 currentTheme === "dark" ? "text-white" : ""
               }`}
             >
-              ប្រព័ន្ធគ្រប់គ្រងស្ដង់ដាគំរូ
+              ប្រព័ន្ធគ្រប់គ្រង
             </h2>
           )}
         </div>

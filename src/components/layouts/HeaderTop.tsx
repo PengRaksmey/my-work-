@@ -1,6 +1,7 @@
 import {
   Avatar,
   Dropdown,
+  Image,
   Input,
   Popover,
   Segmented,
@@ -19,6 +20,7 @@ import {
 } from "@ant-design/icons";
 import type { MenuProps } from "antd/lib";
 import { getUserInfo } from "../../api/userService";
+import { config } from "../../utils/config";
 
 interface HeaderTopProps {
   onThemeChange: (theme: string) => void;
@@ -35,12 +37,17 @@ const HeaderTop: React.FC<HeaderTopProps> = ({
   currentLang,
   collapsed,
 }) => {
-  const [user, setUser] = useState<{ username?: string; email?: string }>({});
+  const [user, setUser] = useState<{
+    username?: string;
+    email?: string;
+    avatar?: string;
+  }>({});
 
   useEffect(() => {
     async function fetchUser() {
       const data = await getUserInfo();
       setUser(data);
+      console.log(data);
     }
     fetchUser();
   }, []);
@@ -82,7 +89,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({
       >
         <Space>
           {collapsed && (
-            <h2 className="text-lg font-bold">ប្រព័ន្ធគ្រប់គ្រងស្ដង់ដាគំរូ</h2>
+            <h2 className="text-lg font-bold">ប្រព័ន្ធគ្រប់គ្រង</h2>
           )}
         </Space>
         <div className="w-1/3 flex justify-center items-center">
@@ -137,7 +144,12 @@ const HeaderTop: React.FC<HeaderTopProps> = ({
           >
             <a onClick={(e) => e.preventDefault()}>
               <Space>
-                <Avatar icon={<UserOutlined />} />
+                {/* <img
+                  src={config.avatar_path + user.avatar}
+                  alt="Logo"
+                  className="w-10 h-10 mb-1 object-cover rounded-full"
+                /> */}
+                <Avatar src={config.avatar_path + user?.avatar} size={35} />
               </Space>
             </a>
           </Dropdown>
