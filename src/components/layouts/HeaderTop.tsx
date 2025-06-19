@@ -8,7 +8,7 @@ import {
   Space,
 } from "antd";
 import { Header } from "antd/es/layout/layout";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   AlertOutlined,
   LogoutOutlined,
@@ -18,6 +18,8 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import type { MenuProps } from "antd/lib";
+import { getUserInfo } from "../../api/userService";
+import { config } from "../../utils/config";
 
 interface HeaderTopProps {
   onThemeChange: (theme: string) => void;
@@ -34,10 +36,31 @@ const HeaderTop: React.FC<HeaderTopProps> = ({
   currentLang,
   collapsed,
 }) => {
+  const [user, setUser] = useState<{
+    id?: number;
+    fullname?: string;
+    username?: string;
+    email?: string;
+    phone?: string;
+    gender?: boolean;
+    avatar?: string | null;
+    is_active?: boolean;
+    roles?: string[];
+    permissions?: string[];
+  }>({});
+
+  const fetchUser = async () => {
+    const response = await getUserInfo();
+    setUser(response);
+  };
+  useEffect(() => {
+    fetchUser();
+  }, []);
+
   const items: MenuProps["items"] = [
     {
-      key: "1",
-      label: "My Account",
+      key: "username",
+      label: user.username ? `username: ${user.username}` : "",
       disabled: true,
     },
     {
@@ -71,7 +94,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({
       >
         <Space>
           {collapsed && (
-            <h2 className="text-lg font-bold">ប្រព័ន្ធគ្រប់គ្រងស្ដង់ដាគំរូ</h2>
+            <h2 className="text-lg font-bold">ប្រព័ន្ធគ្រប់គ្រង</h2>
           )}
         </Space>
         <div className="w-1/3 flex justify-center items-center">
@@ -120,13 +143,17 @@ const HeaderTop: React.FC<HeaderTopProps> = ({
 
           <Dropdown
             menu={{ items }}
-            placement="bottom"
+            //placement="bottom"
             arrow
             trigger={["click"]}
           >
             <a onClick={(e) => e.preventDefault()}>
               <Space>
-                <Avatar icon={<UserOutlined />} />
+                {user.avatar ? (
+                  <Avatar src={config.avatar_path + user.avatar} size={35} />
+                ) : (
+                  <Avatar size={35} icon={<UserOutlined />} />
+                )}
               </Space>
             </a>
           </Dropdown>

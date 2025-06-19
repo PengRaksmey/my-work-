@@ -89,8 +89,8 @@ const items: MenuItem[] = [
     label: "User Management",
     icon: <UsergroupAddOutlined />,
     children: [
-      { key: "user_list", label: "User List" },
-      { key: "role_management", label: "Role Management" },
+      { key: "user_management/users", label: "User List" },
+      { key: "user_management/role_management", label: "Role Management" },
     ],
   },
   {
@@ -184,7 +184,7 @@ const MainLayout: FC<MainLayoutProps> = ({
                 currentTheme === "dark" ? "text-white" : ""
               }`}
             >
-              ប្រព័ន្ធគ្រប់គ្រងស្ដង់ដាគំរូ
+              ប្រព័ន្ធគ្រប់គ្រង
             </h2>
           )}
         </div>
