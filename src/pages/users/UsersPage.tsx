@@ -79,6 +79,12 @@ const UsersPage = () => {
       key: "roles",
       title: "Roles",
       dataIndex: "roles",
+      render: (value: string[]) => {
+        const role = value[0]; // handle array
+        if (role === "super_admin") return <Tag color="#108ee9">{role}</Tag>;
+        if (role === "admin") return <Tag color="#87d068">{role}</Tag>;
+        return <Tag color="#f50">{role}</Tag>;
+      },
     },
     {
       key: "phone",
