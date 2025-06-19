@@ -149,7 +149,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({
                   alt="Logo"
                   className="w-10 h-10 mb-1 object-cover rounded-full"
                 /> */}
-                <Avatar src={config.avatar_path + user?.avatar} size={35} />
+                <Avatar src={config.avatar_path + user.avatar} size={35} />
               </Space>
             </a>
           </Dropdown>
