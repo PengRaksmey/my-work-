@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
 import { getUsers } from "../../api/userService";
-import { Alert, Table, Tag } from "antd";
+import { Alert, Avatar, Image, Table, Tag } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import { config } from "../../utils/config";
+import { SyncOutlined, UserOutlined } from "@ant-design/icons";
 
 type User = {
   id: number;
+  fullname: string;
   username: string;
   email: string;
+  password: string;
+  phone: string;
+  avatar: string;
   is_active: boolean;
 };
 
@@ -58,6 +64,7 @@ const UsersPage = () => {
       render: (_: User, __: User, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
+    { key: "fullname", title: "Fullname", dataIndex: "fullname" },
     {
       key: "username",
       title: "Username",
@@ -69,14 +76,47 @@ const UsersPage = () => {
       dataIndex: "email",
     },
     {
+      key: "roles",
+      title: "Roles",
+      dataIndex: "roles",
+    },
+    {
+      key: "phone",
+      title: "Phone number",
+      dataIndex: "phone",
+    },
+    {
+      key: "gender",
+      title: "Gender",
+      dataIndex: "gender",
+      render: (value) => (value == 0 ? "Male" : "Female"),
+    },
+    {
+      key: "avatar",
+      title: "Avatar",
+      dataIndex: "avatar",
+      render: (value) =>
+        value ? (
+          <Image
+            src={config.avatar_path + value}
+            width={60}
+            height={60}
+            alt={value}
+            className="object-cover rounded-full"
+          />
+        ) : (
+          <Avatar size={60} icon={<UserOutlined />} />
+        ),
+    },
+    {
       key: "is_active",
       title: "Is Active",
       dataIndex: "is_active",
       render: (value: boolean) =>
         value ? (
-          <Tag color="green">Active</Tag>
+          <Tag color="success">Active</Tag>
         ) : (
-          <Tag color="red">Inactive</Tag>
+          <Tag color="error">Inactive</Tag>
         ),
     },
   ];

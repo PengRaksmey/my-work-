@@ -138,6 +138,7 @@ const LoginPage: React.FC<LoginPageProps> = ({
                 className="w-full mx-auto"
                 layout="vertical"
                 onFinish={onFinish}
+                requiredMark={true}
               >
                 <Form.Item
                   name="login"

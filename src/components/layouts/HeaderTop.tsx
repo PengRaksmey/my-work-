@@ -1,7 +1,6 @@
 import {
   Avatar,
   Dropdown,
-  Image,
   Input,
   Popover,
   Segmented,
@@ -144,12 +143,11 @@ const HeaderTop: React.FC<HeaderTopProps> = ({
           >
             <a onClick={(e) => e.preventDefault()}>
               <Space>
-                {/* <img
-                  src={config.avatar_path + user.avatar}
-                  alt="Logo"
-                  className="w-10 h-10 mb-1 object-cover rounded-full"
-                /> */}
-                <Avatar src={config.avatar_path + user.avatar} size={35} />
+                {user.avatar ? (
+                  <Avatar src={config.avatar_path + user.avatar} size={35} />
+                ) : (
+                  <Avatar size={35} icon={<UserOutlined />} />
+                )}
               </Space>
             </a>
           </Dropdown>
