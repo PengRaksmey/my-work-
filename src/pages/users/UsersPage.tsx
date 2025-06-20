@@ -5,7 +5,7 @@ import type { ColumnsType } from "antd/es/table";
 import { config } from "../../utils/config";
 import { UserOutlined } from "@ant-design/icons";
 
-type User = {
+type UserType = {
   id: number;
   fullname: string;
   username: string;
@@ -19,7 +19,7 @@ type User = {
 const UsersPage = () => {
   const [users, setUsers] = useState<{
     total: number;
-    list: User[];
+    list: UserType[];
     loading: boolean;
     visible: boolean;
   }>({
@@ -56,12 +56,12 @@ const UsersPage = () => {
     fetchUsers();
   }, []);
 
-  const columns: ColumnsType<User> = [
+  const columns: ColumnsType<UserType> = [
     {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (_: User, __: User, index: number) =>
+      render: (_: UserType, __: UserType, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
     { key: "fullname", title: "Fullname", dataIndex: "fullname" },
@@ -79,12 +79,25 @@ const UsersPage = () => {
       key: "roles",
       title: "Roles",
       dataIndex: "roles",
-      render: (value: string[]) => {
-        const role = value[0]; // handle array
-        if (role === "super_admin") return <Tag color="#108ee9">{role}</Tag>;
-        if (role === "admin") return <Tag color="#87d068">{role}</Tag>;
-        return <Tag color="#f50">{role}</Tag>;
-      },
+      render: (roles: string[]) => (
+        <>
+          {roles.map((role) => {
+            let color = "volcano"; // default color
+
+            if (role === "super_admin") {
+              color = "geekblue";
+            } else if (role === "admin") {
+              color = "green";
+            }
+
+            return (
+              <Tag color={color} key={role}>
+                {role.toUpperCase()}
+              </Tag>
+            );
+          })}
+        </>
+      ),
     },
     {
       key: "phone",
@@ -135,7 +148,7 @@ const UsersPage = () => {
 
       <h1 className="font-bold">Users: {users.total}</h1>
 
-      <Table<User>
+      <Table<UserType>
         loading={users.loading}
         dataSource={users.list}
         columns={columns}
