@@ -11,6 +11,7 @@ import { Header } from "antd/es/layout/layout";
 import React, { useEffect, useState } from "react";
 import {
   AlertOutlined,
+  DesktopOutlined,
   LogoutOutlined,
   MoonOutlined,
   ProfileOutlined,
@@ -170,7 +171,7 @@ interface HeaderTopProps {
   collapsed: boolean;
 }
 const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
-  const { theme, lang, setTheme, setLang } = useAppSettings();
+  const { theme, resolvedTheme, lang, setTheme, setLang } = useAppSettings();
 
   const [user, setUser] = useState<{
     id?: number;
@@ -226,7 +227,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
     <div>
       <Header
         className="flex justify-between"
-        style={{ background: theme === "dark" ? "#1f1f1f" : "#fff" }}
+        style={{ background: resolvedTheme === "dark" ? "#1f1f1f" : "#fff" }}
       >
         <Space>
           {collapsed && (
@@ -244,8 +245,8 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
           <Select
             value={lang}
             className="w-28"
-            onChange={() => {
-              setLang(lang === "en" ? "km" : "en");
+            onChange={(value) => {
+              setLang(value);
             }}
             options={[
               { value: "km", label: "🇰🇭 ខ្មែរ" },
@@ -253,13 +254,14 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
             ]}
           />
           <Segmented
-            onChange={() => {
-              setTheme(theme === "light" ? "dark" : "light");
+            onChange={(value) => {
+              setTheme(value as typeof theme);
             }}
             defaultValue={theme}
             options={[
               { value: "light", icon: <SunOutlined /> },
               { value: "dark", icon: <MoonOutlined /> },
+              { value: "auto", icon: <DesktopOutlined /> },
             ]}
           />
           <Popover

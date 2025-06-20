@@ -377,7 +377,7 @@ const findKeyPath = (items: MenuItem[], targetKey: string): string[] | null => {
 };
 
 const MainLayout: React.FC = () => {
-  const { theme } = useAppSettings();
+  const { resolvedTheme } = useAppSettings();
 
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
@@ -404,7 +404,7 @@ const MainLayout: React.FC = () => {
         collapsible
         collapsed={collapsed}
         onCollapse={setCollapsed}
-        theme={theme}
+        theme={resolvedTheme === "dark" ? "dark" : "light"}
         width={250}
       >
         <div className="demo-logo-vertical flex flex-col items-center justify-center py-4">
@@ -416,7 +416,7 @@ const MainLayout: React.FC = () => {
           {!collapsed && (
             <h2
               className={`text-lg font-bold text-center ${
-                theme === "dark" ? "text-white" : ""
+                resolvedTheme === "dark" ? "text-white" : ""
               }`}
             >
               ប្រព័ន្ធគ្រប់គ្រង
@@ -430,7 +430,7 @@ const MainLayout: React.FC = () => {
           //onOpenChange={(keys) => setKeyPath(keys)}
           mode="inline"
           items={items}
-          theme={theme}
+          theme={resolvedTheme === "dark" ? "dark" : "light"}
           onClick={(e) => {
             navigate(e.key);
             setKeyPath(e.keyPath);
@@ -441,7 +441,7 @@ const MainLayout: React.FC = () => {
         className="dot-background"
         style={
           {
-            "--dot-color": theme === "dark" ? "#444" : "#ddd",
+            "--dot-color": resolvedTheme === "dark" ? "#444" : "#ddd",
           } as React.CSSProperties
         }
       >
@@ -466,7 +466,7 @@ const MainLayout: React.FC = () => {
             style={{
               padding: 24,
               minHeight: 360,
-              background: theme === "dark" ? "#1f1f1f" : "#fff",
+              background: resolvedTheme === "dark" ? "#1f1f1f" : "#fff",
               borderRadius: 8,
             }}
           >
@@ -478,7 +478,7 @@ const MainLayout: React.FC = () => {
           style={
             {
               textAlign: "center",
-              "--dot-color": theme === "dark" ? "#444" : "#ddd",
+              "--dot-color": resolvedTheme === "dark" ? "#444" : "#ddd",
             } as React.CSSProperties
           }
         >
