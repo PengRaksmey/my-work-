@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowDownOutlined, ArrowUpOutlined } from "@ant-design/icons";
-import { Card, Col, Row, Statistic } from "antd";
+import { Calendar, Card, Col, Row, Statistic } from "antd";
 
 const OverviewPage: React.FC = () => (
   <Row gutter={16}>
@@ -28,6 +28,7 @@ const OverviewPage: React.FC = () => (
         />
       </Card>
     </Col>
+    <Calendar />
   </Row>
 );
 
