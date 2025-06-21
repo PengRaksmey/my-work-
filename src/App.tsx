@@ -9,6 +9,8 @@ import LoginPage from "./pages/auth/LoginPage";
 import { HappyProvider } from "@ant-design/happy-work-theme";
 import UsersPage from "./pages/users/UsersPage";
 import { useAppSettings } from "./contexts/useAppSettings";
+import RolePage from "./pages/users/RolePage";
+import PermissionPage from "./pages/users/PermissionPage";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -107,8 +109,19 @@ function App() {
             <Routes>
               <Route path="/" element={<MainLayout />}>
                 <Route index element={<OverviewPage />} />
-                {/* User Route */}
+
+                {/* User Management Routes */}
                 <Route path="user_management/users" element={<UsersPage />} />
+                <Route
+                  path="user_management/role_management"
+                  element={<RolePage />}
+                />
+                <Route
+                  path="user_management/permission_management"
+                  element={<PermissionPage />}
+                />
+
+                {/* School Management Routes */}
                 <Route
                   path="school_management/regions"
                   element={<RegionsPage />}

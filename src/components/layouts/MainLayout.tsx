@@ -329,6 +329,10 @@ const items: MenuItem[] = [
     children: [
       { key: "user_management/users", label: "User List" },
       { key: "user_management/role_management", label: "Role Management" },
+      {
+        key: "user_management/permission_management",
+        label: "Permission Management",
+      },
     ],
   },
   {
