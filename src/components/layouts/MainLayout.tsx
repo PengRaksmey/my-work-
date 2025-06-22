@@ -382,7 +382,6 @@ const findKeyPath = (items: MenuItem[], targetKey: string): string[] | null => {
 
 const MainLayout: React.FC = () => {
   const { resolvedTheme } = useAppSettings();
-
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -405,13 +404,27 @@ const MainLayout: React.FC = () => {
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <Sider
+        // collapsible
+        // collapsed={collapsed}
+        // onCollapse={setCollapsed}
+        // theme={resolvedTheme === "dark" ? "dark" : "light"}
+        // width={250}
         collapsible
         collapsed={collapsed}
         onCollapse={setCollapsed}
+        breakpoint="lg"
+        collapsedWidth={60}
+        onBreakpoint={(broken) => setCollapsed(broken)}
         theme={resolvedTheme === "dark" ? "dark" : "light"}
         width={250}
+        style={{
+          minHeight: "100vh",
+          position: "sticky",
+          top: 0,
+          zIndex: 99,
+        }}
       >
-        <div className="demo-logo-vertical flex flex-col items-center justify-center py-4">
+        {/* <div className="demo-logo-vertical flex flex-col items-center justify-center py-4">
           <img
             src={logo}
             alt="logo"
@@ -420,6 +433,22 @@ const MainLayout: React.FC = () => {
           {!collapsed && (
             <h2
               className={`text-lg font-bold text-center ${
+                resolvedTheme === "dark" ? "text-white" : ""
+              }`}
+            >
+              ប្រព័ន្ធគ្រប់គ្រង
+            </h2>
+          )}
+        </div> */}
+        <div className="demo-logo-vertical flex flex-col items-center justify-center py-4">
+          <img
+            src={logo}
+            alt="logo"
+            className="w-32 h-32 object-contain mb-1"
+          />
+          {!collapsed && (
+            <h2
+              className={`text-base md:text-lg font-bold text-center ${
                 resolvedTheme === "dark" ? "text-white" : ""
               }`}
             >
@@ -456,7 +485,7 @@ const MainLayout: React.FC = () => {
           // currentLang={currentLang}
           collapsed={collapsed}
         />
-        <Content style={{ margin: "0 16px" }}>
+        {/* <Content style={{ margin: "0 16px" }}>
           <Breadcrumb
             style={{ margin: "16px 0" }}
             items={keyPath
@@ -476,8 +505,30 @@ const MainLayout: React.FC = () => {
           >
             <Outlet />
           </div>
+        </Content> */}
+        <Content className="px-2 md:px-4">
+          <Breadcrumb
+            style={{ margin: "16px 0" }}
+            items={keyPath
+              .slice()
+              .reverse()
+              .map((k) => ({
+                title: getLabelFromKey(items, k) || k,
+              }))}
+          />
+          <div
+            className={`
+      p-2 md:p-6
+      min-h-[360px]
+      rounded-lg
+      ${resolvedTheme === "dark" ? "bg-[#1f1f1f]" : "bg-white"}
+      transition-all
+    `}
+          >
+            <Outlet />
+          </div>
         </Content>
-        <Footer
+        {/* <Footer
           className="dot-background"
           style={
             {
@@ -486,8 +537,17 @@ const MainLayout: React.FC = () => {
             } as React.CSSProperties
           }
         >
-          ប្រព័ន្ធគ្រប់គ្រងស្ដង់ដាគំរូ ©{new Date().getFullYear()}{" "}
-          នាយកដ្ឋានបឋមសិក្សា
+          ប្រព័ន្ធគ្រប់គ្រង ©{new Date().getFullYear()} នាយកដ្ឋាន.....
+        </Footer> */}
+        <Footer
+          className="dot-background text-center py-2 md:py-4"
+          style={
+            {
+              "--dot-color": resolvedTheme === "dark" ? "#444" : "#ddd",
+            } as React.CSSProperties
+          }
+        >
+          ប្រព័ន្ធគ្រប់គ្រង ©{new Date().getFullYear()} នាយកដ្ឋាន.....
         </Footer>
       </Layout>
     </Layout>
