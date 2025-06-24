@@ -326,7 +326,7 @@ import {
   SettingOutlined,
 } from "@ant-design/icons";
 import type { MenuProps } from "antd/lib";
-import { getUserInfo } from "../../api/userService";
+import { getUserInfo } from "../../api/authService";
 import { config } from "../../utils/config";
 import { useAppSettings } from "../../contexts/useAppSettings";
 
@@ -436,8 +436,8 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
         )}
       </div>
 
-      {/* Middle section - Search (always visible) */}
-      <div className="flex mx-4 max-w-2xl items-center">
+      {/* Middle section */}
+      <div className="flex mx-4 max-w-2xl items-center w-1/3">
         <Input.Search
           placeholder="Search"
           size="large"

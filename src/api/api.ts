@@ -78,7 +78,7 @@ const api = axios.create({
   baseURL: config.base_url,
   headers: {
     Accept: "application/json",
-    "Content-Type": "application/json",
+    //"Content-Type": "application/json",
   },
 });
 

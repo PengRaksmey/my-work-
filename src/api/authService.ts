@@ -1,10 +1,5 @@
 import api from "./api";
 
-export const getUsers = async () => {
-  const response = await api.get("/users"); // Adjust to your Laravel route
-  return response.data;
-};
-
 export const getUserInfo = async () => {
   const response = await api.get("/user_info");
   return response.data;
