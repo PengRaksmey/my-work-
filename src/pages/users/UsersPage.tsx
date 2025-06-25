@@ -729,6 +729,48 @@
 
 // export default UsersPage;
 
+var __awaiter =
+  (this && this.__awaiter) ||
+  function (thisArg, _arguments, P, generator) {
+    function adopt(value) {
+      return value instanceof P
+        ? value
+        : new P(function (resolve) {
+            resolve(value);
+          });
+    }
+    return new (P || (P = Promise))(function (resolve, reject) {
+      function fulfilled(value) {
+        try {
+          step(generator.next(value));
+        } catch (e) {
+          reject(e);
+        }
+      }
+      function rejected(value) {
+        try {
+          step(generator["throw"](value));
+        } catch (e) {
+          reject(e);
+        }
+      }
+      function step(result) {
+        result.done
+          ? resolve(result.value)
+          : adopt(result.value).then(fulfilled, rejected);
+      }
+      step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+  };
+
+const getBase64 = (file: File) =>
+  new Promise<string | ArrayBuffer | null>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = (error) => reject(error);
+  });
+
 import { useEffect, useState } from "react";
 import {
   Alert,
@@ -763,6 +805,7 @@ import { config } from "../../utils/config";
 import {
   destroyUser,
   getUsers,
+  resetPassword,
   showUser,
   storeUser,
   updateUser,
@@ -797,9 +840,9 @@ interface UserFormValues {
   email: string;
   password: string;
   phone?: string;
-  gender?: number;
+  gender: number;
   avatar?: string;
-  is_active?: number;
+  is_active: number;
   roles: string[];
 }
 
@@ -834,6 +877,16 @@ const UsersPage = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState<UploadFile[]>([]);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewImage, setPreviewImage] = useState("");
+  const handlePreviewImage = (file) =>
+    __awaiter(void 0, void 0, void 0, function* () {
+      if (!file.url && !file.preview) {
+        file.preview = yield getBase64(file.originFileObj);
+      }
+      setPreviewImage(file.url || file.preview);
+      setPreviewOpen(true);
+    });
 
   const fetchUsers = async () => {
     try {
@@ -866,7 +919,7 @@ const UsersPage = () => {
       formData.append("fullname", values.fullname || "");
       formData.append("username", values.username);
       formData.append("email", values.email);
-      formData.append("password", values.password);
+      // formData.append("password", values.password);
       formData.append("phone", values.phone || "");
       formData.append("gender", String(Number(values.gender)));
       formData.append("is_active", String(Number(values.is_active)));
@@ -944,11 +997,6 @@ const UsersPage = () => {
       render: (_: Users, __: Users, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
-    {
-      title: "ID",
-      dataIndex: "id",
-      key: "id",
-    },
     { key: "fullname", title: "Fullname", dataIndex: "fullname" },
     {
       key: "username",
@@ -979,7 +1027,7 @@ const UsersPage = () => {
     },
     {
       key: "phone",
-      title: "Phone number",
+      title: "Phone",
       dataIndex: "phone",
     },
     {
@@ -1272,10 +1320,24 @@ const UsersPage = () => {
                           onChange={(e) => {
                             setFileList(e.fileList);
                           }}
+                          onPreview={handlePreviewImage}
                         >
                           +
                         </Upload>
                       </Form.Item>
+                      {previewImage && (
+                        <Image
+                          wrapperStyle={{ display: "none" }}
+                          preview={{
+                            visible: previewOpen,
+                            onVisibleChange: (visible) =>
+                              setPreviewOpen(visible),
+                            afterOpenChange: (visible) =>
+                              !visible && setPreviewImage(""),
+                          }}
+                          src={previewImage}
+                        />
+                      )}
                     </Col>
                   </Row>
 
@@ -1301,6 +1363,9 @@ const UsersPage = () => {
                         onFinish={async (values) => {
                           // Implement your reset password logic here
                           // Example: await resetPassword(editingId, values.password)
+                          // console.log(values.newPassword);
+                          // return;
+                          await resetPassword(editingId, values.newPassword);
                           messageApi.success("Password reset successfully");
                           onCloseModal();
                         }}

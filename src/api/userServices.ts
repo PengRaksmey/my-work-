@@ -55,3 +55,11 @@ export const destroyUser = async (id: number) => {
   const response = await api.delete(`/users/${id}`);
   return response.data;
 };
+
+export const resetPassword = async (id: number, password: string) => {
+  const response = await api.post(`/users/${id}/reset-password`, {
+    password,
+    password_confirmation: password,
+  });
+  return response.data;
+};
