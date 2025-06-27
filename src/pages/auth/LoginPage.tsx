@@ -1,4 +1,5 @@
 import {
+  DesktopOutlined,
   LockOutlined,
   MoonOutlined,
   SunOutlined,
@@ -19,7 +20,7 @@ import {
   Select,
   message,
 } from "antd";
-import { loginUser } from "../../api/userService";
+import { loginUser } from "../../api/authService";
 import { useNavigate } from "react-router-dom";
 import { mapApiErrorsToForm } from "../../api/mapApiErrors";
 import { useAppSettings } from "../../contexts/useAppSettings";
@@ -210,7 +211,7 @@ const LoginPage: React.FC = () => {
     password: string;
     remember?: boolean;
   }
-  const { theme, lang, setTheme, setLang } = useAppSettings();
+  const { theme, resolvedTheme, lang, setTheme, setLang } = useAppSettings();
 
   const navigate = useNavigate();
   const [form] = Form.useForm();
@@ -234,7 +235,7 @@ const LoginPage: React.FC = () => {
     <div
       className="flex items-center justify-center min-h-screen"
       style={{
-        background: theme === "dark" ? "#444" : "#ddd",
+        background: resolvedTheme === "dark" ? "#444" : "#ddd",
       }}
     >
       {messageContextHolder}
@@ -245,20 +246,22 @@ const LoginPage: React.FC = () => {
               <div className="text-center mb-6">
                 <div className="flex justify-end mb-10 gap-x-2">
                   <Segmented
-                    onChange={() => {
-                      setTheme(theme === "light" ? "dark" : "light");
+                    onChange={(value) => {
+                      setTheme(value as typeof theme);
+                      //localStorage.setItem("appThemeMode", theme);
                     }}
                     defaultValue={theme}
                     options={[
                       { value: "light", icon: <SunOutlined /> },
                       { value: "dark", icon: <MoonOutlined /> },
+                      { value: "auto", icon: <DesktopOutlined /> },
                     ]}
                   />
                   <Select
                     value={lang}
                     className="w-28"
-                    onChange={() => {
-                      setLang(lang === "en" ? "km" : "en");
+                    onChange={(value) => {
+                      setLang(value);
                     }}
                     options={[
                       { value: "km", label: "🇰🇭 ខ្មែរ" },

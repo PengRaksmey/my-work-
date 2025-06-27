@@ -1,20 +1,32 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Form, Input, message, Modal, Table } from "antd";
+import {
+  Alert,
+  AutoComplete,
+  Button,
+  Descriptions,
+  Form,
+  Input,
+  message,
+  Modal,
+  Skeleton,
+  Table,
+} from "antd";
 import type { ColumnsType } from "antd/es/table";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
 import {
   destroyRegion,
   getRegions,
+  showRegion,
   storeRegion,
   updateRegion,
 } from "../../api/regionServices";
 import { mapApiErrorsToForm } from "../../api/mapApiErrors";
 
-type RegionType = {
+interface Regions {
   id: number;
   name: string;
   description: string;
-};
+}
 
 interface RegionFormValues {
   name: string;
@@ -24,13 +36,22 @@ interface RegionFormValues {
 const RegionsPage = () => {
   const [regions, setRegions] = useState<{
     total: number;
-    list: RegionType[];
+    list: Regions[];
     loading: boolean;
     visible: boolean;
   }>({
     total: 0,
     list: [],
     loading: true,
+    visible: false,
+  });
+  const [viewingRegion, setViewingRegion] = useState<{
+    region: Regions | null;
+    loading: boolean;
+    visible: boolean;
+  }>({
+    region: null,
+    loading: false,
     visible: false,
   });
   const [globalError, setGlobalError] = useState<string | null>(null);
@@ -55,6 +76,7 @@ const RegionsPage = () => {
       if (err.message) {
         setGlobalError(err.message);
       }
+      setRegions((prev) => ({ ...prev, loading: true }));
     }
   };
 
@@ -62,9 +84,9 @@ const RegionsPage = () => {
     fetchRegions();
   }, []);
 
+  // Create or Edit Modal
   const [messageApi, messageContextHolder] = message.useMessage();
   const [modalApi, modalContextHolder] = Modal.useModal();
-
   const onFinish = async (values: RegionFormValues) => {
     try {
       const response = editingId
@@ -86,18 +108,43 @@ const RegionsPage = () => {
 
   const onCloseModal = () => {
     form.resetFields();
+    setEditingId(null);
     setRegions((prev) => ({
       ...prev,
       visible: false,
     }));
   };
 
-  const columns: ColumnsType<RegionType> = [
+  // View Modal
+  const onViewRegion = async (region: Regions) => {
+    setViewingRegion({
+      region: null,
+      loading: true,
+      visible: true,
+    });
+    try {
+      const response = await showRegion(region.id);
+      setViewingRegion({
+        region: response.data.region,
+        loading: false,
+        visible: true,
+      });
+    } catch (err: any) {
+      messageApi.error(err.message || "Failed to load details");
+      setViewingRegion({
+        region: null,
+        loading: false,
+        visible: true,
+      });
+    }
+  };
+
+  const columns: ColumnsType<Regions> = [
     {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (_: RegionType, __: RegionType, index: number) =>
+      render: (_: Regions, __: Regions, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
     { key: "name", title: "Name", dataIndex: "name" },
@@ -127,6 +174,14 @@ const RegionsPage = () => {
             }}
           >
             <EditOutlined />
+          </Button>
+          <Button
+            type="default"
+            onClick={() => {
+              onViewRegion(value);
+            }}
+          >
+            <EyeOutlined />
           </Button>
           <Button
             type="primary"
@@ -188,7 +243,7 @@ const RegionsPage = () => {
       </div>
 
       {/* Table */}
-      <Table<RegionType>
+      <Table<Regions>
         loading={regions.loading}
         dataSource={regions.list}
         columns={columns}
@@ -212,16 +267,29 @@ const RegionsPage = () => {
         maskClosable={false}
         footer={null}
       >
-        <Form layout="vertical" onFinish={onFinish} form={form}>
+        <Form
+          layout="vertical"
+          onFinish={onFinish}
+          form={form}
+          onValuesChange={(changed) => {
+            // Clear error for changed field(s)
+            Object.keys(changed).forEach((field) => {
+              const fieldError = form.getFieldError(field);
+              if (fieldError && fieldError.length > 0) {
+                form.setFields([{ name: field, errors: [] }]);
+              }
+            });
+          }}
+        >
           <Form.Item
             label="Name"
             name="name"
             rules={[{ required: true, message: "Please input region!" }]}
           >
-            <Input placeholder="Region" />
+            <AutoComplete placeholder="Region" />
           </Form.Item>
           <Form.Item label="Description" name="description">
-            <Input placeholder="Description" />
+            <Input.TextArea placeholder="Description" />
           </Form.Item>
 
           <Form.Item>
@@ -233,6 +301,51 @@ const RegionsPage = () => {
             </div>
           </Form.Item>
         </Form>
+      </Modal>
+
+      {/* View Modal */}
+      <Modal
+        title="View Region"
+        open={viewingRegion.visible}
+        onCancel={() =>
+          setViewingRegion({
+            region: null,
+            loading: false,
+            visible: false,
+          })
+        }
+        footer={
+          <Button
+            onClick={() =>
+              setViewingRegion((prev) => ({
+                ...prev,
+                visible: false,
+              }))
+            }
+          >
+            Close
+          </Button>
+        }
+      >
+        {viewingRegion.loading ? (
+          <div style={{ textAlign: "center", padding: "24px" }}>
+            <Skeleton />
+          </div>
+        ) : viewingRegion.region ? (
+          <Descriptions column={1} bordered>
+            <Descriptions.Item label="ID">
+              {viewingRegion.region?.id}
+            </Descriptions.Item>
+            <Descriptions.Item label="Name">
+              {viewingRegion.region?.name}
+            </Descriptions.Item>
+            <Descriptions.Item label="Description">
+              {viewingRegion.region?.description}
+            </Descriptions.Item>
+          </Descriptions>
+        ) : (
+          <Alert type="error" message="No data found." />
+        )}
       </Modal>
     </div>
   );
