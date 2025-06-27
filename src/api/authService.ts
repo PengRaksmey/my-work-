@@ -1,7 +1,7 @@
 import api from "./api";
 
-export const getUserInfo = async () => {
-  const response = await api.get("/user_info");
+export const getAuthInfo = async () => {
+  const response = await api.get("/auth_info");
   return response.data;
 };
 

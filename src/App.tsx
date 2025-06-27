@@ -11,6 +11,7 @@ import UsersPage from "./pages/users/UsersPage";
 import { useAppSettings } from "./contexts/useAppSettings";
 import RolesPage from "./pages/users/RolesPage";
 import PermissionsPage from "./pages/users/PermissionsPage";
+import { AuthProvider } from "./contexts/AuthContext.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -103,42 +104,44 @@ function App() {
 
   return (
     <>
-      <ConfigProvider theme={themeConfig} locale={antdLocale}>
-        <HappyProvider>
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<MainLayout />}>
-                <Route index element={<OverviewPage />} />
+      <AuthProvider>
+        <ConfigProvider theme={themeConfig} locale={antdLocale}>
+          <HappyProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/" element={<MainLayout />}>
+                  <Route index element={<OverviewPage />} />
 
-                {/* User Management Routes */}
-                <Route path="user_management/users" element={<UsersPage />} />
-                <Route
-                  path="user_management/role_management"
-                  element={<RolesPage />}
-                />
-                <Route
-                  path="user_management/permission_management"
-                  element={<PermissionsPage />}
-                />
+                  {/* User Management Routes */}
+                  <Route path="user_management/users" element={<UsersPage />} />
+                  <Route
+                    path="user_management/role_management"
+                    element={<RolesPage />}
+                  />
+                  <Route
+                    path="user_management/permission_management"
+                    element={<PermissionsPage />}
+                  />
 
-                {/* School Management Routes */}
-                <Route
-                  path="school_management/regions"
-                  element={<RegionsPage />}
-                />
-                <Route
-                  path="school_management/provinces"
-                  element={<ProvincesPage />}
-                />
-                <Route path="*" element={<div>Not Found 404</div>} />
-              </Route>
+                  {/* School Management Routes */}
+                  <Route
+                    path="school_management/regions"
+                    element={<RegionsPage />}
+                  />
+                  <Route
+                    path="school_management/provinces"
+                    element={<ProvincesPage />}
+                  />
+                  <Route path="*" element={<div>Not Found 404</div>} />
+                </Route>
 
-              {/* Auth */}
-              <Route path="/login" element={<LoginPage />} />
-            </Routes>
-          </BrowserRouter>
-        </HappyProvider>
-      </ConfigProvider>
+                {/* Auth */}
+                <Route path="/login" element={<LoginPage />} />
+              </Routes>
+            </BrowserRouter>
+          </HappyProvider>
+        </ConfigProvider>
+      </AuthProvider>
     </>
   );
 }

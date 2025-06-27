@@ -326,47 +326,50 @@ import {
   SettingOutlined,
 } from "@ant-design/icons";
 import type { MenuProps } from "antd/lib";
-import { getUserInfo } from "../../api/authService";
 import { config } from "../../utils/config";
 import { useAppSettings } from "../../contexts/useAppSettings";
+import { getAuthInfo } from "../../api/authService";
+import { useAuth } from "../../contexts/AuthContext";
 
 const { useBreakpoint } = Grid;
 
+interface AuthInfo {
+  id?: number;
+  fullname?: string;
+  username?: string;
+  email?: string;
+  phone?: string;
+  gender?: boolean;
+  avatar?: string | null;
+  is_active?: boolean;
+  roles?: string[];
+  permissions?: string[];
+}
+
 interface HeaderTopProps {
   collapsed: boolean;
+  //auth: AuthInfo;
 }
 
 const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
   const { theme, resolvedTheme, lang, setTheme, setLang } = useAppSettings();
   const screens = useBreakpoint();
   const [settingsVisible, setSettingsVisible] = useState(false);
-
-  const [user, setUser] = useState<{
-    id?: number;
-    fullname?: string;
-    username?: string;
-    email?: string;
-    phone?: string;
-    gender?: boolean;
-    avatar?: string | null;
-    is_active?: boolean;
-    roles?: string[];
-    permissions?: string[];
-  }>({});
-
-  const fetchUser = async () => {
-    const response = await getUserInfo();
-    setUser(response);
-  };
+  //const [auth, setAuth] = useState<AuthInfo>({});
+  const { auth, setAuth } = useAuth();
 
   useEffect(() => {
-    fetchUser();
+    const fetchAuth = async () => {
+      const response = await getAuthInfo();
+      setAuth(response);
+    };
+    fetchAuth();
   }, []);
 
   const items: MenuProps["items"] = [
     {
       key: "username",
-      label: user.username ? `username: ${user.username}` : "",
+      label: auth.username ? `username: ${auth.username}` : "",
       disabled: true,
     },
     {
@@ -507,8 +510,8 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
         <Dropdown menu={{ items }} arrow trigger={["click"]}>
           <a onClick={(e) => e.preventDefault()}>
             <Space>
-              {user.avatar ? (
-                <Avatar src={config.avatar_path + user.avatar} size={32} />
+              {auth.avatar ? (
+                <Avatar src={config.avatar_path + auth.avatar} size={32} />
               ) : (
                 <Avatar size={32} icon={<UserOutlined />} />
               )}

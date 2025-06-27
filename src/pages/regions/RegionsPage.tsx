@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Alert,
+  AutoComplete,
   Button,
   Descriptions,
   Form,
@@ -21,11 +22,11 @@ import {
 } from "../../api/regionServices";
 import { mapApiErrorsToForm } from "../../api/mapApiErrors";
 
-type RegionType = {
+interface Regions {
   id: number;
   name: string;
   description: string;
-};
+}
 
 interface RegionFormValues {
   name: string;
@@ -35,7 +36,7 @@ interface RegionFormValues {
 const RegionsPage = () => {
   const [regions, setRegions] = useState<{
     total: number;
-    list: RegionType[];
+    list: Regions[];
     loading: boolean;
     visible: boolean;
   }>({
@@ -45,7 +46,7 @@ const RegionsPage = () => {
     visible: false,
   });
   const [viewingRegion, setViewingRegion] = useState<{
-    region: RegionType | null;
+    region: Regions | null;
     loading: boolean;
     visible: boolean;
   }>({
@@ -115,7 +116,7 @@ const RegionsPage = () => {
   };
 
   // View Modal
-  const onViewRegion = async (region: RegionType) => {
+  const onViewRegion = async (region: Regions) => {
     setViewingRegion({
       region: null,
       loading: true,
@@ -138,12 +139,12 @@ const RegionsPage = () => {
     }
   };
 
-  const columns: ColumnsType<RegionType> = [
+  const columns: ColumnsType<Regions> = [
     {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (_: RegionType, __: RegionType, index: number) =>
+      render: (_: Regions, __: Regions, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
     { key: "name", title: "Name", dataIndex: "name" },
@@ -242,7 +243,7 @@ const RegionsPage = () => {
       </div>
 
       {/* Table */}
-      <Table<RegionType>
+      <Table<Regions>
         loading={regions.loading}
         dataSource={regions.list}
         columns={columns}
@@ -285,10 +286,10 @@ const RegionsPage = () => {
             name="name"
             rules={[{ required: true, message: "Please input region!" }]}
           >
-            <Input placeholder="Region" />
+            <AutoComplete placeholder="Region" />
           </Form.Item>
           <Form.Item label="Description" name="description">
-            <Input placeholder="Description" />
+            <Input.TextArea placeholder="Description" />
           </Form.Item>
 
           <Form.Item>

@@ -811,6 +811,7 @@ import {
   updateUser,
 } from "../../api/userServices";
 import type { UploadFile } from "antd/es/upload/interface";
+import { useAuth } from "../../contexts/AuthContext";
 
 interface Roles {
   id: number;
@@ -830,6 +831,7 @@ interface Users {
   gender: number;
   avatar: string;
   is_active: number;
+  updated_at: string;
   roles: Roles[];
 }
 
@@ -887,6 +889,10 @@ const UsersPage = () => {
       setPreviewImage(file.url || file.preview);
       setPreviewOpen(true);
     });
+
+  const { auth } = useAuth();
+  const roles = auth.roles;
+  const permissions = auth.permissions;
 
   const fetchUsers = async () => {
     try {
@@ -1024,17 +1030,6 @@ const UsersPage = () => {
         ) : (
           <Tag color="blue">{roles?.label || roles?.name || roles}</Tag>
         ),
-    },
-    {
-      key: "phone",
-      title: "Phone",
-      dataIndex: "phone",
-    },
-    {
-      key: "gender",
-      title: "Gender",
-      dataIndex: "gender",
-      render: (value) => (value == 0 ? "Male" : "Female"),
     },
     {
       key: "avatar",
@@ -1455,15 +1450,6 @@ const UsersPage = () => {
           </div>
         ) : viewingUser.user ? (
           <Descriptions column={1} bordered>
-            <Descriptions.Item label="ID">
-              {viewingUser.user.id}
-            </Descriptions.Item>
-            <Descriptions.Item label="Fullname">
-              {viewingUser.user?.fullname}
-            </Descriptions.Item>
-            <Descriptions.Item label="Username">
-              {viewingUser.user.username}
-            </Descriptions.Item>
             <Descriptions.Item label="Roles">
               {viewingUser.user.roles.map((r) => (
                 <Tag
@@ -1474,6 +1460,34 @@ const UsersPage = () => {
                   {r.label || r.name}
                 </Tag>
               ))}
+            </Descriptions.Item>
+            <Descriptions.Item label="ID">
+              {viewingUser.user.id}
+            </Descriptions.Item>
+            <Descriptions.Item label="Fullname">
+              {viewingUser.user?.fullname}
+            </Descriptions.Item>
+            <Descriptions.Item label="Username">
+              {viewingUser.user.username}
+            </Descriptions.Item>
+            <Descriptions.Item label="Email">
+              {viewingUser.user.email}
+            </Descriptions.Item>
+            <Descriptions.Item label="Phone">
+              {viewingUser.user.phone}
+            </Descriptions.Item>
+            <Descriptions.Item label="Gender">
+              {!viewingUser.user.gender ? "Male" : "Female"}
+            </Descriptions.Item>
+            <Descriptions.Item label="Is Active">
+              {viewingUser.user.is_active ? (
+                <Tag color="success">Active</Tag>
+              ) : (
+                <Tag color="error">Inactive</Tag>
+              )}
+            </Descriptions.Item>
+            <Descriptions.Item label="Updated At">
+              {viewingUser.user.updated_at}
             </Descriptions.Item>
           </Descriptions>
         ) : (
