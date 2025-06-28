@@ -21,6 +21,8 @@ import {
   updateRegion,
 } from "../../api/regionServices";
 import { mapApiErrorsToForm } from "../../api/mapApiErrors";
+import { useAuth } from "../../contexts/AuthContext";
+import { hasPermission } from "../../utils/authorization";
 
 interface Regions {
   id: number;
@@ -61,6 +63,8 @@ const RegionsPage = () => {
   });
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form] = Form.useForm();
+  const { auth } = useAuth();
+  const permissions = auth?.permissions || [];
 
   const fetchRegions = async () => {
     try {
@@ -159,58 +163,64 @@ const RegionsPage = () => {
       dataIndex: "action",
       render: (_, value) => (
         <div className="flex gap-x-2">
-          <Button
-            type="primary"
-            onClick={() => {
-              setEditingId(value.id);
-              setRegions((prev) => ({
-                ...prev,
-                visible: true,
-              }));
-              form.setFieldsValue({
-                name: value.name,
-                description: value.description,
-              });
-            }}
-          >
-            <EditOutlined />
-          </Button>
-          <Button
-            type="default"
-            onClick={() => {
-              onViewRegion(value);
-            }}
-          >
-            <EyeOutlined />
-          </Button>
-          <Button
-            type="primary"
-            danger
-            onClick={() => {
-              modalApi.confirm({
-                title: "Are you sure you want to delete this region?",
-                content: `${value.name}`,
-                okText: "Yes, Delete",
-                okType: "danger",
-                cancelText: "Cancel",
-                onOk: async () => {
-                  try {
-                    const response = await destroyRegion(value.id);
-                    fetchRegions();
-                    messageApi.success({
-                      content: response.message || "Deleted successfully",
-                    });
-                  } catch (err: any) {
-                    messageApi.error({
-                      content: err.message || "Failed to delete",
-                    });
-                  }
-                },
-              });
-            }}
-          >
-            <DeleteOutlined />
-          </Button>
+          {hasPermission(permissions, "edit-region") && (
+            <Button
+              type="primary"
+              onClick={() => {
+                setEditingId(value.id);
+                setRegions((prev) => ({
+                  ...prev,
+                  visible: true,
+                }));
+                form.setFieldsValue({
+                  name: value.name,
+                  description: value.description,
+                });
+              }}
+            >
+              <EditOutlined />
+            </Button>
+          )}
+          {hasPermission(permissions, "view-region") && (
+            <Button
+              type="default"
+              onClick={() => {
+                onViewRegion(value);
+              }}
+            >
+              <EyeOutlined />
+            </Button>
+          )}
+          {hasPermission(permissions, "delete-region") && (
+            <Button
+              type="primary"
+              danger
+              onClick={() => {
+                modalApi.confirm({
+                  title: "Are you sure you want to delete this region?",
+                  content: `${value.name}`,
+                  okText: "Yes, Delete",
+                  okType: "danger",
+                  cancelText: "Cancel",
+                  onOk: async () => {
+                    try {
+                      const response = await destroyRegion(value.id);
+                      fetchRegions();
+                      messageApi.success({
+                        content: response.message || "Deleted successfully",
+                      });
+                    } catch (err: any) {
+                      messageApi.error({
+                        content: err.message || "Failed to delete",
+                      });
+                    }
+                  },
+                });
+              }}
+            >
+              <DeleteOutlined />
+            </Button>
+          )}
         </div>
       ),
     },
@@ -228,18 +238,20 @@ const RegionsPage = () => {
             <h1 className="font-bold">Regions: {regions.total}</h1>
           )}
         </div>
-        <Button
-          type="primary"
-          onClick={() => {
-            setEditingId(null);
-            setRegions((prev) => ({
-              ...prev,
-              visible: true,
-            }));
-          }}
-        >
-          New
-        </Button>
+        {hasPermission(permissions, "create-region") && (
+          <Button
+            type="primary"
+            onClick={() => {
+              setEditingId(null);
+              setRegions((prev) => ({
+                ...prev,
+                visible: true,
+              }));
+            }}
+          >
+            New
+          </Button>
+        )}
       </div>
 
       {/* Table */}
