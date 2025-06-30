@@ -1363,6 +1363,7 @@ const UsersPage = () => {
                     label: "Reset Password",
                     children: (
                       <Form
+                        form={form}
                         layout="vertical"
                         onFinish={async (values) => {
                           // Implement your reset password logic here
