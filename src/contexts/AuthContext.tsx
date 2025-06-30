@@ -1,5 +1,6 @@
 // contexts/AuthContext.tsx
 import React, { createContext, useContext, useState } from "react";
+import { getAuthInfo } from "../api/authService";
 
 interface AuthInfo {
   id?: number;
@@ -28,6 +29,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [auth, setAuth] = useState<AuthInfo>({});
+
   return (
     <AuthContext.Provider value={{ auth, setAuth }}>
       {children}

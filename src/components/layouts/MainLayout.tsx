@@ -4,6 +4,7 @@ import {
   HomeOutlined,
   PicLeftOutlined,
   PieChartOutlined,
+  SettingOutlined,
   UsergroupAddOutlined,
 } from "@ant-design/icons";
 import { useEffect, useState } from "react";
@@ -12,8 +13,6 @@ import logo from "../../assets/logo.png";
 import { Content, Footer } from "antd/es/layout/layout";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAppSettings } from "../../contexts/useAppSettings";
-import { hasPermission } from "../../utils/authorization";
-import { getAuthInfo } from "../../api/authService";
 import HeaderTop from "./HeaderTop";
 import MenuItem from "antd/es/menu/MenuItem";
 import { useAuth } from "../../contexts/AuthContext";
@@ -50,7 +49,10 @@ const items: MenuItem[] = [
     label: "Infrastructure",
     icon: <HomeOutlined />,
     children: [
-      { key: "classroom_management", label: "Classroom Management" },
+      {
+        key: "classroom_management",
+        label: "Classroom Management",
+      },
       { key: "equipment_management", label: "Equipment Management" },
       { key: "library_management", label: "Library Management" },
     ],
@@ -74,51 +76,114 @@ const items: MenuItem[] = [
     type: "divider",
   },
   {
-    key: "evaluation_management",
-    label: "Evaluation Management",
-    icon: <FormOutlined />,
+    key: "admin_settings",
+    label: "Admin Settings",
+    icon: <SettingOutlined />,
     children: [
-      { key: "standard1", label: "Standard 1" },
-      { key: "standard2", label: "Standard 2" },
-      { key: "standard3", label: "Standard 3" },
-      { key: "standard4", label: "Standard 4" },
-      { key: "standard5", label: "Standard 5" },
+      // Evaluation Management as submenu
+      {
+        key: "evaluation_management",
+        label: "Evaluation Management",
+        type: "group",
+        children: [
+          { key: "standard1", label: "Standard 1" },
+          { key: "standard2", label: "Standard 2" },
+          { key: "standard3", label: "Standard 3" },
+          { key: "standard4", label: "Standard 4" },
+          { key: "standard5", label: "Standard 5" },
+        ],
+      },
+      // User Management as submenu
+      {
+        key: "user_mgt",
+        label: "User Management",
+        type: "group",
+        children: [
+          {
+            key: "user_mgt/users",
+            label: "Users",
+          },
+          {
+            key: "user_mgt/roles",
+            label: "Roles",
+          },
+          {
+            key: "user_mgt/permissions",
+            label: "Permissions",
+          },
+        ],
+      },
+      // School Management as submenu
+      {
+        key: "school_mgt",
+        label: "School Management",
+        type: "group",
+
+        children: [
+          { key: "school_mgt/schools", label: "School List" },
+          {
+            key: "school_mgt/regions",
+            label: "Regions",
+          },
+          { key: "school_mgt/provinces", label: "Provinces" },
+          { key: "districts", label: "Districts" },
+          { key: "clusters", label: "Clusters" },
+        ],
+      },
+      // Add more setting categories as needed...
     ],
   },
-  {
-    key: "user_management",
-    label: "User Management",
-    icon: <UsergroupAddOutlined />,
-    children: [
-      { key: "user_management/users", label: "User List" },
-      {
-        key: "user_management/role_management",
-        label: "Role Management",
-        permission: "access-roles",
-      },
-      {
-        key: "user_management/permission_management",
-        label: "Permission Management",
-        //permission: "access-permissions",
-      },
-    ],
-  },
-  {
-    key: "school_management",
-    label: "School Management",
-    icon: <HomeOutlined />,
-    children: [
-      { key: "school_list", label: "School List" },
-      {
-        key: "school_management/regions",
-        label: "Region Management",
-        permission: "access-regions",
-      },
-      { key: "school_management/provinces", label: "Province Management" },
-      { key: "districts", label: "District Management" },
-      { key: "clusters", label: "Cluster Management" },
-    ],
-  },
+  // {
+  //   key: "evaluation_management",
+  //   label: "Evaluation Management",
+  //   icon: <FormOutlined />,
+  //   children: [
+  //     { key: "standard1", label: "Standard 1" },
+  //     { key: "standard2", label: "Standard 2" },
+  //     { key: "standard3", label: "Standard 3" },
+  //     { key: "standard4", label: "Standard 4" },
+  //     { key: "standard5", label: "Standard 5" },
+  //   ],
+  // },
+  // {
+  //   key: "user_mgt",
+  //   label: "Users",
+  //   icon: <UsergroupAddOutlined />,
+  //   //permission: "access-user-mgt",
+  //   children: [
+  //     {
+  //       key: "user_mgt/users",
+  //       label: "Users",
+  //       //permission: "access-users",
+  //     },
+  //     {
+  //       key: "user_mgt/roles",
+  //       label: "Roles",
+  //       //permission: "access-roles",
+  //     },
+  //     {
+  //       key: "user_mgt/permissions",
+  //       label: "Permissions",
+  //       //permission: "access-permissions",
+  //     },
+  //   ],
+  // },
+  // {
+  //   key: "school_mgt",
+  //   label: "School Management",
+  //   icon: <HomeOutlined />,
+  //   children: [
+  //     { key: "school_list", label: "School List" },
+  //     {
+  //       key: "school_mgt/regions",
+  //       label: "Region Management",
+  //       //permission: "access-regions",
+  //     },
+  //     { key: "school_mgt/provinces", label: "Province Management" },
+  //     { key: "districts", label: "District Management" },
+  //     { key: "clusters", label: "Cluster Management" },
+  //   ],
+  // },
 ];
 
 const getLabelFromKey = (items: MenuItem[], key: string): string | null => {
@@ -160,8 +225,8 @@ const MainLayout: React.FC = () => {
   const [keyPath, setKeyPath] = useState<string[]>([]);
 
   const { auth } = useAuth();
-  const roles = auth.roles;
-  const permissions = auth.permissions;
+  const roles = auth?.roles || [];
+  const permissions = auth?.permissions || [];
 
   useEffect(() => {
     if (!localStorage.getItem("token")) {
@@ -176,10 +241,6 @@ const MainLayout: React.FC = () => {
   if (!localStorage.getItem("token")) {
     return null; // or a loading spinner
   }
-
-  // const filterSiderItems = items.filter(
-  //   (item) => !item.permission || permissions?.includes(item.permission)
-  // );
 
   const filterMenuItems = (
     items: MenuItem[],
@@ -244,8 +305,8 @@ const MainLayout: React.FC = () => {
 
         <Menu
           selectedKeys={[location.pathname.replace("/", "") || "/"]}
-          //openKeys={keyPath}
-          //onOpenChange={(keys) => setKeyPath(keys)}
+          // openKeys={keyPath}
+          // onOpenChange={(keys) => setKeyPath(keys)}
           mode="inline"
           // items={items}
           items={filteredItems}
@@ -287,17 +348,7 @@ const MainLayout: React.FC = () => {
             <Outlet />
           </div>
         </Content>
-        {/* <Footer
-          className="dot-background"
-          style={
-            {
-              textAlign: "center",
-              "--dot-color": resolvedTheme === "dark" ? "#444" : "#ddd",
-            } as React.CSSProperties
-          }
-        >
-          ប្រព័ន្ធគ្រប់គ្រង ©{new Date().getFullYear()} នាយកដ្ឋាន.....
-        </Footer> */}
+
         <Footer
           className="dot-background text-center py-2 md:py-4"
           style={

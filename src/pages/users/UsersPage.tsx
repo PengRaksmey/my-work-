@@ -812,6 +812,7 @@ import {
 } from "../../api/userServices";
 import type { UploadFile } from "antd/es/upload/interface";
 import { useAuth } from "../../contexts/AuthContext";
+import { hasPermission } from "../../utils/authorization";
 
 interface Roles {
   id: number;
@@ -889,10 +890,8 @@ const UsersPage = () => {
       setPreviewImage(file.url || file.preview);
       setPreviewOpen(true);
     });
-
   const { auth } = useAuth();
-  const roles = auth.roles;
-  const permissions = auth.permissions;
+  const permissions = auth?.permissions || [];
 
   const fetchUsers = async () => {
     try {
@@ -1070,75 +1069,83 @@ const UsersPage = () => {
       dataIndex: "action",
       render: (_, value) => (
         <div className="flex gap-x-2">
-          <Button
-            type="primary"
-            onClick={() => {
-              setEditingId(value.id);
-              setUsers((prev) => ({
-                ...prev,
-                visible: true,
-              }));
-              setFileList(
-                value.avatar
-                  ? [
-                      {
-                        uid: String(value.id),
-                        name: value.avatar,
-                        status: "done",
-                        url: config.avatar_path + value.avatar,
-                      } as UploadFile,
-                    ]
-                  : []
-              );
-              form.setFieldsValue({
-                fullname: value.fullname,
-                username: value.username,
-                email: value.email,
-                phone: value.phone,
-                gender: Number(value.gender ?? 0),
-                is_active: Number(value.is_active ?? 1),
-                roles: value.roles ? value.roles.map((r: Roles) => r.name) : [],
-              });
-            }}
-          >
-            <EditOutlined />
-          </Button>
-          <Button
-            type="default"
-            onClick={() => {
-              onViewUser(value);
-            }}
-          >
-            <EyeOutlined />
-          </Button>
-          <Button
-            type="primary"
-            danger
-            onClick={() => {
-              modalApi.confirm({
-                title: "Are you sure you want to delete this user?",
-                content: `${value.username}`,
-                okText: "Yes, Delete",
-                okType: "danger",
-                cancelText: "Cancel",
-                onOk: async () => {
-                  try {
-                    const response = await destroyUser(value.id);
-                    fetchUsers();
-                    messageApi.success({
-                      content: response.message || "Deleted successfully",
-                    });
-                  } catch (err: any) {
-                    messageApi.error({
-                      content: err.message || "Failed to delete",
-                    });
-                  }
-                },
-              });
-            }}
-          >
-            <DeleteOutlined />
-          </Button>
+          {hasPermission(permissions, "edit-user") && (
+            <Button
+              type="primary"
+              onClick={() => {
+                setEditingId(value.id);
+                setUsers((prev) => ({
+                  ...prev,
+                  visible: true,
+                }));
+                setFileList(
+                  value.avatar
+                    ? [
+                        {
+                          uid: String(value.id),
+                          name: value.avatar,
+                          status: "done",
+                          url: config.avatar_path + value.avatar,
+                        } as UploadFile,
+                      ]
+                    : []
+                );
+                form.setFieldsValue({
+                  fullname: value.fullname,
+                  username: value.username,
+                  email: value.email,
+                  phone: value.phone,
+                  gender: Number(value.gender ?? 0),
+                  is_active: Number(value.is_active ?? 1),
+                  roles: value.roles
+                    ? value.roles.map((r: Roles) => r.name)
+                    : [],
+                });
+              }}
+            >
+              <EditOutlined />
+            </Button>
+          )}
+          {hasPermission(permissions, "view-user") && (
+            <Button
+              type="default"
+              onClick={() => {
+                onViewUser(value);
+              }}
+            >
+              <EyeOutlined />
+            </Button>
+          )}
+          {hasPermission(permissions, "delete-user") && (
+            <Button
+              type="primary"
+              danger
+              onClick={() => {
+                modalApi.confirm({
+                  title: "Are you sure you want to delete this user?",
+                  content: `${value.username}`,
+                  okText: "Yes, Delete",
+                  okType: "danger",
+                  cancelText: "Cancel",
+                  onOk: async () => {
+                    try {
+                      const response = await destroyUser(value.id);
+                      fetchUsers();
+                      messageApi.success({
+                        content: response.message || "Deleted successfully",
+                      });
+                    } catch (err: any) {
+                      messageApi.error({
+                        content: err.message || "Failed to delete",
+                      });
+                    }
+                  },
+                });
+              }}
+            >
+              <DeleteOutlined />
+            </Button>
+          )}
         </div>
       ),
     },
@@ -1156,18 +1163,20 @@ const UsersPage = () => {
             <h1 className="font-bold">Users: {users.total}</h1>
           )}
         </div>
-        <Button
-          type="primary"
-          onClick={() => {
-            setEditingId(null);
-            setUsers((prev) => ({
-              ...prev,
-              visible: true,
-            }));
-          }}
-        >
-          New
-        </Button>
+        {hasPermission(permissions, "create-user") && (
+          <Button
+            type="primary"
+            onClick={() => {
+              setEditingId(null);
+              setUsers((prev) => ({
+                ...prev,
+                visible: true,
+              }));
+            }}
+          >
+            New
+          </Button>
+        )}
       </div>
 
       {/* Table */}

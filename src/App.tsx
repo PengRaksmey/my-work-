@@ -69,11 +69,11 @@ import { AuthProvider } from "./contexts/AuthContext.tsx";
 //                 {/* User Route */}
 //                 <Route path="user_management/users" element={<UsersPage />} />
 //                 <Route
-//                   path="school_management/regions"
+//                   path="school_mgt/regions"
 //                   element={<RegionsPage />}
 //                 />
 //                 <Route
-//                   path="school_management/provinces"
+//                   path="school_mgt/provinces"
 //                   element={<ProvincesPage />}
 //                 />
 //                 <Route path="*" element={<div>Not Found 404</div>} />
@@ -113,23 +113,17 @@ function App() {
                   <Route index element={<OverviewPage />} />
 
                   {/* User Management Routes */}
-                  <Route path="user_management/users" element={<UsersPage />} />
+                  <Route path="user_mgt/users" element={<UsersPage />} />
+                  <Route path="user_mgt/roles" element={<RolesPage />} />
                   <Route
-                    path="user_management/role_management"
-                    element={<RolesPage />}
-                  />
-                  <Route
-                    path="user_management/permission_management"
+                    path="user_mgt/permissions"
                     element={<PermissionsPage />}
                   />
 
                   {/* School Management Routes */}
+                  <Route path="school_mgt/regions" element={<RegionsPage />} />
                   <Route
-                    path="school_management/regions"
-                    element={<RegionsPage />}
-                  />
-                  <Route
-                    path="school_management/provinces"
+                    path="school_mgt/provinces"
                     element={<ProvincesPage />}
                   />
                   <Route path="*" element={<div>Not Found 404</div>} />
