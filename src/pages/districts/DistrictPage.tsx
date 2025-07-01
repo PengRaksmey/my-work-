@@ -26,10 +26,18 @@ import {
   updateDistrict,
 } from "../../api/districtServices";
 
+interface Region {
+  id: number;
+  name: string;
+  description: string;
+}
+
 interface Province {
   id: number;
   name: string;
   description: string;
+  region_id: number;
+  region: Region;
 }
 interface District {
   id: number;
@@ -196,6 +204,14 @@ const DistrictPage = () => {
       dataIndex: "province",
       render: (province) => province.name,
       sorter: (a, b) => a.province.name.localeCompare(b.province.name),
+    },
+    {
+      key: "region",
+      title: "Region Name",
+      dataIndex: "region",
+      render: (_, district) => district.province.region.name,
+      sorter: (a, b) =>
+        a.province.region.name.localeCompare(b.province.region.name),
     },
     {
       key: "action",
@@ -415,6 +431,9 @@ const DistrictPage = () => {
             </Descriptions.Item>
             <Descriptions.Item label="Province">
               {viewingDistrict.district?.province?.name}
+            </Descriptions.Item>
+            <Descriptions.Item label="Region">
+              {viewingDistrict.district?.province?.region?.name}
             </Descriptions.Item>
           </Descriptions>
         ) : (
