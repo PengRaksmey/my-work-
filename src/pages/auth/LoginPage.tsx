@@ -20,7 +20,7 @@ import {
   Select,
   message,
 } from "antd";
-import { loginUser } from "../../api/authService";
+import { loginUser } from "../../api/authServices";
 import { useNavigate } from "react-router-dom";
 import { mapApiErrorsToForm } from "../../api/mapApiErrors";
 import { useAppSettings } from "../../contexts/useAppSettings";

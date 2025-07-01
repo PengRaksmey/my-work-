@@ -328,7 +328,7 @@ import {
 import type { MenuProps } from "antd/lib";
 import { config } from "../../utils/config";
 import { useAppSettings } from "../../contexts/useAppSettings";
-import { getAuthInfo } from "../../api/authService";
+import { getAuthInfo } from "../../api/authServices";
 import { useAuth } from "../../contexts/AuthContext";
 
 const { useBreakpoint } = Grid;

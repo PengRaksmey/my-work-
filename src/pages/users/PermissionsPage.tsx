@@ -417,6 +417,8 @@ import {
   storePermission,
   updatePermission,
 } from "../../api/permissionServices";
+import { useAuth } from "../../contexts/AuthContext";
+import { hasPermission } from "../../utils/authorization";
 
 interface Permissions {
   id: number;
@@ -465,6 +467,8 @@ const PermissionsPage = () => {
   });
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form] = Form.useForm();
+  const { auth } = useAuth();
+  const authPermissions = auth?.permissions || [];
 
   const fetchPermissions = async () => {
     try {
@@ -569,59 +573,65 @@ const PermissionsPage = () => {
       dataIndex: "action",
       render: (_, value) => (
         <div className="flex gap-x-2">
-          <Button
-            type="primary"
-            onClick={() => {
-              setEditingId(value.id);
-              setPermissions((prev) => ({
-                ...prev,
-                visible: true,
-              }));
-              form.setFieldsValue({
-                module: value.module,
-                label: value.label,
-                description: value.description,
-              });
-            }}
-          >
-            <EditOutlined />
-          </Button>
-          <Button
-            type="default"
-            onClick={() => {
-              onViewPermission(value);
-            }}
-          >
-            <EyeOutlined />
-          </Button>
-          <Button
-            type="primary"
-            danger
-            onClick={() => {
-              modalApi.confirm({
-                title: "Are you sure you want to delete this permission?",
-                content: `${value.name}`,
-                okText: "Yes, Delete",
-                okType: "danger",
-                cancelText: "Cancel",
-                onOk: async () => {
-                  try {
-                    const response = await destroyPermission(value.id);
-                    fetchPermissions();
-                    messageApi.success({
-                      content: response.message || "Deleted successfully",
-                    });
-                  } catch (err: any) {
-                    messageApi.error({
-                      content: err.message || "Failed to delete",
-                    });
-                  }
-                },
-              });
-            }}
-          >
-            <DeleteOutlined />
-          </Button>
+          {hasPermission(authPermissions, "edit-permission") && (
+            <Button
+              type="primary"
+              onClick={() => {
+                setEditingId(value.id);
+                setPermissions((prev) => ({
+                  ...prev,
+                  visible: true,
+                }));
+                form.setFieldsValue({
+                  module: value.module,
+                  label: value.label,
+                  description: value.description,
+                });
+              }}
+            >
+              <EditOutlined />
+            </Button>
+          )}
+          {hasPermission(authPermissions, "view-permission") && (
+            <Button
+              type="default"
+              onClick={() => {
+                onViewPermission(value);
+              }}
+            >
+              <EyeOutlined />
+            </Button>
+          )}
+          {hasPermission(authPermissions, "delete-permission") && (
+            <Button
+              type="primary"
+              danger
+              onClick={() => {
+                modalApi.confirm({
+                  title: "Are you sure you want to delete this permission?",
+                  content: `${value.name}`,
+                  okText: "Yes, Delete",
+                  okType: "danger",
+                  cancelText: "Cancel",
+                  onOk: async () => {
+                    try {
+                      const response = await destroyPermission(value.id);
+                      fetchPermissions();
+                      messageApi.success({
+                        content: response.message || "Deleted successfully",
+                      });
+                    } catch (err: any) {
+                      messageApi.error({
+                        content: err.message || "Failed to delete",
+                      });
+                    }
+                  },
+                });
+              }}
+            >
+              <DeleteOutlined />
+            </Button>
+          )}
         </div>
       ),
     },
@@ -639,6 +649,7 @@ const PermissionsPage = () => {
             <h1 className="font-bold">Permissions: {permissions.total}</h1>
           )}
         </div>
+        {/* {hasPermission(authPermissions, "create-permission") && ( */}
         <Button
           type="primary"
           onClick={() => {
@@ -651,6 +662,7 @@ const PermissionsPage = () => {
         >
           New
         </Button>
+        {/* )} */}
       </div>
 
       {/* Table */}
@@ -709,7 +721,12 @@ const PermissionsPage = () => {
               options={[
                 { value: "users", label: "Users" },
                 { value: "roles", label: "Roles" },
+                { value: "permissions", label: "Permissions" },
+                { value: "school-list", label: "School List" },
                 { value: "regions", label: "Regions" },
+                { value: "provinces", label: "Provinces" },
+                { value: "districts", label: "Districts" },
+                { value: "clusters", label: "Clusters" },
               ]}
             />
           </Form.Item>

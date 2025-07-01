@@ -924,7 +924,9 @@ const UsersPage = () => {
       formData.append("fullname", values.fullname || "");
       formData.append("username", values.username);
       formData.append("email", values.email);
-      // formData.append("password", values.password);
+      if (!editingId) {
+        formData.append("password", values.password);
+      }
       formData.append("phone", values.phone || "");
       formData.append("gender", String(Number(values.gender)));
       formData.append("is_active", String(Number(values.is_active)));

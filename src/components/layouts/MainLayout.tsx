@@ -5,7 +5,6 @@ import {
   PicLeftOutlined,
   PieChartOutlined,
   SettingOutlined,
-  UsergroupAddOutlined,
 } from "@ant-design/icons";
 import { useEffect, useState } from "react";
 import Sider from "antd/es/layout/Sider";
@@ -81,18 +80,18 @@ const items: MenuItem[] = [
     icon: <SettingOutlined />,
     children: [
       // Evaluation Management as submenu
-      {
-        key: "evaluation_management",
-        label: "Evaluation Management",
-        type: "group",
-        children: [
-          { key: "standard1", label: "Standard 1" },
-          { key: "standard2", label: "Standard 2" },
-          { key: "standard3", label: "Standard 3" },
-          { key: "standard4", label: "Standard 4" },
-          { key: "standard5", label: "Standard 5" },
-        ],
-      },
+      // {
+      //   key: "evaluation_management",
+      //   label: "Evaluation Management",
+      //   type: "group",
+      //   children: [
+      //     { key: "standard1", label: "Standard 1" },
+      //     { key: "standard2", label: "Standard 2" },
+      //     { key: "standard3", label: "Standard 3" },
+      //     { key: "standard4", label: "Standard 4" },
+      //     { key: "standard5", label: "Standard 5" },
+      //   ],
+      // },
       // User Management as submenu
       {
         key: "user_mgt",
@@ -102,14 +101,17 @@ const items: MenuItem[] = [
           {
             key: "user_mgt/users",
             label: "Users",
+            permission: "access-users",
           },
           {
             key: "user_mgt/roles",
             label: "Roles",
+            permission: "access-roles",
           },
           {
             key: "user_mgt/permissions",
             label: "Permissions",
+            permission: "access-permissions",
           },
         ],
       },
@@ -120,14 +122,31 @@ const items: MenuItem[] = [
         type: "group",
 
         children: [
-          { key: "school_mgt/schools", label: "School List" },
+          {
+            key: "school_mgt/schools",
+            label: "School List",
+            permission: "access-school-list",
+          },
           {
             key: "school_mgt/regions",
             label: "Regions",
+            permission: "access-regions",
           },
-          { key: "school_mgt/provinces", label: "Provinces" },
-          { key: "districts", label: "Districts" },
-          { key: "clusters", label: "Clusters" },
+          {
+            key: "school_mgt/provinces",
+            label: "Provinces",
+            permission: "access-provinces",
+          },
+          {
+            key: "school_mgt/districts",
+            label: "Districts",
+            permission: "access-districts",
+          },
+          {
+            key: "school_mgt/clusters",
+            label: "Clusters",
+            permission: "access-clusters",
+          },
         ],
       },
       // Add more setting categories as needed...

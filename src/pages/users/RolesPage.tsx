@@ -1419,6 +1419,8 @@ import {
   storeRole,
   updateRole,
 } from "../../api/roleServices";
+import { hasPermission } from "../../utils/authorization";
+import { useAuth } from "../../contexts/AuthContext";
 
 interface Permissions {
   id: number;
@@ -1482,6 +1484,8 @@ const RolesPage = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form] = Form.useForm();
   const [checkedPermissions, setCheckedPermissions] = useState<string[]>([]);
+  const { auth } = useAuth();
+  const permissions = auth?.permissions || [];
 
   const fetchRoles = async () => {
     try {
@@ -1604,7 +1608,7 @@ const RolesPage = () => {
         );
 
         return (
-          <div className="flex flex-wrap gap-2 capitalize">
+          <div className="grid grid-cols-3 gap-2 capitalize">
             {Object.entries(permissionsByModule).map(([module, labels]) => (
               <Tooltip
                 key={module}
@@ -1628,63 +1632,69 @@ const RolesPage = () => {
       dataIndex: "action",
       render: (_, value) => (
         <div className="flex gap-x-2">
-          <Button
-            type="primary"
-            onClick={() => {
-              setEditingId(value.id);
-              setRoles((prev) => ({
-                ...prev,
-                visible: true,
-              }));
-              setCheckedPermissions(
-                value.permissions
-                  ? value.permissions.map((p: Permissions) => p.name)
-                  : []
-              );
-              form.setFieldsValue({
-                label: value.label,
-                description: value.description,
-              });
-            }}
-          >
-            <EditOutlined />
-          </Button>
-          <Button
-            type="default"
-            onClick={() => {
-              onViewRole(value);
-            }}
-          >
-            <EyeOutlined />
-          </Button>
-          <Button
-            type="primary"
-            danger
-            onClick={() => {
-              modalApi.confirm({
-                title: "Are you sure you want to delete this role?",
-                content: `${value.name}`,
-                okText: "Yes, Delete",
-                okType: "danger",
-                cancelText: "Cancel",
-                onOk: async () => {
-                  try {
-                    const response = await destroyRole(value.id);
-                    fetchRoles();
-                    messageApi.success({
-                      content: response.message || "Deleted successfully",
-                    });
-                  } catch (err: any) {
-                    messageApi.error({
-                      content: err.message || "Failed to delete",
-                    });
-                  }
-                },
-              });
-            }}
-          >
-            <DeleteOutlined />
-          </Button>
+          {hasPermission(permissions, "edit-role") && (
+            <Button
+              type="primary"
+              onClick={() => {
+                setEditingId(value.id);
+                setRoles((prev) => ({
+                  ...prev,
+                  visible: true,
+                }));
+                setCheckedPermissions(
+                  value.permissions
+                    ? value.permissions.map((p: Permissions) => p.name)
+                    : []
+                );
+                form.setFieldsValue({
+                  label: value.label,
+                  description: value.description,
+                });
+              }}
+            >
+              <EditOutlined />
+            </Button>
+          )}
+          {hasPermission(permissions, "view-role") && (
+            <Button
+              type="default"
+              onClick={() => {
+                onViewRole(value);
+              }}
+            >
+              <EyeOutlined />
+            </Button>
+          )}
+          {hasPermission(permissions, "delete-role") && (
+            <Button
+              type="primary"
+              danger
+              onClick={() => {
+                modalApi.confirm({
+                  title: "Are you sure you want to delete this role?",
+                  content: `${value.name}`,
+                  okText: "Yes, Delete",
+                  okType: "danger",
+                  cancelText: "Cancel",
+                  onOk: async () => {
+                    try {
+                      const response = await destroyRole(value.id);
+                      fetchRoles();
+                      messageApi.success({
+                        content: response.message || "Deleted successfully",
+                      });
+                    } catch (err: any) {
+                      messageApi.error({
+                        content: err.message || "Failed to delete",
+                      });
+                    }
+                  },
+                });
+              }}
+            >
+              <DeleteOutlined />
+            </Button>
+          )}
         </div>
       ),
     },
@@ -1702,18 +1712,20 @@ const RolesPage = () => {
             <h1 className="font-bold">Roles: {roles.total}</h1>
           )}
         </div>
-        <Button
-          type="primary"
-          onClick={() => {
-            setEditingId(null);
-            setRoles((prev) => ({
-              ...prev,
-              visible: true,
-            }));
-          }}
-        >
-          New
-        </Button>
+        {hasPermission(permissions, "create-role") && (
+          <Button
+            type="primary"
+            onClick={() => {
+              setEditingId(null);
+              setRoles((prev) => ({
+                ...prev,
+                visible: true,
+              }));
+            }}
+          >
+            New
+          </Button>
+        )}
       </div>
 
       {/* Table */}
@@ -1740,6 +1752,7 @@ const RolesPage = () => {
         onCancel={onCloseModal}
         maskClosable={false}
         footer={null}
+        width="60%"
       >
         <Form
           layout="vertical"
@@ -1769,8 +1782,10 @@ const RolesPage = () => {
           {/* Permissions as grouped standalone checkboxes */}
           <Form.Item name="permissions">
             <div className="flex flex-col gap-3">
+              {/* <div className="grid grid-cols-2 gap-2"> */}
               <span>
-                <span className="text-red-400 text-[10px]">*</span> Permissions
+                <span className="text-red-400 text-[10px]">*</span> Choose
+                Permissions
               </span>
               {Object.entries(roles.permissions).map(
                 ([module, permissions]) => (

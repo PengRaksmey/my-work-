@@ -12,6 +12,7 @@ import { useAppSettings } from "./contexts/useAppSettings";
 import RolesPage from "./pages/users/RolesPage";
 import PermissionsPage from "./pages/users/PermissionsPage";
 import { AuthProvider } from "./contexts/AuthContext.tsx";
+import DistrictPage from "./pages/districts/DistrictPage.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -125,6 +126,10 @@ function App() {
                   <Route
                     path="school_mgt/provinces"
                     element={<ProvincesPage />}
+                  />
+                  <Route
+                    path="school_mgt/districts"
+                    element={<DistrictPage />}
                   />
                   <Route path="*" element={<div>Not Found 404</div>} />
                 </Route>
