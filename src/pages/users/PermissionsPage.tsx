@@ -722,7 +722,7 @@ const PermissionsPage = () => {
                 { value: "users", label: "Users" },
                 { value: "roles", label: "Roles" },
                 { value: "permissions", label: "Permissions" },
-                { value: "school-list", label: "School List" },
+                { value: "schools", label: "Schools" },
                 { value: "regions", label: "Regions" },
                 { value: "provinces", label: "Provinces" },
                 { value: "districts", label: "Districts" },

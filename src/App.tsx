@@ -14,6 +14,7 @@ import PermissionsPage from "./pages/users/PermissionsPage";
 import { AuthProvider } from "./contexts/AuthContext.tsx";
 import DistrictsPage from "./pages/districts/DistrictPage.tsx";
 import CommunesPage from "./pages/communes/CommunesPage.tsx";
+import SchoolsPage from "./pages/schools/SchoolsPage.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -123,6 +124,7 @@ function App() {
                   />
 
                   {/* School Management Routes */}
+                  <Route path="school_mgt/schools" element={<SchoolsPage />} />
                   <Route path="school_mgt/regions" element={<RegionsPage />} />
                   <Route
                     path="school_mgt/provinces"

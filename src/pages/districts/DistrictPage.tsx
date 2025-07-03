@@ -350,7 +350,18 @@ const DistrictsPage = () => {
             });
           }}
         >
-          <Form.Item label="Province" name="province_id">
+          <Form.Item
+            label="District Name"
+            name="name"
+            rules={[{ required: true, message: "Please input district!" }]}
+          >
+            <AutoComplete placeholder="District" />
+          </Form.Item>
+          <Form.Item
+            label="Province"
+            name="province_id"
+            rules={[{ required: true, message: "Please select a province!" }]}
+          >
             <Select
               placeholder="Select a Province"
               className="w-full"
@@ -367,13 +378,6 @@ const DistrictsPage = () => {
                 label: province.name,
               }))}
             />
-          </Form.Item>
-          <Form.Item
-            label="District Name"
-            name="name"
-            rules={[{ required: true, message: "Please input district!" }]}
-          >
-            <AutoComplete placeholder="District" />
           </Form.Item>
           <Form.Item label="Description" name="description">
             <Input.TextArea placeholder="Description" />

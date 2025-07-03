@@ -124,8 +124,8 @@ const items: MenuItem[] = [
         children: [
           {
             key: "school_mgt/schools",
-            label: "School List",
-            permission: "access-school-list",
+            label: "Schools",
+            permission: "access-schools",
           },
           {
             key: "school_mgt/regions",

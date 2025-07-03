@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  build: {
-    chunkSizeWarningLimit: 1500, // 1.5MB
-  },
+  // build: {
+  //   chunkSizeWarningLimit: 1500, // 1.5MB
+  // },
 });

@@ -395,7 +395,11 @@ const CommunesPage = () => {
               }))}
             />
           </Form.Item> */}
-          <Form.Item label="District" name="district_id">
+          <Form.Item
+            label="District"
+            name="district_id"
+            rules={[{ required: true, message: "Please select a district!" }]}
+          >
             <Select
               placeholder="Select a District"
               className="w-full"
