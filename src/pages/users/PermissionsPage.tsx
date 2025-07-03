@@ -420,7 +420,7 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { hasPermission } from "../../utils/authorization";
 
-interface Permissions {
+interface Permission {
   id: number;
   module: string;
   name: string;
@@ -430,7 +430,7 @@ interface Permissions {
   guard_name: string;
 }
 
-interface PermissionFormValues {
+interface PermissionFormValue {
   module: string;
   name: string;
   label: string;
@@ -440,9 +440,9 @@ interface PermissionFormValues {
 }
 
 const PermissionsPage = () => {
-  const [permissions, setPermissions] = useState<{
+  const [permission, setPermission] = useState<{
     total: number;
-    list: Permissions[];
+    list: Permission[];
     loading: boolean;
     visible: boolean;
   }>({
@@ -452,7 +452,7 @@ const PermissionsPage = () => {
     visible: false,
   });
   const [viewingPermission, setViewingPermission] = useState<{
-    permission: Permissions | null;
+    permission: Permission | null;
     loading: boolean;
     visible: boolean;
   }>({
@@ -474,7 +474,7 @@ const PermissionsPage = () => {
     try {
       const response = await getPermissions();
 
-      setPermissions((prev) => ({
+      setPermission((prev) => ({
         ...prev,
         total: response.total,
         list: response.data.list,
@@ -484,7 +484,7 @@ const PermissionsPage = () => {
       if (err.message) {
         setGlobalError(err.message);
       }
-      setPermissions((prev) => ({ ...prev, loading: true }));
+      setPermission((prev) => ({ ...prev, loading: true }));
     }
   };
 
@@ -495,7 +495,7 @@ const PermissionsPage = () => {
   // Create or Edit Modal
   const [messageApi, messageContextHolder] = message.useMessage();
   const [modalApi, modalContextHolder] = Modal.useModal();
-  const onFinish = async (values: PermissionFormValues) => {
+  const onFinish = async (values: PermissionFormValue) => {
     try {
       const response = editingId
         ? await updatePermission(editingId, values)
@@ -517,14 +517,14 @@ const PermissionsPage = () => {
   const onCloseModal = () => {
     form.resetFields();
     setEditingId(null);
-    setPermissions((prev) => ({
+    setPermission((prev) => ({
       ...prev,
       visible: false,
     }));
   };
 
   // View Modal
-  const onViewPermission = async (permission: Permissions) => {
+  const onViewPermission = async (permission: Permission) => {
     setViewingPermission({
       permission: null,
       loading: true,
@@ -547,12 +547,12 @@ const PermissionsPage = () => {
     }
   };
 
-  const columns: ColumnsType<Permissions> = [
+  const columns: ColumnsType<Permission> = [
     {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (_: Permissions, __: Permissions, index: number) =>
+      render: (_: Permission, __: Permission, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
     {
@@ -578,7 +578,7 @@ const PermissionsPage = () => {
               type="primary"
               onClick={() => {
                 setEditingId(value.id);
-                setPermissions((prev) => ({
+                setPermission((prev) => ({
                   ...prev,
                   visible: true,
                 }));
@@ -646,7 +646,7 @@ const PermissionsPage = () => {
           {globalError ? (
             <Alert type="error" message={globalError} showIcon />
           ) : (
-            <h1 className="font-bold">Permissions: {permissions.total}</h1>
+            <h1 className="font-bold">Permissions: {permission.total}</h1>
           )}
         </div>
         {/* {hasPermission(authPermissions, "create-permission") && ( */}
@@ -654,7 +654,7 @@ const PermissionsPage = () => {
           type="primary"
           onClick={() => {
             setEditingId(null);
-            setPermissions((prev) => ({
+            setPermission((prev) => ({
               ...prev,
               visible: true,
             }));
@@ -666,16 +666,16 @@ const PermissionsPage = () => {
       </div>
 
       {/* Table */}
-      <Table<Permissions>
-        loading={permissions.loading}
-        dataSource={permissions.list}
+      <Table<Permission>
+        loading={permission.loading}
+        dataSource={permission.list}
         columns={columns}
         rowKey={(record) => record.id}
         scroll={{ x: "max-content" }}
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
-          total: permissions.total,
+          total: permission.total,
           onChange: (page, pageSize) => {
             setPagination({ current: page, pageSize });
           },
@@ -685,7 +685,7 @@ const PermissionsPage = () => {
       {/* Modal */}
       <Modal
         title={editingId ? "Update Permission" : "Create Permission"}
-        open={permissions.visible}
+        open={permission.visible}
         onCancel={onCloseModal}
         maskClosable={false}
         footer={null}
@@ -726,6 +726,7 @@ const PermissionsPage = () => {
                 { value: "regions", label: "Regions" },
                 { value: "provinces", label: "Provinces" },
                 { value: "districts", label: "Districts" },
+                { value: "communes", label: "Communes" },
                 { value: "clusters", label: "Clusters" },
               ]}
             />

@@ -143,9 +143,14 @@ const items: MenuItem[] = [
             permission: "access-districts",
           },
           {
+            key: "school_mgt/communes",
+            label: "Communes",
+            permission: "access-communes",
+          },
+          {
             key: "school_mgt/clusters",
             label: "Clusters",
-            permission: "access-clusters",
+            //permission: "access-clusters",
           },
         ],
       },
@@ -313,11 +318,11 @@ const MainLayout: React.FC = () => {
           />
           {!collapsed && (
             <h2
-              className={`text-base md:text-lg font-bold text-center ${
+              className={`text-base md:text-[1rem] font-bold text-center ${
                 resolvedTheme === "dark" ? "text-white" : ""
               }`}
             >
-              ប្រព័ន្ធគ្រប់គ្រង
+              ប្រព័ន្ធគ្រប់គ្រងសាលាបឋមសិក្សាគំរូ
             </h2>
           )}
         </div>
@@ -376,7 +381,8 @@ const MainLayout: React.FC = () => {
             } as React.CSSProperties
           }
         >
-          ប្រព័ន្ធគ្រប់គ្រង ©{new Date().getFullYear()} នាយកដ្ឋាន.....
+          ប្រព័ន្ធគ្រប់គ្រងសាលាបឋមសិក្សាគំរូ ©{new Date().getFullYear()}{" "}
+          នាយកដ្ឋានបឋមសិក្សា
         </Footer>
       </Layout>
     </Layout>

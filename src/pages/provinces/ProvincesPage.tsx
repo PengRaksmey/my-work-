@@ -37,7 +37,7 @@ interface Province {
   region_id: number;
   region: Region;
 }
-interface ProvinceFormValues {
+interface ProvinceFormValue {
   name: string;
   description: string;
   region_id: number;
@@ -118,7 +118,7 @@ const ProvincesPage = () => {
   // Create or Edit Modal
   const [messageApi, messageContextHolder] = message.useMessage();
   const [modalApi, modalContextHolder] = Modal.useModal();
-  const onFinish = async (values: ProvinceFormValues) => {
+  const onFinish = async (values: ProvinceFormValue) => {
     try {
       const response = editingId
         ? await updateProvince(editingId, values)
@@ -346,7 +346,7 @@ const ProvincesPage = () => {
             />
           </Form.Item>
           <Form.Item
-            label="Name"
+            label="Province Name"
             name="name"
             rules={[{ required: true, message: "Please input province!" }]}
           >

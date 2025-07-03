@@ -729,7 +729,7 @@
 
 // export default UsersPage;
 
-var __awaiter =
+const __awaiter =
   (this && this.__awaiter) ||
   function (thisArg, _arguments, P, generator) {
     function adopt(value) {
@@ -814,7 +814,7 @@ import type { UploadFile } from "antd/es/upload/interface";
 import { useAuth } from "../../contexts/AuthContext";
 import { hasPermission } from "../../utils/authorization";
 
-interface Roles {
+interface Role {
   id: number;
   name: string;
   label: string;
@@ -822,7 +822,7 @@ interface Roles {
   is_active: number;
   guard_name: string;
 }
-interface Users {
+interface User {
   id: number;
   fullname: string;
   username: string;
@@ -833,10 +833,10 @@ interface Users {
   avatar: string;
   is_active: number;
   updated_at: string;
-  roles: Roles[];
+  roles: Role[];
 }
 
-interface UserFormValues {
+interface UserFormValue {
   id?: number;
   fullname?: string;
   username: string;
@@ -850,10 +850,10 @@ interface UserFormValues {
 }
 
 const UsersPage = () => {
-  const [users, setUsers] = useState<{
+  const [user, setUser] = useState<{
     total: number;
-    users: Users[];
-    roles: Roles[];
+    users: User[];
+    roles: Role[];
     loading: boolean;
     visible: boolean;
   }>({
@@ -864,7 +864,7 @@ const UsersPage = () => {
     visible: false,
   });
   const [viewingUser, setViewingUser] = useState<{
-    user: Users | null;
+    user: User | null;
     loading: boolean;
     visible: boolean;
   }>({
@@ -896,7 +896,7 @@ const UsersPage = () => {
   const fetchUsers = async () => {
     try {
       const response = await getUsers();
-      setUsers((prev) => ({
+      setUser((prev) => ({
         ...prev,
         total: response.total,
         users: response.data.users,
@@ -907,7 +907,7 @@ const UsersPage = () => {
       if (err.message) {
         setGlobalError(err.message);
       }
-      setUsers((prev) => ({ ...prev, loading: true }));
+      setUser((prev) => ({ ...prev, loading: true }));
     }
   };
 
@@ -918,7 +918,7 @@ const UsersPage = () => {
   // Create or Edit Modal
   const [messageApi, messageContextHolder] = message.useMessage();
   const [modalApi, modalContextHolder] = Modal.useModal();
-  const onFinish = async (values: UserFormValues) => {
+  const onFinish = async (values: UserFormValue) => {
     try {
       const formData = new FormData();
       formData.append("fullname", values.fullname || "");
@@ -965,7 +965,7 @@ const UsersPage = () => {
   const onCloseModal = () => {
     form.resetFields();
     setEditingId(null);
-    setUsers((prev) => ({
+    setUser((prev) => ({
       ...prev,
       visible: false,
     }));
@@ -973,7 +973,7 @@ const UsersPage = () => {
   };
 
   // View Modal
-  const onViewUser = async (user: Users) => {
+  const onViewUser = async (user: User) => {
     setViewingUser({
       user: null,
       loading: true,
@@ -996,12 +996,12 @@ const UsersPage = () => {
     }
   };
 
-  const columns: ColumnsType<Users> = [
+  const columns: ColumnsType<User> = [
     {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (_: Users, __: Users, index: number) =>
+      render: (_: User, __: User, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
     { key: "fullname", title: "Fullname", dataIndex: "fullname" },
@@ -1076,7 +1076,7 @@ const UsersPage = () => {
               type="primary"
               onClick={() => {
                 setEditingId(value.id);
-                setUsers((prev) => ({
+                setUser((prev) => ({
                   ...prev,
                   visible: true,
                 }));
@@ -1100,7 +1100,7 @@ const UsersPage = () => {
                   gender: Number(value.gender ?? 0),
                   is_active: Number(value.is_active ?? 1),
                   roles: value.roles
-                    ? value.roles.map((r: Roles) => r.name)
+                    ? value.roles.map((r: Role) => r.name)
                     : [],
                 });
               }}
@@ -1162,7 +1162,7 @@ const UsersPage = () => {
           {globalError ? (
             <Alert type="error" message={globalError} showIcon />
           ) : (
-            <h1 className="font-bold">Users: {users.total}</h1>
+            <h1 className="font-bold">Users: {user.total}</h1>
           )}
         </div>
         {hasPermission(permissions, "create-user") && (
@@ -1170,7 +1170,7 @@ const UsersPage = () => {
             type="primary"
             onClick={() => {
               setEditingId(null);
-              setUsers((prev) => ({
+              setUser((prev) => ({
                 ...prev,
                 visible: true,
               }));
@@ -1182,16 +1182,16 @@ const UsersPage = () => {
       </div>
 
       {/* Table */}
-      <Table<Users>
-        loading={users.loading}
-        dataSource={users.users}
+      <Table<User>
+        loading={user.loading}
+        dataSource={user.users}
         columns={columns}
         rowKey={(record) => record.id}
         scroll={{ x: "max-content" }}
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
-          total: users.total,
+          total: user.total,
           onChange: (page, pageSize) => {
             setPagination({ current: page, pageSize });
           },
@@ -1201,7 +1201,7 @@ const UsersPage = () => {
       {/* Modal */}
       <Modal
         title={editingId ? "Update User" : "Create User"}
-        open={users.visible}
+        open={user.visible}
         onCancel={onCloseModal}
         maskClosable={false}
         footer={null}
@@ -1233,7 +1233,7 @@ const UsersPage = () => {
                       className="w-full"
                       allowClear
                       mode="multiple"
-                      options={users.roles.map((role) => ({
+                      options={user.roles.map((role) => ({
                         value: role.name,
                         label: role.label,
                       }))}

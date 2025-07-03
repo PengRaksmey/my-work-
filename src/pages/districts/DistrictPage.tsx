@@ -46,13 +46,13 @@ interface District {
   province_id: number;
   province: Province;
 }
-interface DistrictFormValues {
+interface DistrictFormValue {
   name: string;
   description: string;
   province_id: number;
 }
 
-const DistrictPage = () => {
+const DistrictsPage = () => {
   const [state, setState] = useState<{
     total: number;
     list: District[];
@@ -127,7 +127,7 @@ const DistrictPage = () => {
   // Create or Edit Modal
   const [messageApi, messageContextHolder] = message.useMessage();
   const [modalApi, modalContextHolder] = Modal.useModal();
-  const onFinish = async (values: DistrictFormValues) => {
+  const onFinish = async (values: DistrictFormValue) => {
     try {
       const response = editingId
         ? await updateDistrict(editingId, values)
@@ -369,7 +369,7 @@ const DistrictPage = () => {
             />
           </Form.Item>
           <Form.Item
-            label="Name"
+            label="District Name"
             name="name"
             rules={[{ required: true, message: "Please input district!" }]}
           >
@@ -444,4 +444,4 @@ const DistrictPage = () => {
   );
 };
 
-export default DistrictPage;
+export default DistrictsPage;

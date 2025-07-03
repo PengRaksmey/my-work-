@@ -12,7 +12,8 @@ import { useAppSettings } from "./contexts/useAppSettings";
 import RolesPage from "./pages/users/RolesPage";
 import PermissionsPage from "./pages/users/PermissionsPage";
 import { AuthProvider } from "./contexts/AuthContext.tsx";
-import DistrictPage from "./pages/districts/DistrictPage.tsx";
+import DistrictsPage from "./pages/districts/DistrictPage.tsx";
+import CommunesPage from "./pages/communes/CommunesPage.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -129,7 +130,11 @@ function App() {
                   />
                   <Route
                     path="school_mgt/districts"
-                    element={<DistrictPage />}
+                    element={<DistrictsPage />}
+                  />
+                  <Route
+                    path="school_mgt/communes"
+                    element={<CommunesPage />}
                   />
                   <Route path="*" element={<div>Not Found 404</div>} />
                 </Route>

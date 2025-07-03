@@ -1422,7 +1422,7 @@ import {
 import { hasPermission } from "../../utils/authorization";
 import { useAuth } from "../../contexts/AuthContext";
 
-interface Permissions {
+interface Permission {
   id: number;
   module: string;
   name: string;
@@ -1431,17 +1431,17 @@ interface Permissions {
   is_active: boolean;
   guard_name: string;
 }
-interface Roles {
+interface Role {
   id: number;
   name: string;
   label: string;
   description: string;
   is_active: boolean;
   guard_name: string;
-  permissions: Permissions[];
+  permissions: Permission[];
 }
 
-interface RoleFormValues {
+interface RoleFormValue {
   name: string;
   label: string;
   description: string;
@@ -1451,10 +1451,10 @@ interface RoleFormValues {
 }
 
 const RolesPage = () => {
-  const [roles, setRoles] = useState<{
+  const [role, setRole] = useState<{
     total: number;
-    roles: Roles[];
-    permissions: Permissions[];
+    roles: Role[];
+    permissions: Permission[];
     loading: boolean;
     visible: boolean;
   }>({
@@ -1465,8 +1465,8 @@ const RolesPage = () => {
     visible: false,
   });
   const [viewingRole, setViewingRole] = useState<{
-    role: Roles | null;
-    permissions: Record<string, Permissions[]>;
+    role: Role | null;
+    permissions: Record<string, Permission[]>;
     loading: boolean;
     visible: boolean;
   }>({
@@ -1493,7 +1493,7 @@ const RolesPage = () => {
       // console.log(response.data);
       // return;
 
-      setRoles((prev) => ({
+      setRole((prev) => ({
         ...prev,
         total: response.total,
         roles: response.data.roles,
@@ -1504,7 +1504,7 @@ const RolesPage = () => {
       if (err.message) {
         setGlobalError(err.message);
       }
-      setRoles((prev) => ({ ...prev, loading: true }));
+      setRole((prev) => ({ ...prev, loading: true }));
     }
   };
 
@@ -1515,7 +1515,7 @@ const RolesPage = () => {
   // Create or Edit Modal
   const [messageApi, messageContextHolder] = message.useMessage();
   const [modalApi, modalContextHolder] = Modal.useModal();
-  const onFinish = async (values: RoleFormValues) => {
+  const onFinish = async (values: RoleFormValue) => {
     // console.log(checkedPermissions);
     // return;
     try {
@@ -1543,14 +1543,14 @@ const RolesPage = () => {
     form.resetFields();
     setEditingId(null);
     setCheckedPermissions([]);
-    setRoles((prev) => ({
+    setRole((prev) => ({
       ...prev,
       visible: false,
     }));
   };
 
   // View Modal
-  const onViewRole = async (role: Roles) => {
+  const onViewRole = async (role: Role) => {
     setViewingRole({
       role: null,
       permissions: {},
@@ -1576,12 +1576,12 @@ const RolesPage = () => {
     }
   };
 
-  const columns: ColumnsType<Roles> = [
+  const columns: ColumnsType<Role> = [
     {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (_: Roles, __: Roles, index: number) =>
+      render: (_: Role, __: Role, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
 
@@ -1595,7 +1595,7 @@ const RolesPage = () => {
       key: "permissions",
       title: "Permissions",
       dataIndex: "permissions",
-      render: (permissions: Permissions[]) => {
+      render: (permissions: Permission[]) => {
         const permissionsByModule = (permissions || []).reduce(
           (acc: Record<string, string[]>, permission) => {
             if (!acc[permission.module]) {
@@ -1637,13 +1637,13 @@ const RolesPage = () => {
               type="primary"
               onClick={() => {
                 setEditingId(value.id);
-                setRoles((prev) => ({
+                setRole((prev) => ({
                   ...prev,
                   visible: true,
                 }));
                 setCheckedPermissions(
                   value.permissions
-                    ? value.permissions.map((p: Permissions) => p.name)
+                    ? value.permissions.map((p: Permission) => p.name)
                     : []
                 );
                 form.setFieldsValue({
@@ -1709,7 +1709,7 @@ const RolesPage = () => {
           {globalError ? (
             <Alert type="error" message={globalError} showIcon />
           ) : (
-            <h1 className="font-bold">Roles: {roles.total}</h1>
+            <h1 className="font-bold">Roles: {role.total}</h1>
           )}
         </div>
         {hasPermission(permissions, "create-role") && (
@@ -1717,7 +1717,7 @@ const RolesPage = () => {
             type="primary"
             onClick={() => {
               setEditingId(null);
-              setRoles((prev) => ({
+              setRole((prev) => ({
                 ...prev,
                 visible: true,
               }));
@@ -1729,16 +1729,16 @@ const RolesPage = () => {
       </div>
 
       {/* Table */}
-      <Table<Roles>
-        loading={roles.loading}
-        dataSource={roles.roles}
+      <Table<Role>
+        loading={role.loading}
+        dataSource={role.roles}
         columns={columns}
         rowKey={(record) => record.id}
         scroll={{ x: "max-content" }}
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
-          total: roles.total,
+          total: role.total,
           onChange: (page, pageSize) => {
             setPagination({ current: page, pageSize });
           },
@@ -1748,7 +1748,7 @@ const RolesPage = () => {
       {/* Modal */}
       <Modal
         title={editingId ? "Update Role" : "Create Role"}
-        open={roles.visible}
+        open={role.visible}
         onCancel={onCloseModal}
         maskClosable={false}
         footer={null}
@@ -1787,40 +1787,34 @@ const RolesPage = () => {
                 <span className="text-red-400 text-[10px]">*</span> Choose
                 Permissions
               </span>
-              {Object.entries(roles.permissions).map(
-                ([module, permissions]) => (
-                  <div key={module} className="mb-4">
-                    <div className="font-semibold mb-2 capitalize">
-                      {module}
-                    </div>
-                    <div className="flex flex-wrap gap-4">
-                      {Array.isArray(permissions) &&
-                        permissions.map((permission) => (
-                          <Checkbox
-                            key={permission.id}
-                            value={permission.name}
-                            id={`permission-${permission.name}`}
-                            checked={checkedPermissions.includes(
-                              permission.name
-                            )}
-                            onChange={(e) =>
-                              setCheckedPermissions((prev) =>
-                                e.target.checked
-                                  ? [...prev, permission.name]
-                                  : prev.filter(
-                                      (name) => name !== permission.name
-                                    )
-                              )
-                            }
-                            className="flex items-center gap-2"
-                          >
-                            {permission.label}
-                          </Checkbox>
-                        ))}
-                    </div>
+              {Object.entries(role.permissions).map(([module, permissions]) => (
+                <div key={module} className="mb-4">
+                  <div className="font-semibold mb-2 capitalize">{module}</div>
+                  <div className="flex flex-wrap gap-4">
+                    {Array.isArray(permissions) &&
+                      permissions.map((permission) => (
+                        <Checkbox
+                          key={permission.id}
+                          value={permission.name}
+                          id={`permission-${permission.name}`}
+                          checked={checkedPermissions.includes(permission.name)}
+                          onChange={(e) =>
+                            setCheckedPermissions((prev) =>
+                              e.target.checked
+                                ? [...prev, permission.name]
+                                : prev.filter(
+                                    (name) => name !== permission.name
+                                  )
+                            )
+                          }
+                          className="flex items-center gap-2"
+                        >
+                          {permission.label}
+                        </Checkbox>
+                      ))}
                   </div>
-                )
-              )}
+                </div>
+              ))}
             </div>
           </Form.Item>
 
@@ -1881,7 +1875,7 @@ const RolesPage = () => {
                 viewingRole.role.permissions.length > 0 ? (
                   Object.entries(
                     viewingRole.role.permissions.reduce<
-                      Record<string, Permissions[]>
+                      Record<string, Permission[]>
                     >((acc, permission) => {
                       if (!acc[permission.module]) acc[permission.module] = [];
                       acc[permission.module].push(permission);
