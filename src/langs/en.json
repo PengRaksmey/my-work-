@@ -1,0 +1,29 @@
+{
+  "menu": {
+    "overview": "Overview",
+    "general": "General",
+    "school_information": "School Information",
+    "student_information": "Student Management",
+    "teacher_information": "Teacher Management",
+    "infrastructure": "Infrastructure",
+    "classroom_management": "Classroom Management",
+    "equipment_management": "Equipment Management",
+    "library_management": "Library Management",
+    "evaluation": "Evaluation",
+    "evaluation_criteria": "Evaluation Criteria",
+    "evaluation_results": "Evaluation Results",
+    "admin_panel": "Admin Panel",
+    "user_management": "User Management",
+    "users": "Users",
+    "roles": "Roles",
+    "permissions": "Permissions",
+    "school_management": "School Management",
+    "schools": "Schools",
+    "regions": "Regions",
+    "provinces": "Provinces",
+    "districts": "Districts",
+    "communes": "Communes",
+    "clusters": "Clusters",
+    "project_types": "Project Types"
+  }
+}

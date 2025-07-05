@@ -1,0 +1,29 @@
+{
+  "menu": {
+    "overview": "ទិដ្ឋភាពទូទៅ",
+    "general": "ទូទៅ",
+    "school_information": "ព័ត៌មានសាលា",
+    "student_information": "គ្រប់គ្រងសិស្ស",
+    "teacher_information": "គ្រប់គ្រងគ្រូបង្រៀន",
+    "infrastructure": "ហេដ្ឋារចនាសម្ព័ន្ធ",
+    "classroom_management": "គ្រប់គ្រងបន្ទប់រៀន",
+    "equipment_management": "គ្រប់គ្រងឧបករណ៍",
+    "library_management": "គ្រប់គ្រងបណ្ណាល័យ",
+    "evaluation": "វាយតម្លៃ",
+    "evaluation_criteria": "លក្ខណៈវិនិច្ឆ័យវាយតម្លៃ",
+    "evaluation_results": "លទ្ធផលវាយតម្លៃ",
+    "admin_panel": "ផ្ទាំងការគ្រប់គ្រង",
+    "user_management": "គ្រប់គ្រងអ្នកប្រើប្រាស់",
+    "users": "អ្នកប្រើប្រាស់",
+    "roles": "តួនាទី",
+    "permissions": "សិទ្ធិ",
+    "school_management": "គ្រប់គ្រងសាលា",
+    "schools": "សាលា",
+    "regions": "តំបន់",
+    "provinces": "ខេត្ត",
+    "districts": "ស្រុក",
+    "communes": "ឃុំ",
+    "clusters": "ក្រុម",
+    "project_types": "ប្រភេទគម្រោង"
+  }
+}
