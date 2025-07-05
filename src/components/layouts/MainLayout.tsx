@@ -75,8 +75,8 @@ const items: MenuItem[] = [
     type: "divider",
   },
   {
-    key: "admin_settings",
-    label: "Admin Settings",
+    key: "admin_panel",
+    label: "Admin Panel",
     icon: <SettingOutlined />,
     children: [
       // Evaluation Management as submenu
@@ -313,6 +313,7 @@ const MainLayout: React.FC = () => {
           position: "sticky",
           top: 0,
           zIndex: 99,
+          borderRight: resolvedTheme === "light" ? "1px solid #e0e0e0" : "none",
         }}
       >
         <div className="demo-logo-vertical flex flex-col items-center justify-center py-4">

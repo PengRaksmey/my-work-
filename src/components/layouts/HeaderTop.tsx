@@ -303,18 +303,9 @@
 
 // export default HeaderTop;
 
-import {
-  Avatar,
-  Dropdown,
-  Input,
-  Popover,
-  Segmented,
-  Select,
-  Space,
-  Grid,
-} from "antd";
+import { Avatar, Dropdown, Popover, Segmented, Select, Space } from "antd";
 import { Header } from "antd/es/layout/layout";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import {
   AlertOutlined,
   DesktopOutlined,
@@ -323,6 +314,7 @@ import {
   ProfileOutlined,
   SunOutlined,
   UserOutlined,
+  GlobalOutlined,
   SettingOutlined,
 } from "@ant-design/icons";
 import type { MenuProps } from "antd/lib";
@@ -331,31 +323,12 @@ import { useAppSettings } from "../../contexts/useAppSettings";
 import { getAuthInfo } from "../../api/authServices";
 import { useAuth } from "../../contexts/AuthContext";
 
-const { useBreakpoint } = Grid;
-
-interface AuthInfo {
-  id?: number;
-  fullname?: string;
-  username?: string;
-  email?: string;
-  phone?: string;
-  gender?: boolean;
-  avatar?: string | null;
-  is_active?: boolean;
-  roles?: string[];
-  permissions?: string[];
-}
-
 interface HeaderTopProps {
   collapsed: boolean;
-  //auth: AuthInfo;
 }
 
 const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
   const { theme, resolvedTheme, lang, setTheme, setLang } = useAppSettings();
-  const screens = useBreakpoint();
-  const [settingsVisible, setSettingsVisible] = useState(false);
-  //const [auth, setAuth] = useState<AuthInfo>({});
   const { auth, setAuth } = useAuth();
 
   useEffect(() => {
@@ -364,7 +337,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
       setAuth(response);
     };
     fetchAuth();
-  }, []);
+  }, [setAuth]);
 
   const items: MenuProps["items"] = [
     {
@@ -377,9 +350,86 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
     },
     {
       key: "2",
-      label: "Profile",
-      icon: <ProfileOutlined />,
+      label: (
+        <div className="flex items-center justify-between py-2 px-1">
+          <div className="flex items-center gap-2">
+            <ProfileOutlined className="text-gray-500" />
+            <span className="text-sm font-medium">Profile</span>
+          </div>
+        </div>
+      ),
       extra: "⌘P",
+    },
+    {
+      type: "divider",
+    },
+    {
+      key: "language",
+      label: (
+        <div className="flex items-center justify-between py-2 px-1">
+          <div className="flex items-center gap-2">
+            <GlobalOutlined className="text-gray-500" />
+            <span className="text-sm font-medium">Language</span>
+          </div>
+          <div className="ml-4">
+            <Select
+              value={lang}
+              className="w-32"
+              size="small"
+              variant="filled"
+              onChange={(value) => {
+                setLang(value);
+              }}
+              options={[
+                { value: "km", label: "🇰🇭 ខ្មែរ" },
+                { value: "en", label: "🇺🇸 English" },
+              ]}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: "theme",
+      label: (
+        <div className="flex items-center justify-between py-2 px-1">
+          <div className="flex items-center gap-2">
+            <SettingOutlined className="text-gray-500" />
+            <span className="text-sm font-medium">Theme</span>
+          </div>
+          <div className="ml-4">
+            <Segmented
+              size="small"
+              onChange={(value) => {
+                setTheme(value as typeof theme);
+              }}
+              value={theme}
+              options={[
+                {
+                  value: "light",
+                  icon: <SunOutlined />,
+                  title: "Light",
+                },
+                {
+                  value: "dark",
+                  icon: <MoonOutlined />,
+                  title: "Dark",
+                },
+                {
+                  value: "auto",
+                  icon: <DesktopOutlined />,
+                  title: "Auto",
+                },
+              ]}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
+        </div>
+      ),
+    },
+    {
+      type: "divider",
     },
     {
       key: "logout",
@@ -396,102 +446,29 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
     },
   ];
 
-  const settingsContent = (
-    <div className="flex flex-col gap-4 p-2">
-      <Select
-        value={lang}
-        className="w-full"
-        onChange={(value) => {
-          setLang(value);
-        }}
-        options={[
-          { value: "km", label: "🇰🇭 ខ្មែរ" },
-          { value: "en", label: "🇺🇸 English" },
-        ]}
-      />
-
-      <Segmented
-        onChange={(value) => {
-          setTheme(value as typeof theme);
-        }}
-        defaultValue={theme}
-        options={[
-          { value: "light", icon: <SunOutlined /> },
-          { value: "dark", icon: <MoonOutlined /> },
-          { value: "auto", icon: <DesktopOutlined /> },
-        ]}
-        block
-      />
-    </div>
-  );
-
   return (
     <Header
       className="flex items-center justify-between px-4"
-      style={{ background: resolvedTheme === "dark" ? "#1f1f1f" : "#fff" }}
+      style={{
+        background: resolvedTheme === "dark" ? "#1f1f1f" : "#fff",
+        borderBottom: resolvedTheme === "light" ? "1px solid #e0e0e0" : "none",
+      }}
     >
       {/* Left section - Title */}
       <div className="flex items-center gap-4">
-        {collapsed && (
+        {collapsed ? (
           <h2 className="hidden sm:block text-base md:text-lg font-bold whitespace-nowrap">
             ប្រព័ន្ធគ្រប់គ្រងសាលាបឋមសិក្សាគំរូ
+          </h2>
+        ) : (
+          <h2 className="text-base md:text-lg font-bold whitespace-nowrap">
+            Welcome back, {auth.fullname}! ✨
           </h2>
         )}
       </div>
 
-      {/* Middle section */}
-      <div className="flex mx-4 max-w-2xl items-center w-1/3">
-        <Input.Search
-          placeholder="Search"
-          size="large"
-          className="w-full"
-          name="search"
-        />
-      </div>
-
       {/* Right section */}
       <div className="flex items-center gap-2 sm:gap-4">
-        {/* Settings popover (mobile only) */}
-        {!screens.md ? (
-          <Popover
-            open={settingsVisible}
-            onOpenChange={setSettingsVisible}
-            content={settingsContent}
-            trigger="click"
-            title="Settings"
-          >
-            <SettingOutlined className="text-xl cursor-pointer" />
-          </Popover>
-        ) : (
-          <>
-            {/* Desktop language selector */}
-            <Select
-              value={lang}
-              className="w-28"
-              onChange={(value) => {
-                setLang(value);
-              }}
-              options={[
-                { value: "km", label: "🇰🇭 ខ្មែរ" },
-                { value: "en", label: "🇺🇸 English" },
-              ]}
-            />
-
-            {/* Desktop theme switcher */}
-            <Segmented
-              onChange={(value) => {
-                setTheme(value as typeof theme);
-              }}
-              defaultValue={theme}
-              options={[
-                { value: "light", icon: <SunOutlined /> },
-                { value: "dark", icon: <MoonOutlined /> },
-                { value: "auto", icon: <DesktopOutlined /> },
-              ]}
-            />
-          </>
-        )}
-
         {/* Notification icon */}
         <Popover
           content={
@@ -507,7 +484,13 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
         </Popover>
 
         {/* User dropdown */}
-        <Dropdown menu={{ items }} arrow trigger={["click"]}>
+        <Dropdown
+          menu={{ items }}
+          arrow
+          trigger={["click"]}
+          overlayClassName="min-w-72"
+          placement="bottomRight"
+        >
           <a onClick={(e) => e.preventDefault()}>
             <Space>
               {auth.avatar ? (

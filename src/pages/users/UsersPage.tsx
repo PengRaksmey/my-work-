@@ -774,7 +774,6 @@ const getBase64 = (file: File) =>
 import { useEffect, useState } from "react";
 import {
   Alert,
-  AutoComplete,
   Avatar,
   Button,
   Col,
@@ -1227,7 +1226,16 @@ const UsersPage = () => {
                     });
                   }}
                 >
-                  <Form.Item label="Roles" name="roles">
+                  <Form.Item
+                    label="Roles"
+                    name="roles"
+                    rules={[
+                      {
+                        required: true,
+                        message: "Please select at least one role!",
+                      },
+                    ]}
+                  >
                     <Select
                       placeholder="Select a Roles"
                       className="w-full"
@@ -1241,34 +1249,104 @@ const UsersPage = () => {
                   </Form.Item>
                   <Row gutter={16}>
                     <Col span={12}>
-                      <Form.Item label="Fullname" name="fullname">
-                        <Input placeholder="Enter Fullname" />
+                      <Form.Item
+                        label="Fullname"
+                        name="fullname"
+                        rules={[
+                          {
+                            required: true,
+                            message: "Please enter your fullname!",
+                          },
+                        ]}
+                      >
+                        <Input
+                          placeholder="Enter Fullname"
+                          autoComplete="name"
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item label="Username" name="username">
-                        <AutoComplete placeholder="Enter username" />
+                      <Form.Item
+                        label="Username"
+                        name="username"
+                        rules={[
+                          {
+                            required: true,
+                            message: "Please enter your username!",
+                          },
+                          {
+                            min: 3,
+                            message: "Username must be at least 3 characters!",
+                          },
+                        ]}
+                      >
+                        <Input
+                          placeholder="Enter username"
+                          autoComplete="username"
+                        />
                       </Form.Item>
                     </Col>
                   </Row>
                   <Row gutter={16}>
                     <Col span={!editingId ? 12 : 24}>
-                      <Form.Item label="Email" name="email">
-                        <AutoComplete placeholder="Enter email" />
+                      <Form.Item
+                        label="Email"
+                        name="email"
+                        rules={[
+                          {
+                            required: true,
+                            message: "Please enter your email!",
+                          },
+                          {
+                            type: "email",
+                            message: "Please enter a valid email address!",
+                          },
+                        ]}
+                      >
+                        <Input placeholder="Enter email" autoComplete="email" />
                       </Form.Item>
                     </Col>
                     {!editingId && (
                       <Col span={12}>
-                        <Form.Item label="Password" name="password">
-                          <Input placeholder="Enter password" />
+                        <Form.Item
+                          label="Password"
+                          name="password"
+                          rules={[
+                            {
+                              required: true,
+                              message: "Please enter your password!",
+                            },
+                            {
+                              min: 6,
+                              message:
+                                "Password must be at least 6 characters!",
+                            },
+                          ]}
+                        >
+                          <Input.Password
+                            placeholder="Enter password"
+                            autoComplete="new-password"
+                          />
                         </Form.Item>
                       </Col>
                     )}
                   </Row>
                   <Row gutter={16}>
                     <Col span={12}>
-                      <Form.Item label="Phone Number" name="phone">
-                        <AutoComplete placeholder="Enter Phone Number" />
+                      <Form.Item
+                        label="Phone Number"
+                        name="phone"
+                        rules={[
+                          {
+                            pattern: /^[0-9+\-\s()]+$/,
+                            message: "Please enter a valid phone number!",
+                          },
+                        ]}
+                      >
+                        <Input
+                          placeholder="Enter Phone Number"
+                          autoComplete="tel"
+                        />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -1387,7 +1465,10 @@ const UsersPage = () => {
                             },
                           ]}
                         >
-                          <Input.Password placeholder="Enter new password" />
+                          <Input.Password
+                            placeholder="Enter new password"
+                            autoComplete="new-password"
+                          />
                         </Form.Item>
                         <Form.Item
                           label="Confirm Password"
@@ -1413,7 +1494,10 @@ const UsersPage = () => {
                             }),
                           ]}
                         >
-                          <Input.Password placeholder="Confirm new password" />
+                          <Input.Password
+                            placeholder="Confirm new password"
+                            autoComplete="new-password"
+                          />
                         </Form.Item>
                         <Form.Item>
                           <div className="flex justify-end gap-x-2">
