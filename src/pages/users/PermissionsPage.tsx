@@ -728,6 +728,7 @@ const PermissionsPage = () => {
                 { value: "districts", label: "Districts" },
                 { value: "communes", label: "Communes" },
                 { value: "clusters", label: "Clusters" },
+                { value: "project-types", label: "Project Types" },
               ]}
             />
           </Form.Item>

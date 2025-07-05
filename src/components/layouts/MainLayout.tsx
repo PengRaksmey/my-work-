@@ -150,7 +150,12 @@ const items: MenuItem[] = [
           {
             key: "school_mgt/clusters",
             label: "Clusters",
-            //permission: "access-clusters",
+            // permission: "access-clusters",
+          },
+          {
+            key: "school_mgt/project-types",
+            label: "Project Types",
+            permission: "access-project-types",
           },
         ],
       },

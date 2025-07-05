@@ -15,6 +15,7 @@ import { AuthProvider } from "./contexts/AuthContext.tsx";
 import DistrictsPage from "./pages/districts/DistrictPage.tsx";
 import CommunesPage from "./pages/communes/CommunesPage.tsx";
 import SchoolsPage from "./pages/schools/SchoolsPage.tsx";
+import ProjectTypesPage from "./pages/projectTypes/ProjectTypesPage.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -137,6 +138,10 @@ function App() {
                   <Route
                     path="school_mgt/communes"
                     element={<CommunesPage />}
+                  />
+                  <Route
+                    path="school_mgt/project-types"
+                    element={<ProjectTypesPage />}
                   />
                   <Route path="*" element={<div>Not Found 404</div>} />
                 </Route>
