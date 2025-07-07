@@ -24,21 +24,21 @@ import { mapApiErrorsToForm } from "../../api/mapApiErrors";
 import { useAuth } from "../../contexts/AuthContext";
 import { hasPermission } from "../../utils/authorization";
 
-interface Regions {
+interface Region {
   id: number;
   name: string;
   description: string;
 }
 
-interface RegionFormValues {
+interface RegionFormValue {
   name: string;
   description: string;
 }
 
 const RegionsPage = () => {
-  const [regions, setRegions] = useState<{
+  const [region, setRegion] = useState<{
     total: number;
-    list: Regions[];
+    list: Region[];
     loading: boolean;
     visible: boolean;
   }>({
@@ -48,7 +48,7 @@ const RegionsPage = () => {
     visible: false,
   });
   const [viewingRegion, setViewingRegion] = useState<{
-    region: Regions | null;
+    region: Region | null;
     loading: boolean;
     visible: boolean;
   }>({
@@ -70,7 +70,7 @@ const RegionsPage = () => {
     try {
       const response = await getRegions();
 
-      setRegions((prev) => ({
+      setRegion((prev) => ({
         ...prev,
         total: response.total,
         list: response.data.list,
@@ -80,7 +80,7 @@ const RegionsPage = () => {
       if (err.message) {
         setGlobalError(err.message);
       }
-      setRegions((prev) => ({ ...prev, loading: true }));
+      setRegion((prev) => ({ ...prev, loading: true }));
     }
   };
 
@@ -91,7 +91,7 @@ const RegionsPage = () => {
   // Create or Edit Modal
   const [messageApi, messageContextHolder] = message.useMessage();
   const [modalApi, modalContextHolder] = Modal.useModal();
-  const onFinish = async (values: RegionFormValues) => {
+  const onFinish = async (values: RegionFormValue) => {
     try {
       const response = editingId
         ? await updateRegion(editingId, values)
@@ -113,14 +113,14 @@ const RegionsPage = () => {
   const onCloseModal = () => {
     form.resetFields();
     setEditingId(null);
-    setRegions((prev) => ({
+    setRegion((prev) => ({
       ...prev,
       visible: false,
     }));
   };
 
   // View Modal
-  const onViewRegion = async (region: Regions) => {
+  const onViewRegion = async (region: Region) => {
     setViewingRegion({
       region: null,
       loading: true,
@@ -143,12 +143,12 @@ const RegionsPage = () => {
     }
   };
 
-  const columns: ColumnsType<Regions> = [
+  const columns: ColumnsType<Region> = [
     {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (_: Regions, __: Regions, index: number) =>
+      render: (_: Region, __: Region, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
     { key: "name", title: "Name", dataIndex: "name" },
@@ -168,7 +168,7 @@ const RegionsPage = () => {
               type="primary"
               onClick={() => {
                 setEditingId(value.id);
-                setRegions((prev) => ({
+                setRegion((prev) => ({
                   ...prev,
                   visible: true,
                 }));
@@ -235,7 +235,7 @@ const RegionsPage = () => {
           {globalError ? (
             <Alert type="error" message={globalError} showIcon />
           ) : (
-            <h1 className="font-bold">Regions: {regions.total}</h1>
+            <h1 className="font-bold">Regions: {region.total}</h1>
           )}
         </div>
         {hasPermission(permissions, "create-region") && (
@@ -243,7 +243,7 @@ const RegionsPage = () => {
             type="primary"
             onClick={() => {
               setEditingId(null);
-              setRegions((prev) => ({
+              setRegion((prev) => ({
                 ...prev,
                 visible: true,
               }));
@@ -255,16 +255,16 @@ const RegionsPage = () => {
       </div>
 
       {/* Table */}
-      <Table<Regions>
-        loading={regions.loading}
-        dataSource={regions.list}
+      <Table<Region>
+        loading={region.loading}
+        dataSource={region.list}
         columns={columns}
         rowKey={(record) => record.id}
         scroll={{ x: "max-content" }}
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
-          total: regions.total,
+          total: region.total,
           onChange: (page, pageSize) => {
             setPagination({ current: page, pageSize });
           },
@@ -274,7 +274,7 @@ const RegionsPage = () => {
       {/* Modal */}
       <Modal
         title={editingId ? "Update" : "New"}
-        open={regions.visible}
+        open={region.visible}
         onCancel={onCloseModal}
         maskClosable={false}
         footer={null}
@@ -294,7 +294,7 @@ const RegionsPage = () => {
           }}
         >
           <Form.Item
-            label="Name"
+            label="Region Name"
             name="name"
             rules={[{ required: true, message: "Please input region!" }]}
           >

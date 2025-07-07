@@ -1,6 +1,5 @@
 // contexts/AuthContext.tsx
 import React, { createContext, useContext, useState } from "react";
-import { getAuthInfo } from "../api/authService";
 
 interface AuthInfo {
   id?: number;

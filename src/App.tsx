@@ -12,6 +12,10 @@ import { useAppSettings } from "./contexts/useAppSettings";
 import RolesPage from "./pages/users/RolesPage";
 import PermissionsPage from "./pages/users/PermissionsPage";
 import { AuthProvider } from "./contexts/AuthContext.tsx";
+import DistrictsPage from "./pages/districts/DistrictPage.tsx";
+import CommunesPage from "./pages/communes/CommunesPage.tsx";
+import SchoolsPage from "./pages/schools/SchoolsPage.tsx";
+import ProjectTypesPage from "./pages/projectTypes/ProjectTypesPage.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -121,10 +125,23 @@ function App() {
                   />
 
                   {/* School Management Routes */}
+                  <Route path="school_mgt/schools" element={<SchoolsPage />} />
                   <Route path="school_mgt/regions" element={<RegionsPage />} />
                   <Route
                     path="school_mgt/provinces"
                     element={<ProvincesPage />}
+                  />
+                  <Route
+                    path="school_mgt/districts"
+                    element={<DistrictsPage />}
+                  />
+                  <Route
+                    path="school_mgt/communes"
+                    element={<CommunesPage />}
+                  />
+                  <Route
+                    path="school_mgt/project-types"
+                    element={<ProjectTypesPage />}
                   />
                   <Route path="*" element={<div>Not Found 404</div>} />
                 </Route>

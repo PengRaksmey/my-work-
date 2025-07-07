@@ -20,12 +20,17 @@ import {
   Select,
   message,
 } from "antd";
-import { loginUser } from "../../api/authService";
+import { loginUser } from "../../api/authServices";
 import { useNavigate } from "react-router-dom";
 import { mapApiErrorsToForm } from "../../api/mapApiErrors";
 import { useAppSettings } from "../../contexts/useAppSettings";
 
 const { Title, Text } = Typography;
+interface LoginFormValue {
+  login: string;
+  password: string;
+  remember?: boolean;
+}
 // interface LoginPageProps {
 //   onThemeChange: (theme: string) => void;
 //   currentTheme: string;
@@ -39,7 +44,7 @@ const { Title, Text } = Typography;
 //   onLangChange,
 //   currentLang,
 // }) => {
-//   interface LoginFormValues {
+//   interface LoginFormValue {
 //     login: string;
 //     password: string;
 //     remember?: boolean;
@@ -47,7 +52,7 @@ const { Title, Text } = Typography;
 //   const navigate = useNavigate();
 //   const [form] = Form.useForm();
 
-//   // const onFinish = async (values: LoginFormValues) => {
+//   // const onFinish = async (values: LoginFormValue) => {
 //   //   try {
 //   //     await loginUser({
 //   //       login: values.login,
@@ -67,7 +72,7 @@ const { Title, Text } = Typography;
 //   //   }
 //   // };
 //   const [messageApi, messageContextHolder] = message.useMessage();
-//   const onFinish = async (values: LoginFormValues) => {
+//   const onFinish = async (values: LoginFormValue) => {
 //     try {
 //       await loginUser(values);
 //       navigate("/");
@@ -206,18 +211,13 @@ const { Title, Text } = Typography;
 // export default LoginPage;
 
 const LoginPage: React.FC = () => {
-  interface LoginFormValues {
-    login: string;
-    password: string;
-    remember?: boolean;
-  }
   const { theme, resolvedTheme, lang, setTheme, setLang } = useAppSettings();
 
   const navigate = useNavigate();
   const [form] = Form.useForm();
 
   const [messageApi, messageContextHolder] = message.useMessage();
-  const onFinish = async (values: LoginFormValues) => {
+  const onFinish = async (values: LoginFormValue) => {
     try {
       await loginUser(values);
       navigate("/");
@@ -270,7 +270,7 @@ const LoginPage: React.FC = () => {
                   />
                 </div>
                 <Title level={2} className="font-semibold">
-                  ប្រព័ន្ធគ្រប់គ្រង
+                  ប្រព័ន្ធគ្រប់គ្រងសាលាបឋមសិក្សាគំរូ
                 </Title>
                 <Text type="secondary">Management System</Text>
               </div>
@@ -304,6 +304,7 @@ const LoginPage: React.FC = () => {
                   ]}
                 >
                   <Input
+                    autoComplete="username"
                     prefix={<UserOutlined />}
                     placeholder="Username or Email"
                   />
@@ -318,6 +319,7 @@ const LoginPage: React.FC = () => {
                   ]}
                 >
                   <Input.Password
+                    autoComplete="current-password"
                     prefix={<LockOutlined />}
                     type="password"
                     placeholder="Password"
@@ -343,8 +345,8 @@ const LoginPage: React.FC = () => {
 
           <div className="text-center mt-6">
             <Text type="secondary" className="text-sm">
-              © {new Date().getFullYear()} Management System. All rights
-              reserved.
+              ប្រព័ន្ធគ្រប់គ្រងសាលាបឋមសិក្សាគំរូ ©{new Date().getFullYear()}{" "}
+              នាយកដ្ឋានបឋមសិក្សា
             </Text>
           </div>
         </Col>
