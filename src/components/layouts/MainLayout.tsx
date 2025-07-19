@@ -190,7 +190,6 @@ const MainLayout: React.FC = () => {
   const { t } = useTranslation();
 
   const { auth } = useAuth();
-  const roles = auth?.roles || [];
   const permissions = auth?.permissions || [];
 
   const items = useMemo(() => getMenuItems(t), [t]);

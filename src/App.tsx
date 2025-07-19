@@ -16,6 +16,7 @@ import DistrictsPage from "./pages/districts/DistrictPage.tsx";
 import CommunesPage from "./pages/communes/CommunesPage.tsx";
 import SchoolsPage from "./pages/schools/SchoolsPage.tsx";
 import ProjectTypesPage from "./pages/projectTypes/ProjectTypesPage.tsx";
+import ProfilePage from "./pages/profile/ProfilePage.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -143,6 +144,10 @@ function App() {
                     path="school_mgt/project-types"
                     element={<ProjectTypesPage />}
                   />
+                  
+                  {/* Profile Route */}
+                  <Route path="profile" element={<ProfilePage />} />
+                  
                   <Route path="*" element={<div>Not Found 404</div>} />
                 </Route>
 

@@ -349,7 +349,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
       type: "divider",
     },
     {
-      key: "2",
+      key: "profile",
       label: (
         <div className="flex items-center justify-between py-2 px-1">
           <div className="flex items-center gap-2">
@@ -359,6 +359,9 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
         </div>
       ),
       extra: "⌘P",
+      onClick: () => {
+        window.location.href = "/profile";
+      },
     },
     {
       type: "divider",
