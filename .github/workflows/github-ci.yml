@@ -12,6 +12,7 @@ jobs:
       - name: Send Telegram notification
         run: |
           MESSAGE="📢 *មានការផ្លាស់ប្តូរកូដថ្មី* 🚀
+
           🔹 *Project៖* ${{ github.repository }}
           🔹 *Branch៖* ${{ github.ref_name }}
           🔹 *អ្នកផ្លាស់ប្តូរ៖* ${{ github.actor }}
