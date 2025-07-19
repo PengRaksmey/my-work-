@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  # 📢 ជូនដំណឹងទៅ Telegram នៅពេលមានការផ្លាស់ប្តូរកូដ
+  send_telegram_message:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Telegram notification
+        run: |
+          MESSAGE="📢 *មានការផ្លាស់ប្តូរកូដថ្មី* 🚀
+          🔹 *Project៖* ${{ github.repository }}
+          🔹 *Branch៖* ${{ github.ref_name }}
+          🔹 *អ្នកផ្លាស់ប្តូរ៖* ${{ github.actor }}
+          🔹 *ការផ្លាស់ប្តូរ៖* ${{ github.event.head_commit.message }}
+
+          🔗 [មើលការផ្លាស់ប្តូរ](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }})"
+
+          curl -s -X POST "https://api.telegram.org/bot7595097932:AAETiqbYU3iPAJq7iiGyaYs-IcuhqmcjauQ/sendMessage" \
+            -d chat_id="-1002762931166" \
+            -d text="$MESSAGE" \
+            -d parse_mode="Markdown"
