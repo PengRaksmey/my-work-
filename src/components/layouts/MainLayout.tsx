@@ -16,6 +16,7 @@ import HeaderTop from "./HeaderTop";
 import MenuItem from "antd/es/menu/MenuItem";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTranslation } from "react-i18next";
+import Title from "antd/es/typography/Title";
 
 type MenuItem = Required<MenuProps>["items"][number] & {
   permission?: string;
@@ -23,6 +24,9 @@ type MenuItem = Required<MenuProps>["items"][number] & {
 };
 
 const getMenuItems = (t: (key: string) => string): MenuItem[] => [
+  {
+    type: "divider",
+  },
   {
     key: "/",
     label: t("menu.overview"),
@@ -244,7 +248,7 @@ const MainLayout: React.FC = () => {
         collapsedWidth={60}
         onBreakpoint={(broken) => setCollapsed(broken)}
         theme={resolvedTheme === "dark" ? "dark" : "light"}
-        width={250}
+        width={300}
         style={{
           minHeight: "100vh",
           position: "sticky",
@@ -257,23 +261,25 @@ const MainLayout: React.FC = () => {
           <img
             src={logo}
             alt="logo"
-            className="w-32 h-32 object-contain mb-1"
+            className="w-42 h-auto object-contain mb-1"
           />
           {!collapsed && (
-            <h2
-              className={`text-base md:text-[1rem] font-bold text-center ${
+            <Title
+              level={3}
+              className={`font-bold text-center ${
                 resolvedTheme === "dark" ? "text-white" : ""
               }`}
             >
-              ប្រព័ន្ធគ្រប់គ្រងសាលាបឋមសិក្សាគំរូ
-            </h2>
+              ប្រព័ន្ធគ្រប់គ្រង <br />
+              សាលាបឋមសិក្សាគំរូ
+            </Title>
           )}
         </div>
 
         <Menu
           selectedKeys={[location.pathname.replace("/", "") || "/"]}
-          // openKeys={keyPath}
-          // onOpenChange={(keys) => setKeyPath(keys)}
+          openKeys={keyPath}
+          onOpenChange={(keys) => setKeyPath(keys)}
           mode="inline"
           // items={items}
           items={filteredItems}

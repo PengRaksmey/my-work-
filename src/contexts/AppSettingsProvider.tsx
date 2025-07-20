@@ -108,6 +108,9 @@ export const AppSettingsProvider = ({ children }: { children: ReactNode }) => {
     token: {
       colorPrimary: "#1677ff",
       fontFamily: "Kantumruy Pro, sans-serif",
+      fontSize: 16,
+      fontSizeLG: 18,
+      fontSizeXL: 20,
     },
   };
 
