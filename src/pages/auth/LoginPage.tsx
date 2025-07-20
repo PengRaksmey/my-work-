@@ -27,6 +27,7 @@ import { useAppSettings } from "../../contexts/useAppSettings";
 import logoImage from "../../assets/logo.png";
 import { useTranslation } from "react-i18next";
 import "../../index.css";
+import ParticlesBackground from "../../components/particles/ParticlesBackground";
 
 const { Title, Text } = Typography;
 interface LoginFormValue {
@@ -43,6 +44,7 @@ const LoginPage: React.FC = () => {
   const [form] = Form.useForm();
 
   const [messageApi, messageContextHolder] = message.useMessage();
+
   const onFinish = async (values: LoginFormValue) => {
     try {
       await loginUser(values);
@@ -78,6 +80,8 @@ const LoginPage: React.FC = () => {
               } as React.CSSProperties
             }
           >
+            {/* Particles Background */}
+            <ParticlesBackground theme={resolvedTheme as "light" | "dark"} />
             <div
               className="text-center mx-auto"
               style={{ position: "relative", zIndex: 2 }}
@@ -216,20 +220,12 @@ const LoginPage: React.FC = () => {
                     items: [
                       {
                         key: "km",
-                        label: (
-                          <Space>
-                            <span>ខ្មែរ</span>
-                          </Space>
-                        ),
+                        label: <span>🇰🇭 ខ្មែរ</span>,
                         onClick: () => setLang("km"),
                       },
                       {
                         key: "en",
-                        label: (
-                          <Space>
-                            <span>English</span>
-                          </Space>
-                        ),
+                        label: <span>🇺🇸 EN</span>,
                         onClick: () => setLang("en"),
                       },
                     ],
@@ -253,15 +249,13 @@ const LoginPage: React.FC = () => {
                           : "rgba(0,0,0,0.1)",
                       borderRadius: "12px",
                       color: resolvedTheme === "dark" ? "#fff" : "#000",
-                      minWidth: "120px",
+                      minWidth: "60px",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
                     }}
                   >
-                    <Space>
-                      <span>{lang === "km" ? "ខ្មែរ" : "English"}</span>
-                    </Space>
+                    <span>{lang === "km" ? "🇰🇭" : "🇺🇸"}</span>
                   </Button>
                 </Dropdown>
               </div>

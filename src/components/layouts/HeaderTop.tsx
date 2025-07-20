@@ -194,6 +194,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
           trigger={["click"]}
           overlayClassName="min-w-72"
           placement="bottomRight"
+          className="cursor-pointer hover:scale-110 transition-transform"
         >
           <a onClick={(e) => e.preventDefault()}>
             <Space>
