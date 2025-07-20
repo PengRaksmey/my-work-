@@ -1,0 +1,159 @@
+/* Global CSS Override - version 5 */
+.modern-sidebar-menu.ant-menu .ant-menu-item:hover,
+.modern-sidebar-menu.ant-menu .ant-menu-submenu-title:hover,
+.modern-sidebar-menu.ant-menu-light .ant-menu-item:hover,
+.modern-sidebar-menu.ant-menu-light .ant-menu-submenu-title:hover,
+.modern-sidebar-menu.ant-menu-dark .ant-menu-item:hover,
+.modern-sidebar-menu.ant-menu-dark .ant-menu-submenu-title:hover,
+.modern-sidebar-menu.ant-menu-inline .ant-menu-item:hover,
+.modern-sidebar-menu.ant-menu-inline .ant-menu-submenu-title:hover {
+  background: linear-gradient(to right, #3b82f6, #2563eb) !important;
+  color: white !important;
+  transform: scale(1.01) !important;
+  box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3) !important;
+}
+
+/* Optimized Sidebar Menu Styles */
+.modern-sidebar-menu {
+  /* Hover states - clean blue gradient */
+  & .ant-menu-item:hover,
+  & .ant-menu-submenu-title:hover {
+    background: var(--blue-hover) !important;
+    color: white !important;
+    transform: scale(1.01) !important;
+    box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3) !important;
+  }
+
+  /* Dark mode hover */
+  :global(.dark) & .ant-menu-item:hover,
+  :global(.dark) & .ant-menu-submenu-title:hover {
+    background: var(--gray-hover) !important;
+    color: white !important;
+    box-shadow: 0 4px 6px -1px rgba(55, 65, 81, 0.3) !important;
+  }
+  /* Base menu item styles */
+  & .ant-menu-item,
+  & .ant-menu-submenu-title {
+    border-radius: var(--border-radius) !important;
+    margin: 0 0 12px 0 !important;
+    height: var(--menu-item-height) !important;
+    line-height: var(--menu-item-height) !important;
+    transition: var(--transition) !important;
+    border: 0 !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+
+  /* Collapsed state styles */
+  &.collapsed {
+    & .ant-menu-item,
+    & .ant-menu-submenu-title {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+      margin: 0 4px 12px 4px !important;
+      width: auto !important;
+      text-align: center !important;
+    }
+
+    & .ant-menu-item-icon {
+      font-size: 1.25rem !important;
+      margin-right: 0 !important;
+      line-height: 1 !important;
+    }
+
+    & .ant-menu-title-content,
+    & .ant-menu-submenu-arrow {
+      display: none !important;
+    }
+  }
+
+  /* Expanded state styles */
+  &.expanded {
+    & .ant-menu-item,
+    & .ant-menu-submenu-title {
+      padding: 0 16px !important;
+    }
+
+    & .ant-menu-title-content,
+    & .ant-menu-submenu-arrow {
+      display: inline !important;
+    }
+  }
+
+  /* Selected state - same blue gradient in both light and dark modes */
+  & .ant-menu-item-selected,
+  & .ant-menu-submenu-title-selected,
+  & .ant-menu-submenu-selected > .ant-menu-submenu-title,
+  & .ant-menu-sub .ant-menu-item-selected,
+  .dark & .ant-menu-item-selected,
+  .dark & .ant-menu-submenu-title-selected,
+  .dark & .ant-menu-submenu-selected > .ant-menu-submenu-title,
+  .dark & .ant-menu-sub .ant-menu-item-selected {
+    background: linear-gradient(to right, #3b82f6, #2563eb) !important;
+    color: white !important;
+    box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3) !important;
+    transform: scale(1.02) !important;
+  }
+
+  /* Collapsed mode selected - ensure blue gradient */
+  &.collapsed .ant-menu-item-selected,
+  &.collapsed .ant-menu-submenu-title-selected,
+  &.collapsed .ant-menu-submenu-selected > .ant-menu-submenu-title {
+    background: linear-gradient(to right, #3b82f6, #2563eb) !important;
+    color: white !important;
+    box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3) !important;
+    transform: scale(1.02) !important;
+  }
+
+  /* Submenu container */
+  & .ant-menu-sub {
+    position: relative !important;
+    margin: 4px 0 8px 24px !important;
+    border-left: 2px solid rgba(255, 156, 63, 0.8) !important;
+    background: inherit !important;
+  }
+
+  /* Submenu items */
+  & .ant-menu-sub .ant-menu-item {
+    border-radius: var(--sub-border-radius) !important;
+    padding-left: 16px !important;
+    margin: 0 4px 6px 12px !important;
+    height: var(--submenu-item-height) !important;
+    line-height: var(--submenu-item-height) !important;
+    transition: all 0.2s !important;
+  }
+
+  /* Group titles */
+  & .ant-menu-item-group-title {
+    font-size: 1rem !important;
+    font-weight: normal !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    padding: 0 16px !important;
+    margin: 16px 0 12px 12px !important;
+    border: 0 !important;
+  }
+
+  /* Dividers */
+  & .ant-menu-divider {
+    background: linear-gradient(
+      to right,
+      transparent,
+      #e5e7eb,
+      transparent
+    ) !important;
+    margin: 24px 16px !important;
+    height: 1px !important;
+  }
+
+  .dark & .ant-menu-divider {
+    background: linear-gradient(
+      to right,
+      transparent,
+      #4b5563,
+      transparent
+    ) !important;
+  }
+}
