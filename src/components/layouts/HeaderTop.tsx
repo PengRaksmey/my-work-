@@ -155,15 +155,9 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ collapsed }) => {
     >
       {/* Left section - Title */}
       <div className="flex items-center gap-4">
-        {collapsed ? (
-          <h2 className="hidden sm:block text-base md:text-lg font-bold whitespace-nowrap">
-            ប្រព័ន្ធគ្រប់គ្រងសាលាបឋមសិក្សាគំរូ
-          </h2>
-        ) : (
-          <h2 className="text-base md:text-lg font-bold whitespace-nowrap">
-            {t("auth.login.title")}, {auth.fullname}! ✨
-          </h2>
-        )}
+        <h2 className="text-base md:text-lg font-bold whitespace-nowrap">
+          {t("auth.login.title")}, {auth.fullname}! ✨
+        </h2>
       </div>
 
       {/* Right section */}
