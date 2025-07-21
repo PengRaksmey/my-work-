@@ -2,11 +2,14 @@ import { Breadcrumb, Layout, Menu, type MenuProps } from "antd";
 import {
   FormOutlined,
   HomeOutlined,
-  PicLeftOutlined,
-  PieChartOutlined,
   SettingOutlined,
+  UserOutlined,
+  SafetyOutlined,
+  BankOutlined,
+  EnvironmentOutlined,
+  BookOutlined,
 } from "@ant-design/icons";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import Sider from "antd/es/layout/Sider";
 import logo from "../../assets/logo.png";
 import { Content, Footer } from "antd/es/layout/layout";
@@ -16,139 +19,243 @@ import HeaderTop from "./HeaderTop";
 import MenuItem from "antd/es/menu/MenuItem";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTranslation } from "react-i18next";
+import Title from "antd/es/typography/Title";
+import "./sidebar.css";
+import {
+  LayoutDashboard,
+  Users,
+  School,
+  BookOpen,
+  BarChart3,
+  Settings,
+  Building2,
+  GraduationCap,
+  ShieldCheck,
+  MapPin,
+  FolderOpen,
+} from "lucide-react";
 
 type MenuItem = Required<MenuProps>["items"][number] & {
   permission?: string;
   children?: MenuItem[];
 };
 
-const getMenuItems = (t: (key: string) => string): MenuItem[] => [
-  {
-    key: "/",
-    label: t("menu.overview"),
-    icon: <PieChartOutlined />,
-  },
-  {
-    key: "general",
-    label: t("menu.general"),
-    icon: <PicLeftOutlined />,
-    children: [
-      {
-        key: "school_information",
-        label: t("menu.school_information"),
-      },
-      {
-        key: "student_information",
-        label: t("menu.student_information"),
-      },
-      { key: "teacher_information", label: t("menu.teacher_information") },
-    ],
-  },
-  {
-    key: "infrastructure",
-    label: t("menu.infrastructure"),
-    icon: <HomeOutlined />,
-    children: [
-      {
-        key: "classroom_management",
-        label: t("menu.classroom_management"),
-      },
-      { key: "equipment_management", label: t("menu.equipment_management") },
-      { key: "library_management", label: t("menu.library_management") },
-    ],
-  },
-  {
-    key: "evaluation",
-    label: t("menu.evaluation"),
-    icon: <FormOutlined />,
-    children: [
-      {
-        key: "evaluation_criteria",
-        label: t("menu.evaluation_criteria"),
-      },
-      {
-        key: "evaluation_results",
-        label: t("menu.evaluation_results"),
-      },
-    ],
-  },
-  {
-    type: "divider",
-  },
-  {
-    key: "admin_panel",
-    label: t("menu.admin_panel"),
-    icon: <SettingOutlined />,
-    children: [
-      // User Management as submenu
-      {
-        key: "user_mgt",
-        label: t("menu.user_management"),
-        type: "group",
-        children: [
-          {
-            key: "user_mgt/users",
-            label: t("menu.users"),
-            permission: "access-users",
-          },
-          {
-            key: "user_mgt/roles",
-            label: t("menu.roles"),
-            permission: "access-roles",
-          },
-          {
-            key: "user_mgt/permissions",
-            label: t("menu.permissions"),
-            permission: "access-permissions",
-          },
-        ],
-      },
-      // School Management as submenu
-      {
-        key: "school_mgt",
-        label: t("menu.school_management"),
-        type: "group",
-        children: [
-          {
-            key: "school_mgt/schools",
-            label: t("menu.schools"),
-            permission: "access-schools",
-          },
-          {
-            key: "school_mgt/regions",
-            label: t("menu.regions"),
-            permission: "access-regions",
-          },
-          {
-            key: "school_mgt/provinces",
-            label: t("menu.provinces"),
-            permission: "access-provinces",
-          },
-          {
-            key: "school_mgt/districts",
-            label: t("menu.districts"),
-            permission: "access-districts",
-          },
-          {
-            key: "school_mgt/communes",
-            label: t("menu.communes"),
-            permission: "access-communes",
-          },
-          {
-            key: "school_mgt/clusters",
-            label: t("menu.clusters"),
-            // permission: "access-clusters",
-          },
-          {
-            key: "school_mgt/project-types",
-            label: t("menu.project_types"),
-            permission: "access-project-types",
-          },
-        ],
-      },
-    ],
-  },
-];
+const getMenuItems = (
+  t: (key: string) => string,
+  themeConfig: {
+    token?: { fontSize?: number; fontSizeLG?: number; fontSizeXL?: number };
+  }
+): MenuItem[] => {
+  // Get font sizes from themeConfig and increase them
+  const largeFontSize = (themeConfig?.token?.fontSizeLG || 18) + 2;
+  const xlFontSize = (themeConfig?.token?.fontSizeXL || 20) + 2;
+
+  return [
+    {
+      key: "/",
+      label: t("menu.overview"),
+      icon: <LayoutDashboard size={xlFontSize} />,
+      className: "font-bold",
+      style: { fontSize: `${largeFontSize}px` },
+    },
+    {
+      key: "general",
+      label: t("menu.general"),
+      icon: <School size={xlFontSize} />,
+      className: "font-bold",
+      style: { fontSize: `${largeFontSize}px` },
+      children: [
+        {
+          key: "school_information",
+          label: t("menu.school_information"),
+          icon: <Building2 size={largeFontSize} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+        {
+          key: "student_information",
+          label: t("menu.student_information"),
+          icon: <GraduationCap size={largeFontSize} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+        {
+          key: "teacher_information",
+          label: t("menu.teacher_information"),
+          icon: <Users size={largeFontSize} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+      ],
+    },
+    {
+      key: "infrastructure",
+      label: t("menu.infrastructure"),
+      icon: <Building2 size={xlFontSize} />,
+      className: "font-bold",
+      style: { fontSize: `${largeFontSize}px` },
+      children: [
+        {
+          key: "classroom_management",
+          label: t("menu.classroom_management"),
+          icon: <HomeOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+        {
+          key: "equipment_management",
+          label: t("menu.equipment_management"),
+          icon: <SettingOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+        {
+          key: "library_management",
+          label: t("menu.library_management"),
+          icon: <BookOpen size={largeFontSize} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+      ],
+    },
+    {
+      key: "evaluation",
+      label: t("menu.evaluation"),
+      icon: <BarChart3 size={xlFontSize} />,
+      className: "font-bold",
+      style: { fontSize: `${largeFontSize}px` },
+      children: [
+        {
+          key: "evaluation_criteria",
+          label: t("menu.evaluation_criteria"),
+          icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+        {
+          key: "evaluation_results",
+          label: t("menu.evaluation_results"),
+          icon: <BarChart3 size={largeFontSize} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+      ],
+    },
+    {
+      key: "admin_panel",
+      label: t("menu.admin_panel"),
+      icon: <Settings size={xlFontSize} />,
+      className: "font-bold",
+      style: { fontSize: `${largeFontSize}px` },
+      children: [
+        // User Management as submenu
+        {
+          key: "user_mgt",
+          label: t("menu.user_management"),
+          type: "group",
+          style: { fontSize: `${largeFontSize}px` },
+          children: [
+            {
+              key: "user_mgt/users",
+              label: t("menu.users"),
+              icon: <UserOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+              permission: "access-users",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+            {
+              key: "user_mgt/roles",
+              label: t("menu.roles"),
+              icon: <ShieldCheck size={largeFontSize} />,
+              permission: "access-roles",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+            {
+              key: "user_mgt/permissions",
+              label: t("menu.permissions"),
+              icon: (
+                <SafetyOutlined style={{ fontSize: `${largeFontSize}px` }} />
+              ),
+              permission: "access-permissions",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+          ],
+        },
+        // School Management as submenu
+        {
+          key: "school_mgt",
+          label: t("menu.school_management"),
+          type: "group",
+          style: { fontSize: `${largeFontSize}px` },
+          children: [
+            {
+              key: "school_mgt/schools",
+              label: t("menu.schools"),
+              icon: <Building2 size={largeFontSize} />,
+              permission: "access-schools",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+            {
+              key: "school_mgt/regions",
+              label: t("menu.regions"),
+              icon: <MapPin size={largeFontSize} />,
+              permission: "access-regions",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+            {
+              key: "school_mgt/provinces",
+              label: t("menu.provinces"),
+              icon: (
+                <EnvironmentOutlined
+                  style={{ fontSize: `${largeFontSize}px` }}
+                />
+              ),
+              permission: "access-provinces",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+            {
+              key: "school_mgt/districts",
+              label: t("menu.districts"),
+              icon: <MapPin size={largeFontSize} />,
+              permission: "access-districts",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+            {
+              key: "school_mgt/communes",
+              label: t("menu.communes"),
+              icon: <BankOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+              permission: "access-communes",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+            {
+              key: "school_mgt/clusters",
+              label: t("menu.clusters"),
+              icon: <FolderOpen size={largeFontSize} />,
+              // permission: "access-clusters",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+            {
+              key: "school_mgt/project-types",
+              label: t("menu.project_types"),
+              icon: <BookOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+              permission: "access-project-types",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+          ],
+        },
+      ],
+    },
+  ];
+};
 
 const getLabelFromKey = (items: MenuItem[], key: string): string | null => {
   for (const item of items) {
@@ -182,7 +289,7 @@ const findKeyPath = (items: MenuItem[], targetKey: string): string[] | null => {
 };
 
 const MainLayout: React.FC = () => {
-  const { resolvedTheme } = useAppSettings();
+  const { resolvedTheme, themeConfig } = useAppSettings();
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -190,10 +297,85 @@ const MainLayout: React.FC = () => {
   const { t } = useTranslation();
 
   const { auth } = useAuth();
-  const roles = auth?.roles || [];
-  const permissions = auth?.permissions || [];
+  const permissions = useMemo(
+    () => auth?.permissions || [],
+    [auth?.permissions]
+  );
 
-  const items = useMemo(() => getMenuItems(t), [t]);
+  const items = useMemo(() => getMenuItems(t, themeConfig), [t, themeConfig]);
+
+  const filteredItems = useMemo(() => {
+    const filterMenuItems = (
+      items: MenuItem[],
+      permissions: string[] | undefined
+    ): MenuItem[] => {
+      return items
+        .filter(
+          (item) => !item.permission || permissions?.includes(item.permission)
+        )
+        .map((item) => {
+          if (item.children) {
+            const filteredChildren = filterMenuItems(
+              item.children,
+              permissions
+            );
+            if (filteredChildren.length > 0 || !item.permission) {
+              return { ...item, children: filteredChildren };
+            }
+            return null;
+          }
+          return item;
+        })
+        .filter((item): item is MenuItem => item !== null);
+    };
+    return filterMenuItems(items, permissions);
+  }, [items, permissions]);
+
+  const findParentKey = useCallback(
+    (items: MenuItem[], targetKey: string): string | null => {
+      for (const item of items) {
+        if (
+          !item ||
+          item.type === "divider" ||
+          !("children" in item) ||
+          !item.children
+        )
+          continue;
+
+        // Check direct children
+        for (const child of item.children) {
+          if (!child || child.type === "divider") continue;
+
+          if (child.key === targetKey) {
+            return typeof item.key === "string" ? item.key : null;
+          }
+
+          // Check nested children (like in admin_panel groups)
+          if ("children" in child && child.children) {
+            for (const grandChild of child.children) {
+              if (grandChild && grandChild.key === targetKey) {
+                return typeof item.key === "string" ? item.key : null;
+              }
+            }
+          }
+        }
+      }
+      return null;
+    },
+    []
+  );
+
+  const selectedKeys = useMemo(() => {
+    const currentPath = location.pathname.replace("/", "") || "/";
+    const parentKey = findParentKey(filteredItems, currentPath);
+
+    // Always include parent key when a submenu is selected (both collapsed and expanded)
+    if (parentKey) {
+      return [currentPath, parentKey];
+    }
+
+    return [currentPath];
+  }, [location.pathname, filteredItems, findParentKey]);
 
   useEffect(() => {
     if (!localStorage.getItem("token")) {
@@ -205,35 +387,22 @@ const MainLayout: React.FC = () => {
       setKeyPath(matchedKeyPath);
     }
   }, [location.pathname, navigate, items]);
+
+  const handleMenuClick = useCallback(
+    (e: { key: string; keyPath: string[] }) => {
+      navigate(e.key);
+      setKeyPath(e.keyPath);
+    },
+    [navigate]
+  );
+
+  const handleOpenChange = useCallback((keys: string[]) => {
+    setKeyPath(keys);
+  }, []);
+
   if (!localStorage.getItem("token")) {
-    return null; // or a loading spinner
+    return null;
   }
-
-  const filterMenuItems = (
-    items: MenuItem[],
-    permissions: string[] | undefined
-  ): MenuItem[] => {
-    return items
-      .filter(
-        (item) => !item.permission || permissions?.includes(item.permission)
-      )
-      .map((item) => {
-        if (item.children) {
-          // Recursively filter children
-          const filteredChildren = filterMenuItems(item.children, permissions);
-          // Only keep the parent if it has children or no permission requirement
-          if (filteredChildren.length > 0 || !item.permission) {
-            return { ...item, children: filteredChildren };
-          }
-          return null;
-        }
-        return item;
-      })
-      .filter((item): item is MenuItem => item !== null); // Type guard to filter out nulls
-  };
-
-  // Usage:
-  const filteredItems = filterMenuItems(items, permissions);
 
   return (
     <Layout style={{ minHeight: "100vh" }}>
@@ -242,54 +411,113 @@ const MainLayout: React.FC = () => {
         collapsed={collapsed}
         onCollapse={setCollapsed}
         breakpoint="lg"
-        collapsedWidth={60}
+        collapsedWidth={80}
         onBreakpoint={(broken) => setCollapsed(broken)}
         theme={resolvedTheme === "dark" ? "dark" : "light"}
-        width={250}
+        width={300}
         style={{
-          minHeight: "100vh",
-          position: "sticky",
+          height: "100vh",
+          position: "fixed",
           top: 0,
-          zIndex: 99,
+          left: 0,
+          zIndex: 100,
           borderRight: resolvedTheme === "light" ? "1px solid #e0e0e0" : "none",
+          overflow: "hidden",
         }}
       >
-        <div className="demo-logo-vertical flex flex-col items-center justify-center py-4">
-          <img
-            src={logo}
-            alt="logo"
-            className="w-32 h-32 object-contain mb-1"
-          />
-          {!collapsed && (
-            <h2
-              className={`text-base md:text-[1rem] font-bold text-center ${
-                resolvedTheme === "dark" ? "text-white" : ""
-              }`}
+        <div
+          className={`flex flex-col items-center justify-center ${
+            collapsed ? "py-6" : "py-8"
+          } px-4 mb-6 relative`}
+        >
+          {/* Background decoration */}
+          <div
+            className={`absolute inset-0 ${
+              resolvedTheme === "light"
+                ? "bg-gradient-to-br from-blue-50/50 to-purple-50/30"
+                : "bg-gradient-to-br from-blue-900/20 to-purple-900/10"
+            } rounded-b-3xl`}
+          ></div>
+
+          <div className="relative z-10 flex flex-col items-center">
+            <div
+              className={`transition-all duration-300 ease-out ${
+                collapsed ? "w-10 h-10 mb-0" : "w-16 h-16 mb-4"
+              } relative`}
             >
-              ប្រព័ន្ធគ្រប់គ្រងសាលាបឋមសិក្សាគំរូ
-            </h2>
-          )}
+              <div
+                className={`absolute inset-0 rounded-2xl ${
+                  resolvedTheme === "light"
+                    ? "bg-gradient-to-br from-blue-100 to-purple-100"
+                    : "bg-gradient-to-br from-blue-800/50 to-purple-800/30"
+                } shadow-lg`}
+              ></div>
+              <img
+                src={logo}
+                alt="logo"
+                className="w-full h-full object-contain relative z-10 p-1"
+              />
+            </div>
+
+            {!collapsed && (
+              <div className="text-center animate-in fade-in duration-200">
+                <Title
+                  level={5}
+                  className={`!font-bold !mb-0 !leading-tight !text-sm ${
+                    resolvedTheme === "dark" ? "!text-white" : "!text-gray-800"
+                  }`}
+                >
+                  ប្រព័ន្ធគ្រប់គ្រង
+                  <br />
+                  សាលាបឋមសិក្សាគំរូ
+                </Title>
+              </div>
+            )}
+          </div>
         </div>
 
-        <Menu
-          selectedKeys={[location.pathname.replace("/", "") || "/"]}
-          // openKeys={keyPath}
-          // onOpenChange={(keys) => setKeyPath(keys)}
-          mode="inline"
-          // items={items}
-          items={filteredItems}
-          theme={resolvedTheme === "dark" ? "dark" : "light"}
-          onClick={(e) => {
-            navigate(e.key);
-            setKeyPath(e.keyPath);
-          }}
-        />
+        <div
+          className={`${
+            collapsed ? "px-2" : "px-4"
+          } pb-6 flex-1 overflow-y-auto max-h-[calc(100vh-160px)]`}
+        >
+          <Menu
+            selectedKeys={selectedKeys}
+            openKeys={keyPath}
+            onOpenChange={handleOpenChange}
+            mode="inline"
+            items={filteredItems}
+            theme={resolvedTheme === "dark" ? "dark" : "light"}
+            className={`modern-sidebar-menu ${
+              collapsed ? "collapsed" : "expanded"
+            }`}
+            style={
+              {
+                border: "none",
+                background: "transparent",
+                fontSize: `${(themeConfig?.token?.fontSize || 16) + 2}px`,
+                "--menu-item-height": "48px",
+                "--submenu-item-height": "40px",
+                "--border-radius": "16px",
+                "--sub-border-radius": "8px",
+                "--transition": "all 0.3s ease-out",
+                "--blue-gradient":
+                  "linear-gradient(to right, #3b82f6, #2563eb)",
+                "--blue-hover": "linear-gradient(to right, #3b82f6, #2563eb)",
+                "--gray-hover": "linear-gradient(to right, #334155, #475569)",
+              } as React.CSSProperties
+            }
+            onClick={handleMenuClick}
+          />
+        </div>
       </Sider>
       <Layout
         className="dot-background"
         style={
           {
             "--dot-color": resolvedTheme === "dark" ? "#444" : "#ddd",
+            marginLeft: collapsed ? "72px" : "300px",
+            transition: "margin-left 0.2s ease",
           } as React.CSSProperties
         }
       >

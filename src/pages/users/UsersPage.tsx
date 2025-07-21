@@ -812,6 +812,7 @@ import {
 import type { UploadFile } from "antd/es/upload/interface";
 import { useAuth } from "../../contexts/AuthContext";
 import { hasPermission } from "../../utils/authorization";
+import { t } from "i18next";
 
 interface Role {
   id: number;
@@ -1175,7 +1176,7 @@ const UsersPage = () => {
               }));
             }}
           >
-            New
+            {t("actions.create_new")}
           </Button>
         )}
       </div>
