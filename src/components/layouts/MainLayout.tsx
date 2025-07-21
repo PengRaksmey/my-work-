@@ -13,7 +13,7 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import Sider from "antd/es/layout/Sider";
 import logo from "../../assets/logo.png";
 import { Content, Footer } from "antd/es/layout/layout";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate, Link } from "react-router-dom";
 import { useAppSettings } from "../../contexts/useAppSettings";
 import HeaderTop from "./HeaderTop";
 import MenuItem from "antd/es/menu/MenuItem";
@@ -148,7 +148,7 @@ const getMenuItems = (
       className: "font-bold",
       style: { fontSize: `${largeFontSize}px` },
       children: [
-        // User Management as submenu
+        // User Management as group
         {
           key: "user_mgt",
           label: t("menu.user_management"),
@@ -183,7 +183,7 @@ const getMenuItems = (
             },
           ],
         },
-        // School Management as submenu
+        // School Management as group
         {
           key: "school_mgt",
           label: t("menu.school_management"),
@@ -273,19 +273,138 @@ const getLabelFromKey = (items: MenuItem[], key: string): string | null => {
   return null;
 };
 
-const findKeyPath = (items: MenuItem[], targetKey: string): string[] | null => {
+
+const findBreadcrumbPath = (items: MenuItem[], targetPath: string): Array<{ key: string; label: string; clickable: boolean }> => {
+  const path: Array<{ key: string; label: string; clickable: boolean }> = [];
+  
+  const findPath = (menuItems: MenuItem[], target: string, ancestors: Array<{ key: string; label: string }> = []): boolean => {
+    for (const item of menuItems) {
+      if (!item || !item.key || item.type === 'divider') continue;
+      
+      const itemKey = String(item.key);
+      // Handle different label types properly
+      let itemLabel = itemKey;
+      if ('label' in item && item.label) {
+        itemLabel = typeof item.label === 'string' ? item.label : String(item.label);
+      }
+      
+      if (itemKey === target) {
+        // Found the target - add all ancestors plus the target
+        path.push(...ancestors.map(a => ({ ...a, clickable: true })));
+        path.push({ key: itemKey, label: itemLabel, clickable: false }); // Current page is not clickable
+        return true;
+      }
+      
+      if (item.children && Array.isArray(item.children)) {
+        const newAncestors = [...ancestors];
+        // Always add to ancestors for breadcrumb path building
+        // Groups will be shown in breadcrumbs but won't be clickable
+        newAncestors.push({ key: itemKey, label: itemLabel });
+        
+        if (findPath(item.children, target, newAncestors)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+  
+  findPath(items, targetPath);
+  return path;
+};
+
+const getOpenKeysForPath = (items: MenuItem[], targetPath: string): string[] => {
+  const findParentKeys = (menuItems: MenuItem[], target: string): string[] => {
+    for (const item of menuItems) {
+      if (!item || !item.key || item.type === 'divider') continue;
+      
+      const itemKey = String(item.key);
+      
+      // Check if this is the target item
+      if (itemKey === target) {
+        return [];
+      }
+      
+      // Check children
+      if (item.children && Array.isArray(item.children)) {
+        // Check if target is in direct children
+        const directChild = item.children.find(child => 
+          child && child.key && String(child.key) === target
+        );
+        
+        if (directChild) {
+          // For groups, we still want to open the parent menu
+          return [itemKey];
+        }
+        
+        // Check nested children (like items inside groups)
+        const nestedKeys = findParentKeys(item.children, target);
+        if (nestedKeys.length > 0) {
+          // If we found the target in nested children, add this item's key
+          return [itemKey, ...nestedKeys];
+        }
+      }
+    }
+    return [];
+  };
+  
+  return findParentKeys(items, targetPath);
+};
+
+const isMenuItemGroup = (items: MenuItem[], targetKey: string): boolean => {
   for (const item of items) {
-    if (!item) continue;
-
-    if (item.key === targetKey) return [item.key];
-
-    if ("children" in item && item.children) {
-      const childPath = findKeyPath(item.children as MenuItem[], targetKey);
-      if (childPath && typeof item.key === "string")
-        return [...childPath, item.key];
+    if (!item || item.type === 'divider') continue;
+    
+    if (item.key === targetKey) {
+      return item.type === 'group';
+    }
+    
+    if (item.children && Array.isArray(item.children)) {
+      if (isMenuItemGroup(item.children, targetKey)) {
+        return true;
+      }
     }
   }
-  return null;
+  return false;
+};
+
+const buildBreadcrumbItems = (items: MenuItem[], currentPath: string) => {
+  const breadcrumbItems: Array<{ title: React.ReactNode }> = [];
+  
+  // Always add home as the first item (unless we're on home page)
+  if (currentPath !== "/") {
+    const homeLabel = getLabelFromKey(items, "/") || "ទំព័រដើម";
+    breadcrumbItems.push({
+      title: <Link to="/">{homeLabel}</Link>,
+    });
+  }
+  
+  // Find the breadcrumb path for the current route
+  const breadcrumbPath = findBreadcrumbPath(items, currentPath);
+  
+  // Build breadcrumb items from the path
+  breadcrumbPath.forEach(({ key, label, clickable }) => {
+    if (clickable && key !== "/") {
+      // Check if this is a group by looking it up in items
+      const isGroup = isMenuItemGroup(items, key);
+      if (!isGroup) {
+        breadcrumbItems.push({
+          title: <Link to={`/${key}`}>{label}</Link>,
+        });
+      } else {
+        // Groups are shown but not clickable
+        breadcrumbItems.push({
+          title: label,
+        });
+      }
+    } else if (key !== "/") {
+      breadcrumbItems.push({
+        title: label,
+      });
+    }
+  });
+  
+  return breadcrumbItems;
 };
 
 const MainLayout: React.FC = () => {
@@ -377,28 +496,50 @@ const MainLayout: React.FC = () => {
     return [currentPath];
   }, [location.pathname, filteredItems, findParentKey]);
 
+  // Unified menu state management following Ant Design patterns
   useEffect(() => {
     if (!localStorage.getItem("token")) {
       navigate("/login");
+      return;
     }
-    const pathKey = location.pathname.replace("/", "") || "/";
-    const matchedKeyPath = findKeyPath(items, pathKey);
-    if (matchedKeyPath) {
-      setKeyPath(matchedKeyPath);
+
+    // Wait for items to be loaded before processing
+    if (!items || items.length === 0) {
+      return;
     }
-  }, [location.pathname, navigate, items]);
+
+    const currentPath = location.pathname.replace("/", "") || "/";
+    const openKeys = getOpenKeysForPath(items, currentPath);
+    
+    // Only manage openKeys in expanded mode
+    // In collapsed mode with inlineCollapsed=true, Ant Design handles everything automatically
+    if (!collapsed) {
+      setKeyPath(openKeys);
+    }
+  }, [location.pathname, navigate, items, collapsed]);
+
+  const breadcrumbItems = useMemo(() => {
+    const currentPath = location.pathname.replace("/", "") || "/";
+    return buildBreadcrumbItems(items, currentPath);
+  }, [items, location.pathname]);
 
   const handleMenuClick = useCallback(
     (e: { key: string; keyPath: string[] }) => {
-      navigate(e.key);
-      setKeyPath(e.keyPath);
+      // Handle navigation - if key starts with '/', use as-is, otherwise prepend '/'
+      const path = e.key.startsWith('/') ? e.key : `/${e.key}`;
+      navigate(path);
+      // Don't manually set keyPath here - let the useEffect handle it based on the new location
     },
     [navigate]
   );
 
   const handleOpenChange = useCallback((keys: string[]) => {
-    setKeyPath(keys);
-  }, []);
+    // Only handle openChange in expanded mode
+    // In collapsed mode, Ant Design handles popover behavior automatically
+    if (!collapsed) {
+      setKeyPath(keys);
+    }
+  }, [collapsed]);
 
   if (!localStorage.getItem("token")) {
     return null;
@@ -428,7 +569,7 @@ const MainLayout: React.FC = () => {
         <div
           className={`flex flex-col items-center justify-center ${
             collapsed ? "py-6" : "py-8"
-          } px-4 mb-6 relative`}
+          } px-6 mb-6 relative`}
         >
           {/* Background decoration */}
           <div
@@ -479,13 +620,14 @@ const MainLayout: React.FC = () => {
         <div
           className={`${
             collapsed ? "px-2" : "px-4"
-          } pb-6 flex-1 overflow-y-auto max-h-[calc(100vh-160px)]`}
+          } pb-24 flex-1 overflow-y-auto max-h-[calc(100vh-160px)]`}
         >
           <Menu
             selectedKeys={selectedKeys}
-            openKeys={keyPath}
+            openKeys={collapsed ? undefined : keyPath}
             onOpenChange={handleOpenChange}
             mode="inline"
+            inlineCollapsed={collapsed}
             items={filteredItems}
             theme={resolvedTheme === "dark" ? "dark" : "light"}
             className={`modern-sidebar-menu ${
@@ -524,22 +666,16 @@ const MainLayout: React.FC = () => {
         <HeaderTop collapsed={collapsed} />
         <Content className="px-2 md:px-4">
           <Breadcrumb
-            style={{ margin: "16px 0" }}
-            items={keyPath
-              .slice()
-              .reverse()
-              .map((k) => ({
-                title: getLabelFromKey(items, k) || k,
-              }))}
+            style={{ 
+              margin: "16px 0",
+              color: resolvedTheme === "dark" ? "#ffffff" : "#000000"
+            }}
+            items={breadcrumbItems}
           />
           <div
-            className={`
-      p-2 md:p-6
-      min-h-[360px]
-      rounded-lg
-      ${resolvedTheme === "dark" ? "bg-[#1f1f1f]" : "bg-white"}
-      transition-all
-    `}
+            className={`p-2 md:p-6 min-h-[360px] rounded-lg ${
+              resolvedTheme === "dark" ? "bg-[#1f1f1f]" : "bg-white"
+            } transition-all`}
           >
             <Outlet />
           </div>
