@@ -34,6 +34,7 @@ import {
   FolderOpen,
 } from "lucide-react";
 import { getPageTitleFromMenu } from "../../utils/pageTitle";
+import { motion } from "framer-motion";
 
 type MenuItem = Required<MenuProps>["items"][number] & {
   permission?: string;
@@ -680,7 +681,19 @@ const MainLayout: React.FC = () => {
               resolvedTheme === "dark" ? "bg-[#1f1f1f]" : "bg-white"
             } transition-all`}
           >
-            <Outlet />
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{
+                duration: 0.5,
+                delay: 0.1,
+                ease: "easeOut",
+              }}
+              className="w-full"
+            >
+              <Outlet />
+            </motion.div>
           </div>
         </Content>
 

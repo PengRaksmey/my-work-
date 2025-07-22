@@ -3,7 +3,7 @@ import { ArrowDownOutlined, ArrowUpOutlined } from "@ant-design/icons";
 import { Calendar, Card, Col, Row, Statistic } from "antd";
 
 const OverviewPage: React.FC = () => (
-  <div className="p-4 sm:p-6 lg:p-8">
+  <>
     <Row gutter={[16, 16]}>
       <Col xs={24} sm={12} lg={6}>
         <Card variant="borderless">
@@ -49,10 +49,7 @@ const OverviewPage: React.FC = () => (
         </Card>
       </Col>
     </Row>
-    <div className="mt-6">
-      <Calendar className="w-full" />
-    </div>
-  </div>
+  </>
 );
 
 export default OverviewPage;

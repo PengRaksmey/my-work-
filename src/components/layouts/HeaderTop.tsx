@@ -6,6 +6,7 @@ import {
   Input,
   Popover,
   Segmented,
+  Tag,
   Tooltip,
 } from "antd";
 import { Header } from "antd/es/layout/layout";
@@ -20,13 +21,19 @@ import {
   QuestionCircleOutlined,
   MenuUnfoldOutlined,
 } from "@ant-design/icons";
-import type { MenuProps } from "antd/lib";
 import { config } from "../../utils/config";
 import { useAppSettings } from "../../contexts/useAppSettings";
 import { getAuthInfo } from "../../api/authServices";
 import { useAuth } from "../../contexts/AuthContext";
 import { BellIcon, Cog6ToothIcon } from "@heroicons/react/24/outline";
-import { Languages, Palette } from "lucide-react";
+import {
+  CircleUser,
+  CircleUserRound,
+  Languages,
+  Palette,
+  SquareUserRound,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const { Search } = Input;
 
@@ -41,6 +48,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ pageTitle }) => {
   const [searchValue, setSearchValue] = useState("");
   const [notificationCount] = useState(3);
   const currentPageTitle = pageTitle || "ទំព័រដើម";
+  const navigate = useNavigate();
 
   const handleSearch = (value: string) => {
     if (value.trim()) {
@@ -56,48 +64,6 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ pageTitle }) => {
     };
     fetchAuth();
   }, [setAuth]);
-
-  const items: MenuProps["items"] = [
-    {
-      key: "username",
-      label: auth.username ? `username: ${auth.username}` : "",
-      disabled: true,
-    },
-    {
-      type: "divider",
-    },
-    {
-      key: "profile",
-      label: (
-        <div className="flex items-center justify-between py-2 px-1">
-          <div className="flex items-center gap-2">
-            <ProfileOutlined className="text-gray-500" />
-            <span className="text-sm font-medium">Profile</span>
-          </div>
-        </div>
-      ),
-      extra: "⌘P",
-      onClick: () => {
-        window.location.href = "/profile";
-      },
-    },
-    {
-      type: "divider",
-    },
-    {
-      key: "logout",
-      danger: true,
-      label: "Logout",
-      icon: <LogoutOutlined />,
-      onClick: (e) => {
-        if (e.key === "logout") {
-          localStorage.removeItem("token");
-          window.location.href = "/login";
-        }
-      },
-      extra: "⌘L",
-    },
-  ];
 
   return (
     <Header
@@ -244,7 +210,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ pageTitle }) => {
               shape="circle"
               icon={<Cog6ToothIcon className="w-5 h-5" />}
               size="large"
-              className="hover:scale-110 transition-transform flex"
+              className="hover:scale-110 transition-all flex"
             />
           </Popover>
         </Tooltip>
@@ -300,7 +266,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ pageTitle }) => {
               type="text"
               shape="circle"
               size="large"
-              className={`hover:scale-110 transition-transform relative flex ${
+              className={`hover:scale-110 transition-all relative flex ${
                 resolvedTheme === "dark"
                   ? "text-slate-300 hover:bg-slate-800"
                   : "text-slate-600 hover:bg-slate-100"
@@ -322,11 +288,96 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ pageTitle }) => {
 
         {/* User profile */}
         <Dropdown
-          menu={{ items }}
+          menu={{
+            items: [
+              {
+                key: "user-info",
+                label: (
+                  <div className="px-5 py-4 flex">
+                    <div className="flex items-center gap-4">
+                      {auth.avatar ? (
+                        <Avatar
+                          src={config.avatar_path + auth.avatar}
+                          size={52}
+                          className="ring-2 ring-blue-500/30 shadow-md"
+                        />
+                      ) : (
+                        <Avatar
+                          size={52}
+                          icon={<UserOutlined style={{ fontSize: "20px" }} />}
+                          className="ring-2 ring-blue-500/30 bg-gradient-to-br from-blue-500 to-purple-500 shadow-md"
+                        />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold truncate text-lg">
+                          {auth.fullname || "អ្នកប្រើប្រាស់"}
+                        </div>
+                        <div className="text-base opacity-70 truncate mt-1">
+                          @{auth.username || "username"}
+                        </div>
+                        {auth.roles && auth.roles.length > 0 && (
+                          <div className="flex items-center gap-1 mt-2">
+                            <Tag color="#108ee9">
+                              {auth.roles[0].label || "តួនាទី"}
+                            </Tag>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ),
+              },
+              { type: "divider" },
+              {
+                key: "profile",
+                label: (
+                  <div className="flex items-center gap-4 py-4 px-5 rounded-lg transition-all duration-200 mx-2 hover:scale-110">
+                    <div className="w-11 h-11 flex items-center justify-center">
+                      <CircleUser className="text-xl" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="text-base">ប្រវត្តិរូប</div>
+                      <div className="text-sm opacity-70 mt-1">
+                        View and edit profile
+                      </div>
+                    </div>
+                    <Tag color="geekblue">⌘P</Tag>
+                  </div>
+                ),
+                onClick: () => navigate("/profile"),
+              },
+              {
+                type: "divider",
+              },
+              {
+                key: "logout",
+                danger: true,
+                label: (
+                  <div className="flex items-center gap-4 py-4 px-5 rounded-lg transition-all duration-200 group mx-2 hover:scale-110">
+                    <div className="w-11 h-11 flex items-center justify-center">
+                      <LogoutOutlined className="text-xl" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="text-base">ចាកចេញ</div>
+                      <div className="text-sm opacity-70 mt-1">
+                        Sign out of your account
+                      </div>
+                    </div>
+                    <Tag color="geekblue">⌘L</Tag>
+                  </div>
+                ),
+                onClick: (e) => {
+                  if (e.key === "logout") {
+                    localStorage.removeItem("token");
+                    window.location.href = "/login";
+                  }
+                },
+              },
+            ],
+          }}
           trigger={["click"]}
-          placement="bottom"
-          overlayClassName="user-dropdown min-w-80"
-          arrow={{ pointAtCenter: true }}
+          placement="bottomRight"
+          overlayClassName="user-dropdown"
         >
           <div
             className={`flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg cursor-pointer transition-colors ${
@@ -340,7 +391,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ pageTitle }) => {
                 <Avatar
                   src={config.avatar_path + auth.avatar}
                   size={32}
-                  className="sm:!w-10 sm:!h-10 ring-2 ring-blue-500 ring-opacity-20 hover:scale-110 transition-transform"
+                  className="sm:!w-10 sm:!h-10 ring-2 ring-blue-500 ring-opacity-20 hover:scale-110"
                 />
               ) : (
                 <Avatar
@@ -357,23 +408,14 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ pageTitle }) => {
                 >
                   {auth.fullname || "អ្នកប្រើប្រាស់"}
                 </div>
-                <div
-                  className={`text-xs ${
-                    resolvedTheme === "dark"
-                      ? "text-slate-400"
-                      : "text-slate-500"
-                  }`}
-                >
-                  {auth.roles || "តួនាទី"}
+                <div className={`text-xs text-blue-500`}>
+                  {auth.roles?.map((role, idx) => (
+                    <span key={role.name || idx}>{role.label || "តួនាទី"}</span>
+                  ))}
                 </div>
               </div>
             </div>
-            <MenuUnfoldOutlined
-              style={{ fontSize: "16px" }}
-              className={`hidden sm:block ${
-                resolvedTheme === "dark" ? "text-slate-400" : "text-slate-500"
-              }`}
-            />
+            <MenuUnfoldOutlined />
           </div>
         </Dropdown>
       </div>

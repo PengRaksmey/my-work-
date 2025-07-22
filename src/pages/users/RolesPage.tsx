@@ -1702,12 +1702,7 @@ const RolesPage = () => {
   ];
 
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 0 }}
-      animate={{ opacity: 1, x: 20 }}
-      transition={{ delay: 0.3 }}
-      className="pr-8"
-    >
+    <>
       {messageContextHolder}
       {modalContextHolder}
       <div className="flex justify-between items-center mb-4">
@@ -1925,7 +1920,7 @@ const RolesPage = () => {
           <Alert type="error" message="No data found." />
         )}
       </Modal>
-    </motion.div>
+    </>
   );
 };
 

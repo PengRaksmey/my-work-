@@ -1,6 +1,7 @@
 // contexts/AuthContext.tsx
 import React, { createContext, useContext, useState } from "react";
 
+type Role = { name: string; label: string };
 interface AuthInfo {
   id?: number;
   fullname?: string;
@@ -10,7 +11,7 @@ interface AuthInfo {
   gender?: boolean;
   avatar?: string | null;
   is_active?: boolean;
-  roles?: string[];
+  roles?: Role[];
   permissions?: string[];
   role_name?: string;
 }
