@@ -1,0 +1,108 @@
+/* Header animation styles - minimal version */
+@keyframes swing {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(10deg); }
+  75% { transform: rotate(-10deg); }
+}
+
+.animate-swing {
+  animation: swing 0.4s ease-in-out;
+}
+
+/* Simple notification badge styles */
+.modern-notification-badge .ant-badge-count {
+  background: #ef4444 !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3) !important;
+}
+
+/* Simple dropdown styles */
+.modern-user-dropdown .ant-dropdown-menu {
+  border-radius: 12px !important;
+  padding: 6px !important;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.2) !important;
+}
+
+.modern-user-dropdown .ant-dropdown-menu-item {
+  border-radius: 6px !important;
+  margin: 1px 0 !important;
+}
+
+.modern-user-dropdown .ant-dropdown-menu-item:hover {
+  background-color: transparent !important;
+}
+
+/* Modern Settings Popover styles */
+.quick-settings-popover .ant-popover-inner {
+  border-radius: 16px !important;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+  border: 1px solid rgba(0, 0, 0, 0.05) !important;
+  overflow: hidden;
+  backdrop-filter: blur(8px);
+}
+
+.quick-settings-popover .ant-popover-inner-content {
+  padding: 0 !important;
+}
+
+/* Clean Segmented control */
+.quick-settings-popover .ant-segmented {
+  background-color: rgba(148, 163, 184, 0.1) !important;
+  border: 1px solid rgba(148, 163, 184, 0.15) !important;
+  border-radius: 12px !important;
+  padding: 4px !important;
+}
+
+.quick-settings-popover .ant-segmented-item {
+  border-radius: 8px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease !important;
+}
+
+.quick-settings-popover .ant-segmented-item-selected {
+  background: white !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Clean Select styles */
+.quick-settings-popover .ant-select {
+  border-radius: 12px !important;
+}
+
+.quick-settings-popover .ant-select-selector {
+  border-radius: 12px !important;
+  border: 1px solid rgba(148, 163, 184, 0.15) !important;
+  background: rgba(248, 250, 252, 0.8) !important;
+  transition: all 0.2s ease !important;
+}
+
+.quick-settings-popover .ant-select-selector:hover {
+  border-color: rgba(59, 130, 246, 0.3) !important;
+  background: rgba(248, 250, 252, 1) !important;
+}
+
+/* Dark mode support */
+[data-theme="dark"] .quick-settings-popover .ant-popover-inner {
+  background: rgba(30, 41, 59, 0.95) !important;
+  border-color: rgba(148, 163, 184, 0.1) !important;
+}
+
+[data-theme="dark"] .quick-settings-popover .ant-segmented {
+  background-color: rgba(51, 65, 85, 0.5) !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+[data-theme="dark"] .quick-settings-popover .ant-segmented-item-selected {
+  background: rgba(51, 65, 85, 0.8) !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+}
+
+[data-theme="dark"] .quick-settings-popover .ant-select-selector {
+  background: rgba(51, 65, 85, 0.6) !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+[data-theme="dark"] .quick-settings-popover .ant-select-selector:hover {
+  border-color: rgba(59, 130, 246, 0.4) !important;
+  background: rgba(51, 65, 85, 0.8) !important;
+}

@@ -12,6 +12,7 @@ interface AuthInfo {
   is_active?: boolean;
   roles?: string[];
   permissions?: string[];
+  role_name?: string;
 }
 
 const AuthContext = createContext<{

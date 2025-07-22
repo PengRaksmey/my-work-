@@ -26,7 +26,6 @@ import {
   updateSchool,
 } from "../../api/schoolServices";
 import { getCommunes } from "../../api/communeServices";
-
 interface Region {
   id: number;
   name: string;
@@ -335,7 +334,7 @@ const SchoolsPage = () => {
   ];
 
   return (
-    <div>
+    <>
       {messageContextHolder}
       {modalContextHolder}
       <div className="flex justify-between items-center mb-4">
@@ -586,7 +585,7 @@ const SchoolsPage = () => {
           <Alert type="error" message="No data found." />
         )}
       </Modal>
-    </div>
+    </>
   );
 };
 
