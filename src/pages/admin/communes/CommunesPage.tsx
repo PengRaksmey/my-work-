@@ -8,51 +8,73 @@ import {
   Input,
   message,
   Modal,
+  Select,
   Skeleton,
   Table,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
+import { getProvinces } from "../../../api/provinceServices";
+import { mapApiErrorsToForm } from "../../../api/mapApiErrors";
+import { useAuth } from "../../../contexts/AuthContext";
+import { hasPermission } from "../../../utils/authorization";
+import { getDistricts } from "../../../api/districtServices";
 import {
-  destroyRegion,
-  getRegions,
-  showRegion,
-  storeRegion,
-  updateRegion,
-} from "../../api/regionServices";
-import { mapApiErrorsToForm } from "../../api/mapApiErrors";
-import { useAuth } from "../../contexts/AuthContext";
-import { hasPermission } from "../../utils/authorization";
+  destroyCommune,
+  getCommunes,
+  showCommune,
+  storeCommune,
+  updateCommune,
+} from "../../../api/communeServices";
 
-interface Region {
+interface Province {
   id: number;
   name: string;
   description: string;
 }
 
-interface RegionFormValue {
+interface District {
+  id: number;
   name: string;
   description: string;
+  province_id: number;
+  province: Province;
+}
+interface Commune {
+  id: number;
+  name: string;
+  description: string;
+  district_id: number;
+  district: District;
+}
+interface CommuneFormValue {
+  name: string;
+  description: string;
+  district_id: number;
 }
 
-const RegionsPage = () => {
-  const [region, setRegion] = useState<{
+const CommunesPage = () => {
+  const [state, setState] = useState<{
     total: number;
-    list: Region[];
+    list: Commune[];
+    districts: District[];
+    provinces: Province[];
     loading: boolean;
     visible: boolean;
   }>({
     total: 0,
     list: [],
+    districts: [],
+    provinces: [],
     loading: true,
     visible: false,
   });
-  const [viewingRegion, setViewingRegion] = useState<{
-    region: Region | null;
+  const [viewingCommune, setViewingCommune] = useState<{
+    commune: Commune | null;
     loading: boolean;
     visible: boolean;
   }>({
-    region: null,
+    commune: null,
     loading: false,
     visible: false,
   });
@@ -66,11 +88,11 @@ const RegionsPage = () => {
   const { auth } = useAuth();
   const permissions = auth?.permissions || [];
 
-  const fetchRegions = async () => {
+  const fetchCommunes = async () => {
     try {
-      const response = await getRegions();
+      const response = await getCommunes();
 
-      setRegion((prev) => ({
+      setState((prev) => ({
         ...prev,
         total: response.total,
         list: response.data.list,
@@ -80,26 +102,60 @@ const RegionsPage = () => {
       if (err.message) {
         setGlobalError(err.message);
       }
-      setRegion((prev) => ({ ...prev, loading: true }));
+      setState((prev) => ({ ...prev, loading: true }));
+    }
+  };
+
+  // fetchDistricts
+  const fetchDistricts = async () => {
+    try {
+      const response = await getDistricts();
+      setState((prev) => ({
+        ...prev,
+        districts: response.data.list,
+      }));
+    } catch (err: any) {
+      if (err.message) {
+        setGlobalError(err.message);
+      }
+      setState((prev) => ({ ...prev, loading: true }));
+    }
+  };
+
+  // fetchProvinces
+  const fetchProvinces = async () => {
+    try {
+      const response = await getProvinces();
+      setState((prev) => ({
+        ...prev,
+        provinces: response.data.list,
+      }));
+    } catch (err: any) {
+      if (err.message) {
+        setGlobalError(err.message);
+      }
+      setState((prev) => ({ ...prev, loading: true }));
     }
   };
 
   useEffect(() => {
-    fetchRegions();
+    fetchProvinces();
+    fetchDistricts();
+    fetchCommunes();
   }, []);
 
   // Create or Edit Modal
   const [messageApi, messageContextHolder] = message.useMessage();
   const [modalApi, modalContextHolder] = Modal.useModal();
-  const onFinish = async (values: RegionFormValue) => {
+  const onFinish = async (values: CommuneFormValue) => {
     try {
       const response = editingId
-        ? await updateRegion(editingId, values)
-        : await storeRegion(values);
+        ? await updateCommune(editingId, values)
+        : await storeCommune(values);
 
       messageApi.success(response.message);
       onCloseModal();
-      fetchRegions();
+      fetchCommunes();
     } catch (err: any) {
       if (err.message) {
         messageApi.error(err.message);
@@ -113,49 +169,69 @@ const RegionsPage = () => {
   const onCloseModal = () => {
     form.resetFields();
     setEditingId(null);
-    setRegion((prev) => ({
+    setState((prev) => ({
       ...prev,
       visible: false,
     }));
   };
 
   // View Modal
-  const onViewRegion = async (region: Region) => {
-    setViewingRegion({
-      region: null,
+  const onViewCommune = async (commune: Commune) => {
+    setViewingCommune({
+      commune: null,
       loading: true,
       visible: true,
     });
     try {
-      const response = await showRegion(region.id);
-      setViewingRegion({
-        region: response.data.region,
+      const response = await showCommune(commune.id);
+      setViewingCommune({
+        commune: response.data.commune,
         loading: false,
         visible: true,
       });
     } catch (err: any) {
       messageApi.error(err.message || "Failed to load details");
-      setViewingRegion({
-        region: null,
+      setViewingCommune({
+        commune: null,
         loading: false,
         visible: true,
       });
     }
   };
 
-  const columns: ColumnsType<Region> = [
+  const columns: ColumnsType<Commune> = [
     {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (_: Region, __: Region, index: number) =>
+      render: (_: Commune, __: Commune, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
-    { key: "name", title: "Name", dataIndex: "name" },
+    {
+      key: "name",
+      title: "Name",
+      dataIndex: "name",
+      sorter: (a, b) => a.name.localeCompare(b.name),
+    },
     {
       key: "description",
       title: "Description",
       dataIndex: "description",
+    },
+    {
+      key: "district",
+      title: "District Name",
+      dataIndex: "district",
+      render: (district) => district.name,
+      sorter: (a, b) => a.district.name.localeCompare(b.district.name),
+    },
+    {
+      key: "province",
+      title: "Province Name",
+      dataIndex: "province",
+      render: (_, commune) => commune.district.province.name,
+      sorter: (a, b) =>
+        a.district.province.name.localeCompare(b.district.province.name),
     },
     {
       key: "action",
@@ -163,16 +239,17 @@ const RegionsPage = () => {
       dataIndex: "action",
       render: (_, value) => (
         <div className="flex gap-x-2">
-          {hasPermission(permissions, "edit-region") && (
+          {hasPermission(permissions, "edit-commune") && (
             <Button
               type="primary"
               onClick={() => {
                 setEditingId(value.id);
-                setRegion((prev) => ({
+                setState((prev) => ({
                   ...prev,
                   visible: true,
                 }));
                 form.setFieldsValue({
+                  district_id: value.district_id,
                   name: value.name,
                   description: value.description,
                 });
@@ -181,31 +258,31 @@ const RegionsPage = () => {
               <EditOutlined />
             </Button>
           )}
-          {hasPermission(permissions, "view-region") && (
+          {hasPermission(permissions, "view-commune") && (
             <Button
               type="default"
               onClick={() => {
-                onViewRegion(value);
+                onViewCommune(value);
               }}
             >
               <EyeOutlined />
             </Button>
           )}
-          {hasPermission(permissions, "delete-region") && (
+          {hasPermission(permissions, "delete-commune") && (
             <Button
               type="primary"
               danger
               onClick={() => {
                 modalApi.confirm({
-                  title: "Are you sure you want to delete this region?",
+                  title: "Are you sure you want to delete this commune?",
                   content: `${value.name}`,
                   okText: "Yes, Delete",
                   okType: "danger",
                   cancelText: "Cancel",
                   onOk: async () => {
                     try {
-                      const response = await destroyRegion(value.id);
-                      fetchRegions();
+                      const response = await destroyCommune(value.id);
+                      fetchDistricts();
                       messageApi.success({
                         content: response.message || "Deleted successfully",
                       });
@@ -235,15 +312,15 @@ const RegionsPage = () => {
           {globalError ? (
             <Alert type="error" message={globalError} showIcon />
           ) : (
-            <h1 className="font-bold">Regions: {region.total}</h1>
+            <h1 className="font-bold">Communes: {state.total}</h1>
           )}
         </div>
-        {hasPermission(permissions, "create-region") && (
+        {hasPermission(permissions, "create-commune") && (
           <Button
             type="primary"
             onClick={() => {
               setEditingId(null);
-              setRegion((prev) => ({
+              setState((prev) => ({
                 ...prev,
                 visible: true,
               }));
@@ -255,16 +332,16 @@ const RegionsPage = () => {
       </div>
 
       {/* Table */}
-      <Table<Region>
-        loading={region.loading}
-        dataSource={region.list}
+      <Table<Commune>
+        loading={state.loading}
+        dataSource={state.list}
         columns={columns}
         rowKey={(record) => record.id}
         scroll={{ x: "max-content" }}
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
-          total: region.total,
+          total: state.total,
           onChange: (page, pageSize) => {
             setPagination({ current: page, pageSize });
           },
@@ -274,7 +351,7 @@ const RegionsPage = () => {
       {/* Modal */}
       <Modal
         title={editingId ? "Update" : "New"}
-        open={region.visible}
+        open={state.visible}
         onCancel={onCloseModal}
         maskClosable={false}
         footer={null}
@@ -294,12 +371,77 @@ const RegionsPage = () => {
           }}
         >
           <Form.Item
-            label="Region Name"
+            label="Commune Name"
             name="name"
-            rules={[{ required: true, message: "Please input region!" }]}
+            rules={[{ required: true, message: "Please input commune!" }]}
           >
-            <AutoComplete placeholder="Region" />
+            <AutoComplete placeholder="Commune" />
           </Form.Item>
+          {/* <Form.Item label="District" name="district_id">
+            <Select
+              placeholder="Select a District"
+              className="w-full"
+              allowClear
+              showSearch
+              optionFilterProp="label"
+              filterOption={(input, option) =>
+                !!option &&
+                !!option.label &&
+                option.label.toLowerCase().includes(input.toLowerCase())
+              }
+              options={state.districts.map((district) => ({
+                value: district.id,
+                label: district.name,
+              }))}
+            />
+          </Form.Item> */}
+          <Form.Item
+            label="District"
+            name="district_id"
+            rules={[{ required: true, message: "Please select a district!" }]}
+          >
+            <Select
+              placeholder="Select a District"
+              className="w-full"
+              allowClear
+              showSearch
+              optionFilterProp="label"
+              filterOption={(input, option) =>
+                !!option && !!option.label
+                  ? option.label.toLowerCase().includes(input.toLowerCase())
+                  : false
+              }
+              options={Object.values(
+                state.districts.reduce<
+                  Record<
+                    string,
+                    {
+                      label: string;
+                      options: { value: number; label: string }[];
+                    }
+                  >
+                >((acc, district) => {
+                  const provinceName =
+                    district.province?.name || "Unknown Province";
+
+                  if (!acc[provinceName]) {
+                    acc[provinceName] = {
+                      label: provinceName,
+                      options: [],
+                    };
+                  }
+
+                  acc[provinceName].options.push({
+                    value: district.id,
+                    label: district.name,
+                  });
+
+                  return acc;
+                }, {})
+              )}
+            />
+          </Form.Item>
+
           <Form.Item label="Description" name="description">
             <Input.TextArea placeholder="Description" />
           </Form.Item>
@@ -317,11 +459,11 @@ const RegionsPage = () => {
 
       {/* View Modal */}
       <Modal
-        title="View Region"
-        open={viewingRegion.visible}
+        title="View Commune"
+        open={viewingCommune.visible}
         onCancel={() =>
-          setViewingRegion({
-            region: null,
+          setViewingCommune({
+            commune: null,
             loading: false,
             visible: false,
           })
@@ -329,7 +471,7 @@ const RegionsPage = () => {
         footer={
           <Button
             onClick={() =>
-              setViewingRegion((prev) => ({
+              setViewingCommune((prev) => ({
                 ...prev,
                 visible: false,
               }))
@@ -339,20 +481,26 @@ const RegionsPage = () => {
           </Button>
         }
       >
-        {viewingRegion.loading ? (
+        {viewingCommune.loading ? (
           <div style={{ textAlign: "center", padding: "24px" }}>
             <Skeleton />
           </div>
-        ) : viewingRegion.region ? (
+        ) : viewingCommune.commune ? (
           <Descriptions column={1} bordered>
             <Descriptions.Item label="ID">
-              {viewingRegion.region?.id}
+              {viewingCommune.commune?.id}
             </Descriptions.Item>
             <Descriptions.Item label="Name">
-              {viewingRegion.region?.name}
+              {viewingCommune.commune?.name}
             </Descriptions.Item>
             <Descriptions.Item label="Description">
-              {viewingRegion.region?.description}
+              {viewingCommune.commune?.description}
+            </Descriptions.Item>
+            <Descriptions.Item label="District">
+              {viewingCommune.commune?.district?.name}
+            </Descriptions.Item>
+            <Descriptions.Item label="Province">
+              {viewingCommune.commune?.district?.province?.name}
             </Descriptions.Item>
           </Descriptions>
         ) : (
@@ -363,4 +511,4 @@ const RegionsPage = () => {
   );
 };
 
-export default RegionsPage;
+export default CommunesPage;

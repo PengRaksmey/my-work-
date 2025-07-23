@@ -14,24 +14,22 @@ import {
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
-import { getProvinces } from "../../api/provinceServices";
-import { mapApiErrorsToForm } from "../../api/mapApiErrors";
-import { useAuth } from "../../contexts/AuthContext";
-import { hasPermission } from "../../utils/authorization";
 import {
-  destroyDistrict,
-  getDistricts,
-  showDistrict,
-  storeDistrict,
-  updateDistrict,
-} from "../../api/districtServices";
-
+  destroyProvince,
+  getProvinces,
+  showProvince,
+  storeProvince,
+  updateProvince,
+} from "../../../api/provinceServices";
+import { mapApiErrorsToForm } from "../../../api/mapApiErrors";
+import { useAuth } from "../../../contexts/AuthContext";
+import { hasPermission } from "../../../utils/authorization";
+import { getRegions } from "../../../api/regionServices";
 interface Region {
   id: number;
   name: string;
   description: string;
 }
-
 interface Province {
   id: number;
   name: string;
@@ -39,39 +37,32 @@ interface Province {
   region_id: number;
   region: Region;
 }
-interface District {
-  id: number;
+interface ProvinceFormValue {
   name: string;
   description: string;
-  province_id: number;
-  province: Province;
-}
-interface DistrictFormValue {
-  name: string;
-  description: string;
-  province_id: number;
+  region_id: number;
 }
 
-const DistrictsPage = () => {
+const ProvincesPage = () => {
   const [state, setState] = useState<{
     total: number;
-    list: District[];
-    provinces: Province[];
+    list: Province[];
+    regions: Region[];
     loading: boolean;
     visible: boolean;
   }>({
     total: 0,
     list: [],
-    provinces: [],
+    regions: [],
     loading: true,
     visible: false,
   });
-  const [viewingDistrict, setViewingDistrict] = useState<{
-    district: District | null;
+  const [viewingProvince, setViewingProvince] = useState<{
+    province: Province | null;
     loading: boolean;
     visible: boolean;
   }>({
-    district: null,
+    province: null,
     loading: false,
     visible: false,
   });
@@ -85,9 +76,9 @@ const DistrictsPage = () => {
   const { auth } = useAuth();
   const permissions = auth?.permissions || [];
 
-  const fetchDistricts = async () => {
+  const fetchProvinces = async () => {
     try {
-      const response = await getDistricts();
+      const response = await getProvinces();
 
       setState((prev) => ({
         ...prev,
@@ -103,13 +94,13 @@ const DistrictsPage = () => {
     }
   };
 
-  // fetchProvinces
-  const fetchProvinces = async () => {
+  //fetchRegions
+  const fetchRegions = async () => {
     try {
-      const response = await getProvinces();
+      const response = await getRegions();
       setState((prev) => ({
         ...prev,
-        provinces: response.data.list,
+        regions: response.data.list,
       }));
     } catch (err: any) {
       if (err.message) {
@@ -120,22 +111,22 @@ const DistrictsPage = () => {
   };
 
   useEffect(() => {
+    fetchRegions();
     fetchProvinces();
-    fetchDistricts();
   }, []);
 
   // Create or Edit Modal
   const [messageApi, messageContextHolder] = message.useMessage();
   const [modalApi, modalContextHolder] = Modal.useModal();
-  const onFinish = async (values: DistrictFormValue) => {
+  const onFinish = async (values: ProvinceFormValue) => {
     try {
       const response = editingId
-        ? await updateDistrict(editingId, values)
-        : await storeDistrict(values);
+        ? await updateProvince(editingId, values)
+        : await storeProvince(values);
 
       messageApi.success(response.message);
       onCloseModal();
-      fetchDistricts();
+      fetchProvinces();
     } catch (err: any) {
       if (err.message) {
         messageApi.error(err.message);
@@ -156,35 +147,35 @@ const DistrictsPage = () => {
   };
 
   // View Modal
-  const onViewDistrict = async (district: District) => {
-    setViewingDistrict({
-      district: null,
+  const onViewProvince = async (province: Province) => {
+    setViewingProvince({
+      province: null,
       loading: true,
       visible: true,
     });
     try {
-      const response = await showDistrict(district.id);
-      setViewingDistrict({
-        district: response.data.district,
+      const response = await showProvince(province.id);
+      setViewingProvince({
+        province: response.data.province,
         loading: false,
         visible: true,
       });
     } catch (err: any) {
       messageApi.error(err.message || "Failed to load details");
-      setViewingDistrict({
-        district: null,
+      setViewingProvince({
+        province: null,
         loading: false,
         visible: true,
       });
     }
   };
 
-  const columns: ColumnsType<District> = [
+  const columns: ColumnsType<Province> = [
     {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (_: District, __: District, index: number) =>
+      render: (_: Province, __: Province, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
     {
@@ -199,19 +190,11 @@ const DistrictsPage = () => {
       dataIndex: "description",
     },
     {
-      key: "province",
-      title: "Province Name",
-      dataIndex: "province",
-      render: (province) => province.name,
-      sorter: (a, b) => a.province.name.localeCompare(b.province.name),
-    },
-    {
       key: "region",
       title: "Region Name",
       dataIndex: "region",
-      render: (_, district) => district.province.region.name,
-      sorter: (a, b) =>
-        a.province.region.name.localeCompare(b.province.region.name),
+      render: (region) => region.name,
+      sorter: (a, b) => a.region.name.localeCompare(b.region.name),
     },
     {
       key: "action",
@@ -219,7 +202,7 @@ const DistrictsPage = () => {
       dataIndex: "action",
       render: (_, value) => (
         <div className="flex gap-x-2">
-          {hasPermission(permissions, "edit-district") && (
+          {hasPermission(permissions, "edit-province") && (
             <Button
               type="primary"
               onClick={() => {
@@ -229,7 +212,7 @@ const DistrictsPage = () => {
                   visible: true,
                 }));
                 form.setFieldsValue({
-                  province_id: value.province_id,
+                  region_id: value.region_id,
                   name: value.name,
                   description: value.description,
                 });
@@ -238,30 +221,30 @@ const DistrictsPage = () => {
               <EditOutlined />
             </Button>
           )}
-          {hasPermission(permissions, "view-district") && (
+          {hasPermission(permissions, "view-province") && (
             <Button
               type="default"
               onClick={() => {
-                onViewDistrict(value);
+                onViewProvince(value);
               }}
             >
               <EyeOutlined />
             </Button>
           )}
-          {hasPermission(permissions, "delete-district") && (
+          {hasPermission(permissions, "delete-province") && (
             <Button
               type="primary"
               danger
               onClick={() => {
                 modalApi.confirm({
-                  title: "Are you sure you want to delete this district?",
+                  title: "Are you sure you want to delete this province?",
                   content: `${value.name}`,
                   okText: "Yes, Delete",
                   okType: "danger",
                   cancelText: "Cancel",
                   onOk: async () => {
                     try {
-                      const response = await destroyDistrict(value.id);
+                      const response = await destroyProvince(value.id);
                       fetchProvinces();
                       messageApi.success({
                         content: response.message || "Deleted successfully",
@@ -292,10 +275,10 @@ const DistrictsPage = () => {
           {globalError ? (
             <Alert type="error" message={globalError} showIcon />
           ) : (
-            <h1 className="font-bold">Districts: {state.total}</h1>
+            <h1 className="font-bold">Provinces: {state.total}</h1>
           )}
         </div>
-        {hasPermission(permissions, "create-district") && (
+        {hasPermission(permissions, "create-province") && (
           <Button
             type="primary"
             onClick={() => {
@@ -312,7 +295,7 @@ const DistrictsPage = () => {
       </div>
 
       {/* Table */}
-      <Table<District>
+      <Table<Province>
         loading={state.loading}
         dataSource={state.list}
         columns={columns}
@@ -351,31 +334,25 @@ const DistrictsPage = () => {
           }}
         >
           <Form.Item
-            label="District Name"
+            label="Province Name"
             name="name"
-            rules={[{ required: true, message: "Please input district!" }]}
+            rules={[{ required: true, message: "Please input province!" }]}
           >
-            <AutoComplete placeholder="District" />
+            <AutoComplete placeholder="Province" />
           </Form.Item>
           <Form.Item
-            label="Province"
-            name="province_id"
-            rules={[{ required: true, message: "Please select a province!" }]}
+            label="Region"
+            name="region_id"
+            rules={[{ required: true, message: "Please select a region!" }]}
           >
             <Select
-              placeholder="Select a Province"
+              placeholder="Select a Region"
               className="w-full"
               allowClear
-              showSearch
-              optionFilterProp="label"
-              filterOption={(input, option) =>
-                !!option &&
-                !!option.label &&
-                option.label.toLowerCase().includes(input.toLowerCase())
-              }
-              options={state.provinces.map((province) => ({
-                value: province.id,
-                label: province.name,
+              //mode="multiple"
+              options={state.regions.map((region) => ({
+                value: region.id,
+                label: region.name,
               }))}
             />
           </Form.Item>
@@ -396,11 +373,11 @@ const DistrictsPage = () => {
 
       {/* View Modal */}
       <Modal
-        title="View District"
-        open={viewingDistrict.visible}
+        title="View Province"
+        open={viewingProvince.visible}
         onCancel={() =>
-          setViewingDistrict({
-            district: null,
+          setViewingProvince({
+            province: null,
             loading: false,
             visible: false,
           })
@@ -408,7 +385,7 @@ const DistrictsPage = () => {
         footer={
           <Button
             onClick={() =>
-              setViewingDistrict((prev) => ({
+              setViewingProvince((prev) => ({
                 ...prev,
                 visible: false,
               }))
@@ -418,26 +395,23 @@ const DistrictsPage = () => {
           </Button>
         }
       >
-        {viewingDistrict.loading ? (
+        {viewingProvince.loading ? (
           <div style={{ textAlign: "center", padding: "24px" }}>
             <Skeleton />
           </div>
-        ) : viewingDistrict.district ? (
+        ) : viewingProvince.province ? (
           <Descriptions column={1} bordered>
             <Descriptions.Item label="ID">
-              {viewingDistrict.district?.id}
+              {viewingProvince.province?.id}
             </Descriptions.Item>
             <Descriptions.Item label="Name">
-              {viewingDistrict.district?.name}
+              {viewingProvince.province?.name}
             </Descriptions.Item>
             <Descriptions.Item label="Description">
-              {viewingDistrict.district?.description}
-            </Descriptions.Item>
-            <Descriptions.Item label="Province">
-              {viewingDistrict.district?.province?.name}
+              {viewingProvince.province?.description}
             </Descriptions.Item>
             <Descriptions.Item label="Region">
-              {viewingDistrict.district?.province?.region?.name}
+              {viewingProvince.province?.region?.name}
             </Descriptions.Item>
           </Descriptions>
         ) : (
@@ -448,4 +422,4 @@ const DistrictsPage = () => {
   );
 };
 
-export default DistrictsPage;
+export default ProvincesPage;

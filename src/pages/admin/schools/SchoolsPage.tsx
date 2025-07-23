@@ -15,17 +15,17 @@ import {
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
-import { mapApiErrorsToForm } from "../../api/mapApiErrors";
-import { useAuth } from "../../contexts/AuthContext";
-import { hasPermission } from "../../utils/authorization";
+import { mapApiErrorsToForm } from "../../../api/mapApiErrors";
+import { useAuth } from "../../../contexts/AuthContext";
+import { hasPermission } from "../../../utils/authorization";
 import {
   destroySchool,
   getSchools,
   showSchool,
   storeSchool,
   updateSchool,
-} from "../../api/schoolServices";
-import { getCommunes } from "../../api/communeServices";
+} from "../../../api/schoolServices";
+import { getCommunes } from "../../../api/communeServices";
 interface Region {
   id: number;
   name: string;

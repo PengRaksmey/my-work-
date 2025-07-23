@@ -1411,17 +1411,16 @@ import {
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
-import { mapApiErrorsToForm } from "../../api/mapApiErrors";
+import { mapApiErrorsToForm } from "../../../api/mapApiErrors";
 import {
   destroyRole,
   getRoles,
   showRole,
   storeRole,
   updateRole,
-} from "../../api/roleServices";
-import { hasPermission } from "../../utils/authorization";
-import { useAuth } from "../../contexts/AuthContext";
-import { motion } from "framer-motion";
+} from "../../../api/roleServices";
+import { hasPermission } from "../../../utils/authorization";
+import { useAuth } from "../../../contexts/AuthContext";
 
 interface Permission {
   id: number;

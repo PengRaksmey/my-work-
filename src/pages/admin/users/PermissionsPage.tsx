@@ -409,16 +409,16 @@ import {
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
-import { mapApiErrorsToForm } from "../../api/mapApiErrors";
+import { mapApiErrorsToForm } from "../../../api/mapApiErrors";
 import {
   destroyPermission,
   getPermissions,
   showPermission,
   storePermission,
   updatePermission,
-} from "../../api/permissionServices";
-import { useAuth } from "../../contexts/AuthContext";
-import { hasPermission } from "../../utils/authorization";
+} from "../../../api/permissionServices";
+import { useAuth } from "../../../contexts/AuthContext";
+import { hasPermission } from "../../../utils/authorization";
 
 interface Permission {
   id: number;
