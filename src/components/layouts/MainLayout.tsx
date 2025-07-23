@@ -143,6 +143,10 @@ const getMenuItems = (
       ],
     },
     {
+      type: "divider",
+      style: { margin: "8px 0" },
+    },
+    {
       key: "admin_panel",
       label: t("menu.admin_panel"),
       icon: <Settings size={xlFontSize} />,
@@ -605,14 +609,14 @@ const MainLayout: React.FC = () => {
                   resolvedTheme === "dark" ? "text-white" : "text-slate-800"
                 }`}
               >
-                ប្រព័ន្ធគ្រប់គ្រង
+                {t("menu.subtitle")}
               </h2>
               <h1
                 className={`font-bold tracking-tight leading-tight transition-all duration-300 text-base lg:text-xl ${
                   resolvedTheme === "dark" ? "text-white" : "text-slate-800"
                 }`}
               >
-                សាលាបឋមសិក្សាគំរូ
+                {t("menu.title")}
               </h1>
             </div>
           )}
