@@ -16,7 +16,7 @@ import DistrictsPage from "./pages/districts/DistrictPage.tsx";
 import CommunesPage from "./pages/communes/CommunesPage.tsx";
 import SchoolsPage from "./pages/schools/SchoolsPage.tsx";
 import ProjectTypesPage from "./pages/projectTypes/ProjectTypesPage.tsx";
-import ProfilePage from "./pages/profile/ProfilePagecopy.tsx";
+import ProfilePage from "./pages/profile/ProfilePage.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(

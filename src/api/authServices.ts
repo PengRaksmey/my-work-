@@ -5,15 +5,6 @@ export const getAuthInfo = async () => {
   return response.data;
 };
 
-export const registerUser = async (data: {
-  username: string;
-  email: string;
-  password: string;
-}) => {
-  const response = await api.post("/register", data);
-  return response.data;
-};
-
 export const loginUser = async (data: {
   login: string; // email or username
   password: string;
