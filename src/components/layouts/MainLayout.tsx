@@ -155,6 +155,14 @@ const getMenuItems = (
       children: [
         // User Management as group
         {
+          key: "school_mgt/form_builder",
+          label: t("menu.form_builder"),
+          icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+          //permission: "manage-forms",
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+        {
           key: "user_mgt",
           label: t("menu.user_management"),
           type: "group",

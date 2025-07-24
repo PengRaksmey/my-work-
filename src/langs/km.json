@@ -26,7 +26,8 @@
     "districts": "ស្រុក",
     "communes": "ឃុំ",
     "clusters": "កម្រង",
-    "project_types": "ប្រភេទគម្រោង"
+    "project_types": "ប្រភេទគម្រោង",
+    "form_builder": "បង្កើតទម្រង់"
   },
   "common": {
     "create": "បង្កើត",

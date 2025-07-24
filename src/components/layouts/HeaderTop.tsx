@@ -69,6 +69,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ pageTitle }) => {
     <Header
       className="flex items-center justify-between px-2 sm:px-4 lg:px-6 shadow-sm backdrop-blur-md"
       style={{
+        padding: "0 30px",
         background:
           resolvedTheme === "dark"
             ? "rgba(31, 31, 31, 0.95)"
@@ -112,6 +113,7 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ pageTitle }) => {
         {/* Ant Design Search - responsive */}
         <div className="hidden md:flex flex-1 max-w-xs lg:max-w-md ml-2 sm:ml-4 lg:ml-8">
           <Search
+            name="header-search"
             size="large"
             placeholder="ស្វែងរក..."
             value={searchValue}

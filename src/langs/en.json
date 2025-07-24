@@ -26,7 +26,8 @@
     "districts": "Districts",
     "communes": "Communes",
     "clusters": "Clusters",
-    "project_types": "Project Types"
+    "project_types": "Project Types",
+    "form_builder": "Form Builder"
   },
   "common": {
     "create": "Create",
