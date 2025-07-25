@@ -8,61 +8,51 @@ import {
   Input,
   message,
   Modal,
-  Select,
   Skeleton,
   Table,
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
 import {
-  destroyProvince,
-  getProvinces,
-  showProvince,
-  storeProvince,
-  updateProvince,
-} from "../../api/provinceServices";
-import { mapApiErrorsToForm } from "../../api/mapApiErrors";
-import { useAuth } from "../../contexts/AuthContext";
-import { hasPermission } from "../../utils/authorization";
-import { getRegions } from "../../api/regionServices";
+  destroyRegion,
+  getRegions,
+  showRegion,
+  storeRegion,
+  updateRegion,
+} from "../../../api/regionServices";
+import { mapApiErrorsToForm } from "../../../api/mapApiErrors";
+import { useAuth } from "../../../contexts/AuthContext";
+import { hasPermission } from "../../../utils/authorization";
+
 interface Region {
   id: number;
   name: string;
   description: string;
 }
-interface Province {
-  id: number;
+
+interface RegionFormValue {
   name: string;
   description: string;
-  region_id: number;
-  region: Region;
-}
-interface ProvinceFormValue {
-  name: string;
-  description: string;
-  region_id: number;
 }
 
-const ProvincesPage = () => {
-  const [state, setState] = useState<{
+const RegionsPage = () => {
+  const [region, setRegion] = useState<{
     total: number;
-    list: Province[];
-    regions: Region[];
+    list: Region[];
     loading: boolean;
     visible: boolean;
   }>({
     total: 0,
     list: [],
-    regions: [],
     loading: true,
     visible: false,
   });
-  const [viewingProvince, setViewingProvince] = useState<{
-    province: Province | null;
+  const [viewingRegion, setViewingRegion] = useState<{
+    region: Region | null;
     loading: boolean;
     visible: boolean;
   }>({
-    province: null,
+    region: null,
     loading: false,
     visible: false,
   });
@@ -76,11 +66,11 @@ const ProvincesPage = () => {
   const { auth } = useAuth();
   const permissions = auth?.permissions || [];
 
-  const fetchProvinces = async () => {
+  const fetchRegions = async () => {
     try {
-      const response = await getProvinces();
+      const response = await getRegions();
 
-      setState((prev) => ({
+      setRegion((prev) => ({
         ...prev,
         total: response.total,
         list: response.data.list,
@@ -90,43 +80,26 @@ const ProvincesPage = () => {
       if (err.message) {
         setGlobalError(err.message);
       }
-      setState((prev) => ({ ...prev, loading: true }));
-    }
-  };
-
-  //fetchRegions
-  const fetchRegions = async () => {
-    try {
-      const response = await getRegions();
-      setState((prev) => ({
-        ...prev,
-        regions: response.data.list,
-      }));
-    } catch (err: any) {
-      if (err.message) {
-        setGlobalError(err.message);
-      }
-      setState((prev) => ({ ...prev, loading: true }));
+      setRegion((prev) => ({ ...prev, loading: true }));
     }
   };
 
   useEffect(() => {
     fetchRegions();
-    fetchProvinces();
   }, []);
 
   // Create or Edit Modal
   const [messageApi, messageContextHolder] = message.useMessage();
   const [modalApi, modalContextHolder] = Modal.useModal();
-  const onFinish = async (values: ProvinceFormValue) => {
+  const onFinish = async (values: RegionFormValue) => {
     try {
       const response = editingId
-        ? await updateProvince(editingId, values)
-        : await storeProvince(values);
+        ? await updateRegion(editingId, values)
+        : await storeRegion(values);
 
       messageApi.success(response.message);
       onCloseModal();
-      fetchProvinces();
+      fetchRegions();
     } catch (err: any) {
       if (err.message) {
         messageApi.error(err.message);
@@ -140,61 +113,49 @@ const ProvincesPage = () => {
   const onCloseModal = () => {
     form.resetFields();
     setEditingId(null);
-    setState((prev) => ({
+    setRegion((prev) => ({
       ...prev,
       visible: false,
     }));
   };
 
   // View Modal
-  const onViewProvince = async (province: Province) => {
-    setViewingProvince({
-      province: null,
+  const onViewRegion = async (region: Region) => {
+    setViewingRegion({
+      region: null,
       loading: true,
       visible: true,
     });
     try {
-      const response = await showProvince(province.id);
-      setViewingProvince({
-        province: response.data.province,
+      const response = await showRegion(region.id);
+      setViewingRegion({
+        region: response.data.region,
         loading: false,
         visible: true,
       });
     } catch (err: any) {
       messageApi.error(err.message || "Failed to load details");
-      setViewingProvince({
-        province: null,
+      setViewingRegion({
+        region: null,
         loading: false,
         visible: true,
       });
     }
   };
 
-  const columns: ColumnsType<Province> = [
+  const columns: ColumnsType<Region> = [
     {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (_: Province, __: Province, index: number) =>
+      render: (_: Region, __: Region, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
-    {
-      key: "name",
-      title: "Name",
-      dataIndex: "name",
-      sorter: (a, b) => a.name.localeCompare(b.name),
-    },
+    { key: "name", title: "Name", dataIndex: "name" },
     {
       key: "description",
       title: "Description",
       dataIndex: "description",
-    },
-    {
-      key: "region",
-      title: "Region Name",
-      dataIndex: "region",
-      render: (region) => region.name,
-      sorter: (a, b) => a.region.name.localeCompare(b.region.name),
     },
     {
       key: "action",
@@ -202,17 +163,16 @@ const ProvincesPage = () => {
       dataIndex: "action",
       render: (_, value) => (
         <div className="flex gap-x-2">
-          {hasPermission(permissions, "edit-province") && (
+          {hasPermission(permissions, "edit-region") && (
             <Button
               type="primary"
               onClick={() => {
                 setEditingId(value.id);
-                setState((prev) => ({
+                setRegion((prev) => ({
                   ...prev,
                   visible: true,
                 }));
                 form.setFieldsValue({
-                  region_id: value.region_id,
                   name: value.name,
                   description: value.description,
                 });
@@ -221,31 +181,31 @@ const ProvincesPage = () => {
               <EditOutlined />
             </Button>
           )}
-          {hasPermission(permissions, "view-province") && (
+          {hasPermission(permissions, "view-region") && (
             <Button
               type="default"
               onClick={() => {
-                onViewProvince(value);
+                onViewRegion(value);
               }}
             >
               <EyeOutlined />
             </Button>
           )}
-          {hasPermission(permissions, "delete-province") && (
+          {hasPermission(permissions, "delete-region") && (
             <Button
               type="primary"
               danger
               onClick={() => {
                 modalApi.confirm({
-                  title: "Are you sure you want to delete this province?",
+                  title: "Are you sure you want to delete this region?",
                   content: `${value.name}`,
                   okText: "Yes, Delete",
                   okType: "danger",
                   cancelText: "Cancel",
                   onOk: async () => {
                     try {
-                      const response = await destroyProvince(value.id);
-                      fetchProvinces();
+                      const response = await destroyRegion(value.id);
+                      fetchRegions();
                       messageApi.success({
                         content: response.message || "Deleted successfully",
                       });
@@ -275,15 +235,15 @@ const ProvincesPage = () => {
           {globalError ? (
             <Alert type="error" message={globalError} showIcon />
           ) : (
-            <h1 className="font-bold">Provinces: {state.total}</h1>
+            <h1 className="font-bold">Regions: {region.total}</h1>
           )}
         </div>
-        {hasPermission(permissions, "create-province") && (
+        {hasPermission(permissions, "create-region") && (
           <Button
             type="primary"
             onClick={() => {
               setEditingId(null);
-              setState((prev) => ({
+              setRegion((prev) => ({
                 ...prev,
                 visible: true,
               }));
@@ -295,16 +255,16 @@ const ProvincesPage = () => {
       </div>
 
       {/* Table */}
-      <Table<Province>
-        loading={state.loading}
-        dataSource={state.list}
+      <Table<Region>
+        loading={region.loading}
+        dataSource={region.list}
         columns={columns}
         rowKey={(record) => record.id}
         scroll={{ x: "max-content" }}
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
-          total: state.total,
+          total: region.total,
           onChange: (page, pageSize) => {
             setPagination({ current: page, pageSize });
           },
@@ -314,7 +274,7 @@ const ProvincesPage = () => {
       {/* Modal */}
       <Modal
         title={editingId ? "Update" : "New"}
-        open={state.visible}
+        open={region.visible}
         onCancel={onCloseModal}
         maskClosable={false}
         footer={null}
@@ -334,27 +294,11 @@ const ProvincesPage = () => {
           }}
         >
           <Form.Item
-            label="Province Name"
+            label="Region Name"
             name="name"
-            rules={[{ required: true, message: "Please input province!" }]}
+            rules={[{ required: true, message: "Please input region!" }]}
           >
-            <AutoComplete placeholder="Province" />
-          </Form.Item>
-          <Form.Item
-            label="Region"
-            name="region_id"
-            rules={[{ required: true, message: "Please select a region!" }]}
-          >
-            <Select
-              placeholder="Select a Region"
-              className="w-full"
-              allowClear
-              //mode="multiple"
-              options={state.regions.map((region) => ({
-                value: region.id,
-                label: region.name,
-              }))}
-            />
+            <AutoComplete placeholder="Region" />
           </Form.Item>
           <Form.Item label="Description" name="description">
             <Input.TextArea placeholder="Description" />
@@ -373,11 +317,11 @@ const ProvincesPage = () => {
 
       {/* View Modal */}
       <Modal
-        title="View Province"
-        open={viewingProvince.visible}
+        title="View Region"
+        open={viewingRegion.visible}
         onCancel={() =>
-          setViewingProvince({
-            province: null,
+          setViewingRegion({
+            region: null,
             loading: false,
             visible: false,
           })
@@ -385,7 +329,7 @@ const ProvincesPage = () => {
         footer={
           <Button
             onClick={() =>
-              setViewingProvince((prev) => ({
+              setViewingRegion((prev) => ({
                 ...prev,
                 visible: false,
               }))
@@ -395,23 +339,20 @@ const ProvincesPage = () => {
           </Button>
         }
       >
-        {viewingProvince.loading ? (
+        {viewingRegion.loading ? (
           <div style={{ textAlign: "center", padding: "24px" }}>
             <Skeleton />
           </div>
-        ) : viewingProvince.province ? (
+        ) : viewingRegion.region ? (
           <Descriptions column={1} bordered>
             <Descriptions.Item label="ID">
-              {viewingProvince.province?.id}
+              {viewingRegion.region?.id}
             </Descriptions.Item>
             <Descriptions.Item label="Name">
-              {viewingProvince.province?.name}
+              {viewingRegion.region?.name}
             </Descriptions.Item>
             <Descriptions.Item label="Description">
-              {viewingProvince.province?.description}
-            </Descriptions.Item>
-            <Descriptions.Item label="Region">
-              {viewingProvince.province?.region?.name}
+              {viewingRegion.region?.description}
             </Descriptions.Item>
           </Descriptions>
         ) : (
@@ -422,4 +363,4 @@ const ProvincesPage = () => {
   );
 };
 
-export default ProvincesPage;
+export default RegionsPage;

@@ -1,5 +1,7 @@
 {
   "menu": {
+    "subtitle": "System",
+    "title": "Model School",
     "overview": "Overview",
     "general": "General",
     "school_information": "School Information",
@@ -24,7 +26,8 @@
     "districts": "Districts",
     "communes": "Communes",
     "clusters": "Clusters",
-    "project_types": "Project Types"
+    "project_types": "Project Types",
+    "form_builder": "Form Builder"
   },
   "common": {
     "create": "Create",

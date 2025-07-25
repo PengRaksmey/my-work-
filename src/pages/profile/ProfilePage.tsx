@@ -1,662 +1,504 @@
-import React, { useState, useEffect } from "react";
-import {
-  Card,
-  Avatar,
-  Button,
-  Form,
-  Input,
-  Upload,
-  message,
-  Modal,
-  Typography,
-  Space,
-  Row,
-  Col,
-  Divider,
-  Tag,
-  Descriptions,
-} from "antd";
-import {
-  EditOutlined,
-  UploadOutlined,
-  UserOutlined,
-  SaveOutlined,
-  CloseOutlined,
-  KeyOutlined,
-  MailOutlined,
-  PhoneOutlined,
-  UserSwitchOutlined,
-  CrownOutlined,
-  SafetyOutlined,
-  CheckCircleOutlined,
-  StopOutlined,
-  IdcardOutlined,
-} from "@ant-design/icons";
-import { useAuth } from "../../contexts/AuthContext";
-import {
-  getProfile,
-  updateProfile,
-  resetProfilePassword,
-} from "../../api/profileServices";
-import { config } from "../../utils/config";
-import { useAppSettings } from "../../contexts/useAppSettings";
+import { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { getAuthInfo } from "../../api/authServices";
+import { updateUser, resetPassword } from "../../api/userServices";
 
-const { Title, Text } = Typography;
-
-// Profile Edit Form Component
-const ProfileEditForm: React.FC<{
-  profileData: ProfileData;
-  loading: boolean;
-  fileList: any[];
-  onSave: (values: { fullname: string; phone: string }) => void;
-  onCancel: () => void;
-  onUploadChange: (info: any) => void;
-  beforeUpload: (file: File) => boolean;
-  isDark: boolean;
-}> = ({
-  profileData,
-  loading,
-  fileList,
-  onSave,
-  onCancel,
-  onUploadChange,
-  beforeUpload,
-  isDark,
-}) => {
-  const [form] = Form.useForm();
-
-  useEffect(() => {
-    form.setFieldsValue({
-      fullname: profileData.fullname,
-      phone: profileData.phone,
-    });
-  }, [form, profileData]);
-
-  return (
-    <Card
-      title={
-        <div className="flex items-center gap-2">
-          <EditOutlined className="text-blue-500" />
-          <span>Edit Basic Information</span>
-        </div>
-      }
-      className={`shadow-lg ${
-        isDark ? "bg-gray-800 border-gray-700" : "bg-white border-0"
-      }`}
-    >
-      <Form form={form} layout="vertical" onFinish={onSave} size="large">
-        <Row gutter={16}>
-          <Col xs={24} md={12}>
-            <Form.Item
-              name="fullname"
-              label="Full Name"
-              rules={[
-                { required: true, message: "Please input your full name!" },
-              ]}
-            >
-              <Input placeholder="Enter your full name" />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={12}>
-            <Form.Item
-              name="phone"
-              label="Phone Number"
-              rules={[
-                { required: true, message: "Please input your phone number!" },
-              ]}
-            >
-              <Input placeholder="Enter your phone number" />
-            </Form.Item>
-          </Col>
-        </Row>
-
-        <Form.Item label="Profile Picture">
-          <Upload
-            beforeUpload={beforeUpload}
-            onChange={onUploadChange}
-            fileList={fileList}
-            maxCount={1}
-            listType="picture"
-          >
-            <Button icon={<UploadOutlined />} size="large">
-              Choose New Profile Picture
-            </Button>
-          </Upload>
-        </Form.Item>
-
-        <Form.Item className="mb-0">
-          <Space size="middle">
-            <Button
-              type="primary"
-              htmlType="submit"
-              icon={<SaveOutlined />}
-              loading={loading}
-              size="large"
-            >
-              Save Changes
-            </Button>
-            <Button onClick={onCancel} icon={<CloseOutlined />} size="large">
-              Cancel
-            </Button>
-          </Space>
-        </Form.Item>
-      </Form>
-    </Card>
-  );
-};
-
-// Password Change Form Component
-const PasswordChangeForm: React.FC<{
-  loading: boolean;
-  onSave: (values: { password: string; confirmPassword: string }) => void;
-  onCancel: () => void;
-  isDark: boolean;
-}> = ({ loading, onSave, onCancel, isDark }) => {
-  const [form] = Form.useForm();
-
-  const handleFinish = (values: {
-    password: string;
-    confirmPassword: string;
-  }) => {
-    onSave(values);
-    form.resetFields();
-  };
-
-  const handleCancel = () => {
-    form.resetFields();
-    onCancel();
-  };
-
-  return (
-    <Card
-      title={
-        <div className="flex items-center gap-2">
-          <KeyOutlined className="text-blue-500" />
-          <span>Change Password</span>
-        </div>
-      }
-      className={`shadow-lg ${
-        isDark ? "bg-gray-800 border-gray-700" : "bg-white border-0"
-      }`}
-    >
-      <Form form={form} layout="vertical" onFinish={handleFinish} size="large">
-        <Form.Item
-          name="password"
-          label="New Password"
-          rules={[
-            { required: true, message: "Please input your new password!" },
-            { min: 6, message: "Password must be at least 6 characters!" },
-          ]}
-        >
-          <Input.Password placeholder="Enter new password" />
-        </Form.Item>
-        <Form.Item
-          name="confirmPassword"
-          label="Confirm New Password"
-          dependencies={["password"]}
-          rules={[
-            { required: true, message: "Please confirm your password!" },
-            ({ getFieldValue }) => ({
-              validator(_, value) {
-                if (!value || getFieldValue("password") === value) {
-                  return Promise.resolve();
-                }
-                return Promise.reject(
-                  new Error("The two passwords do not match!")
-                );
-              },
-            }),
-          ]}
-        >
-          <Input.Password placeholder="Confirm new password" />
-        </Form.Item>
-        <Form.Item className="mb-0">
-          <Space size="middle">
-            <Button
-              type="primary"
-              htmlType="submit"
-              icon={<SaveOutlined />}
-              loading={loading}
-              size="large"
-            >
-              Update Password
-            </Button>
-            <Button
-              onClick={handleCancel}
-              icon={<CloseOutlined />}
-              size="large"
-            >
-              Cancel
-            </Button>
-          </Space>
-        </Form.Item>
-      </Form>
-    </Card>
-  );
-};
-
-interface ProfileData {
-  id: number;
-  fullname: string;
+// Define the type for form values
+type UserFormValue = {
+  avatar?: FileList;
+  fullname?: string;
   username: string;
   email: string;
-  phone: string;
-  gender: boolean;
-  avatar: string | null;
+  phone?: string;
+  gender: number;
   is_active: boolean;
   roles: string[];
-  permissions: string[];
-}
+};
 
-const ProfilePage: React.FC = () => {
-  const { auth, setAuth } = useAuth();
-  const { resolvedTheme } = useAppSettings();
-  const [profileData, setProfileData] = useState<ProfileData | null>(null);
-  const [isEditingBasic, setIsEditingBasic] = useState(false);
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [fileList, setFileList] = useState<any[]>([]);
+const ProfilePage = () => {
+  const [user, setUser] = useState<any>(null);
+  const [activeTab, setActiveTab] = useState("personal");
+  const [isEditing, setIsEditing] = useState(false);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<UserFormValue>();
+
+  // Fetch user data on component mount
   useEffect(() => {
-    fetchProfile();
-  }, []);
+    const fetchUserData = async () => {
+      try {
+        setIsLoading(true);
+        const data = await getAuthInfo();
+        setUser(data);
+        reset(data); // Populate form with user data
+        setAvatarPreview(data.avatar || "/default-avatar.png");
+      } catch (error) {
+        console.error("Failed to fetch user data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  const fetchProfile = async () => {
-    try {
-      setLoading(true);
-      const response = await getProfile();
-      setProfileData(response);
-      setAuth(response);
-    } catch (error) {
-      console.error("Failed to fetch profile data:", error);
-      message.error("Failed to fetch profile data");
-    } finally {
-      setLoading(false);
+    fetchUserData();
+  }, [reset]);
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setAvatarPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
     }
   };
 
-  const handleEditBasic = () => {
-    setIsEditingBasic(true);
-  };
-
-  const handleCancelBasic = () => {
-    setIsEditingBasic(false);
-    setFileList([]);
-  };
-
-  const handleSaveBasic = async (values: {
-    fullname: string;
-    phone: string;
-  }) => {
+  const onSubmit = async (data: UserFormValue) => {
     try {
-      setLoading(true);
+      setIsLoading(true);
       const formData = new FormData();
 
-      formData.append("id", auth.id!.toString());
-      formData.append("fullname", values.fullname);
-      formData.append("phone", values.phone);
+      // Append all form data
+      if (data.avatar) formData.append("avatar", data.avatar[0]);
+      formData.append("fullname", data.fullname || "");
+      formData.append("username", data.username);
+      formData.append("email", data.email);
+      formData.append("phone", data.phone || "");
+      formData.append("gender", data.gender.toString());
+      formData.append("is_active", data.is_active.toString());
+      data.roles.forEach((role) => formData.append("roles[]", role));
 
-      // Add avatar if uploaded
-      if (fileList.length > 0 && fileList[0].originFileObj) {
-        formData.append("avatar", fileList[0].originFileObj);
-      }
-
-      const response = await updateProfile(formData);
-      const updatedUser = response.data.user;
-      setProfileData(updatedUser);
-      setAuth({ ...auth, ...updatedUser });
-      setIsEditingBasic(false);
-      setFileList([]);
-      message.success("Profile updated successfully");
+      await updateUser(user.id, formData);
+      setSuccessMessage("Profile updated successfully!");
+      setIsEditing(false);
+      // Optionally refresh user data
+      const updatedData = await getAuthInfo();
+      setUser(updatedData);
     } catch (error) {
       console.error("Failed to update profile:", error);
-      message.error("Failed to update profile");
     } finally {
-      setLoading(false);
+      setIsLoading(false);
+      setTimeout(() => setSuccessMessage(""), 3000);
     }
   };
 
-  const handlePasswordChange = async (values: {
-    password: string;
-    confirmPassword: string;
-  }) => {
+  const handlePasswordReset = async (newPassword: string) => {
     try {
-      setLoading(true);
-      await resetProfilePassword(auth.id!, values.password);
-      setIsChangingPassword(false);
-      message.success("Password changed successfully");
+      setIsLoading(true);
+      await resetPassword(user.id, newPassword);
+      setSuccessMessage("Password updated successfully!");
+      setShowPasswordForm(false);
     } catch (error) {
-      console.error("Failed to change password:", error);
-      message.error("Failed to change password");
+      console.error("Failed to reset password:", error);
     } finally {
-      setLoading(false);
+      setIsLoading(false);
+      setTimeout(() => setSuccessMessage(""), 3000);
     }
   };
 
-  const beforeUpload = (file: File) => {
-    const isJpgOrPng = file.type === "image/jpeg" || file.type === "image/png";
-    if (!isJpgOrPng) {
-      message.error("You can only upload JPG/PNG file!");
-      return false;
-    }
-    const isLt2M = file.size / 1024 / 1024 < 2;
-    if (!isLt2M) {
-      message.error("Image must smaller than 2MB!");
-      return false;
-    }
-    return false;
-  };
-
-  const handleUploadChange = (info: any) => {
-    setFileList(info.fileList);
-  };
-
-  if (!profileData) {
+  if (isLoading && !user) {
     return (
-      <div className={`min-h-screen flex items-center justify-center`}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <Text
-            className={
-              resolvedTheme === "dark" ? "text-gray-300" : "text-gray-600"
-            }
-          >
-            Loading profile...
-          </Text>
-        </div>
+      <div className="flex justify-center items-center h-screen">
+        Loading...
       </div>
     );
   }
 
-  const isDark = resolvedTheme === "dark";
+  if (!user) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        User not found
+      </div>
+    );
+  }
 
   return (
-    <div className={`min-h-screen py-8 `}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header Section */}
-        <div className="mb-8">
-          <Title
-            level={2}
-            className={`text-center mb-2 ${
-              isDark ? "text-gray-100" : "text-gray-800"
-            }`}
-          >
-            My Profile
-          </Title>
-          <div
-            className={`text-center ${
-              isDark ? "text-gray-300" : "text-gray-600"
-            }`}
-          >
-            Manage your personal information
+    <div className="max-w-6xl mx-auto p-6">
+      <div className="flex flex-col md:flex-row gap-8">
+        {/* Sidebar */}
+        <div className="w-full md:w-64 flex-shrink-0">
+          <div className="flex flex-col items-center mb-6">
+            <div className="relative w-24 h-24 rounded-full overflow-hidden mb-4">
+              <img
+                src={avatarPreview || "/default-avatar.png"}
+                alt="Profile"
+                className="w-full h-full object-cover"
+              />
+              {isEditing && (
+                <label className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center cursor-pointer">
+                  <input
+                    type="file"
+                    className="hidden"
+                    accept="image/*"
+                    {...register("avatar")}
+                    onChange={handleAvatarChange}
+                  />
+                  <span className="text-white text-sm">Change</span>
+                </label>
+              )}
+            </div>
+            <h2 className="text-xl font-semibold">
+              {user.fullname || user.username}
+            </h2>
+            <p className="text-gray-600">{user.email}</p>
           </div>
-        </div>
 
-        <Row gutter={[24, 24]}>
-          {/* Profile Summary Card */}
-          <Col xs={24} lg={8}>
-            <Card
-              className={`text-center shadow-lg ${
-                isDark ? "bg-gray-800 border-gray-700" : "bg-white border-0"
+          <nav className="space-y-1">
+            <button
+              onClick={() => setActiveTab("personal")}
+              className={`w-full text-left px-4 py-2 rounded-lg ${
+                activeTab === "personal"
+                  ? "bg-blue-100 text-blue-700"
+                  : "hover:bg-gray-100"
               }`}
             >
-              <div className="relative inline-block mb-6">
-                <Avatar
-                  size={120}
-                  src={
-                    profileData.avatar
-                      ? config.avatar_path + profileData.avatar
-                      : undefined
-                  }
-                  icon={<UserOutlined />}
-                  className={`shadow-lg ${
-                    isDark
-                      ? "border-4 border-gray-600"
-                      : "border-4 border-white"
-                  }`}
-                />
+              Personal info
+            </button>
+            <button
+              onClick={() => setActiveTab("security")}
+              className={`w-full text-left px-4 py-2 rounded-lg ${
+                activeTab === "security"
+                  ? "bg-blue-100 text-blue-700"
+                  : "hover:bg-gray-100"
+              }`}
+            >
+              Security
+            </button>
+            <button
+              onClick={() => setActiveTab("privacy")}
+              className={`w-full text-left px-4 py-2 rounded-lg ${
+                activeTab === "privacy"
+                  ? "bg-blue-100 text-blue-700"
+                  : "hover:bg-gray-100"
+              }`}
+            >
+              Privacy
+            </button>
+          </nav>
+        </div>
+
+        {/* Main Content */}
+        <div className="flex-1 bg-white rounded-lg shadow-sm p-6">
+          {successMessage && (
+            <div className="mb-4 p-3 bg-green-100 text-green-700 rounded">
+              {successMessage}
+            </div>
+          )}
+
+          {activeTab === "personal" && (
+            <div>
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-semibold">Personal info</h2>
+                {!isEditing ? (
+                  <button
+                    onClick={() => setIsEditing(true)}
+                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                  >
+                    Edit
+                  </button>
+                ) : (
+                  <div className="space-x-2">
+                    <button
+                      onClick={() => {
+                        setIsEditing(false);
+                        reset(user);
+                        setAvatarPreview(user.avatar || "/default-avatar.png");
+                      }}
+                      className="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={handleSubmit(onSubmit)}
+                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                      Save
+                    </button>
+                  </div>
+                )}
               </div>
 
-              <Title
-                level={3}
-                className={`mb-2 ${isDark ? "text-gray-100" : "text-gray-800"}`}
-              >
-                {profileData.fullname}
-              </Title>
-              <Text type="secondary" className="text-lg">
-                @{profileData.username}
-              </Text>
-
-              <Divider className="my-6" />
-
-              {/* Quick Actions */}
-              <Space direction="vertical" size="middle" className="w-full">
-                <Button
-                  type="primary"
-                  size="large"
-                  icon={<EditOutlined />}
-                  onClick={handleEditBasic}
-                  disabled={isEditingBasic || isChangingPassword}
-                  className="w-full"
-                >
-                  Edit Profile
-                </Button>
-                <Button
-                  size="large"
-                  icon={<KeyOutlined />}
-                  onClick={() => setIsChangingPassword(true)}
-                  disabled={isEditingBasic || isChangingPassword}
-                  className="w-full"
-                >
-                  Change Password
-                </Button>
-              </Space>
-            </Card>
-          </Col>
-
-          {/* Main Content */}
-          <Col xs={24} lg={16}>
-            <div className="space-y-6">
-              {/* Editable Information Card */}
-              {isEditingBasic ? (
-                <ProfileEditForm
-                  profileData={profileData}
-                  loading={loading}
-                  fileList={fileList}
-                  onSave={handleSaveBasic}
-                  onCancel={handleCancelBasic}
-                  onUploadChange={handleUploadChange}
-                  beforeUpload={beforeUpload}
-                  isDark={isDark}
-                />
-              ) : (
-                <Card
-                  title={
-                    <div className="flex items-center gap-2">
-                      <IdcardOutlined className="text-blue-500" />
-                      <span>Personal Information</span>
-                    </div>
-                  }
-                  className={`shadow-lg ${
-                    isDark ? "bg-gray-800 border-gray-700" : "bg-white border-0"
-                  }`}
-                >
-                  <Descriptions column={1} size="large">
-                    <Descriptions.Item
-                      label={
-                        <div className="flex items-center gap-2">
-                          <UserOutlined className="text-blue-500" />
-                          <span>Full Name</span>
-                        </div>
-                      }
-                    >
-                      <Text strong>{profileData.fullname}</Text>
-                    </Descriptions.Item>
-                    <Descriptions.Item
-                      label={
-                        <div className="flex items-center gap-2">
-                          <PhoneOutlined className="text-green-500" />
-                          <span>Phone Number</span>
-                        </div>
-                      }
-                    >
-                      <Text strong>{profileData.phone}</Text>
-                    </Descriptions.Item>
-                  </Descriptions>
-                </Card>
-              )}
-
-              {/* Password Change Card */}
-              {isChangingPassword && (
-                <PasswordChangeForm
-                  loading={loading}
-                  onSave={handlePasswordChange}
-                  onCancel={() => setIsChangingPassword(false)}
-                  isDark={isDark}
-                />
-              )}
-
-              {/* Read-Only Account Information */}
-              <Card
-                title={
-                  <div className="flex items-center gap-2">
-                    <SafetyOutlined className="text-green-500" />
-                    <span>Account Information</span>
-                  </div>
-                }
-                className={`shadow-lg ${
-                  isDark ? "bg-gray-800 border-gray-700" : "bg-white border-0"
-                }`}
-              >
-                <Descriptions column={1} size="large">
-                  <Descriptions.Item
-                    label={
-                      <div className="flex items-center gap-2">
-                        <IdcardOutlined className="text-purple-500" />
-                        <span>Username</span>
-                      </div>
-                    }
-                  >
-                    <Text strong>{profileData.username}</Text>
-                    <Text type="secondary" className="ml-2">
-                      (Cannot be changed)
-                    </Text>
-                  </Descriptions.Item>
-                  <Descriptions.Item
-                    label={
-                      <div className="flex items-center gap-2">
-                        <MailOutlined className="text-blue-500" />
-                        <span>Email Address</span>
-                      </div>
-                    }
-                  >
-                    <Text strong>{profileData.email}</Text>
-                    <Text type="secondary" className="ml-2">
-                      (Contact admin to change)
-                    </Text>
-                  </Descriptions.Item>
-                  <Descriptions.Item
-                    label={
-                      <div className="flex items-center gap-2">
-                        <UserSwitchOutlined className="text-orange-500" />
-                        <span>Gender</span>
-                      </div>
-                    }
-                  >
-                    <Text strong>{profileData.gender ? "Male" : "Female"}</Text>
-                  </Descriptions.Item>
-                  <Descriptions.Item
-                    label={
-                      <div className="flex items-center gap-2">
-                        {profileData.is_active ? (
-                          <CheckCircleOutlined className="text-green-500" />
-                        ) : (
-                          <StopOutlined className="text-red-500" />
-                        )}
-                        <span>Account Status</span>
-                      </div>
-                    }
-                  >
-                    <Text strong>
-                      {profileData.is_active ? "Active" : "Inactive"}
-                    </Text>
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-
-              {/* Roles and Permissions */}
-              <Row gutter={[16, 16]}>
-                <Col xs={24} md={12}>
-                  <Card
-                    title={
-                      <div className="flex items-center gap-2">
-                        <CrownOutlined className="text-yellow-500" />
-                        <span>User Roles</span>
-                      </div>
-                    }
-                    className={`shadow-lg h-full ${
-                      isDark
-                        ? "bg-gray-800 border-gray-700"
-                        : "bg-white border-0"
-                    }`}
-                  >
-                    <div className="space-y-2">
-                      {Array.isArray(profileData.roles) &&
-                      profileData.roles.length > 0 ? (
-                        profileData.roles.map((role, index) => (
-                          <Tag
-                            key={index}
-                            color="blue"
-                            className="text-sm py-1 px-3 rounded-full"
-                          >
-                            {role}
-                          </Tag>
-                        ))
+              <form onSubmit={handleSubmit(onSubmit)}>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Full name
+                      </label>
+                      {isEditing ? (
+                        <input
+                          type="text"
+                          className="w-full px-3 py-2 border rounded"
+                          {...register("fullname")}
+                        />
                       ) : (
-                        <Text type="secondary">No roles assigned</Text>
+                        <p className="p-2 bg-gray-50 rounded">
+                          {user.fullname || "Not set"}
+                        </p>
                       )}
                     </div>
-                  </Card>
-                </Col>
 
-                <Col xs={24} md={12}>
-                  <Card
-                    title={
-                      <div className="flex items-center gap-2">
-                        <SafetyOutlined className="text-green-500" />
-                        <span>Permissions</span>
-                      </div>
-                    }
-                    className={`shadow-lg h-full ${
-                      isDark
-                        ? "bg-gray-800 border-gray-700"
-                        : "bg-white border-0"
-                    }`}
-                  >
-                    <div className="max-h-48 overflow-y-auto">
-                      <div className="flex flex-wrap gap-1">
-                        {Array.isArray(profileData.permissions) &&
-                        profileData.permissions.length > 0 ? (
-                          profileData.permissions.map((permission, index) => (
-                            <Tag
-                              key={index}
-                              color="green"
-                              className="text-xs py-1 px-2 rounded mb-1"
-                            >
-                              {permission}
-                            </Tag>
-                          ))
-                        ) : (
-                          <Text type="secondary">No permissions assigned</Text>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Username
+                      </label>
+                      {isEditing ? (
+                        <>
+                          <input
+                            type="text"
+                            className="w-full px-3 py-2 border rounded"
+                            {...register("username", {
+                              required: "Username is required",
+                            })}
+                          />
+                          {errors.username && (
+                            <p className="text-red-500 text-sm">
+                              {errors.username.message}
+                            </p>
+                          )}
+                        </>
+                      ) : (
+                        <p className="p-2 bg-gray-50 rounded">
+                          {user.username}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Email
+                    </label>
+                    {isEditing ? (
+                      <>
+                        <input
+                          type="email"
+                          className="w-full px-3 py-2 border rounded"
+                          {...register("email", {
+                            required: "Email is required",
+                            pattern: {
+                              value: /^\S+@\S+$/i,
+                              message: "Invalid email format",
+                            },
+                          })}
+                        />
+                        {errors.email && (
+                          <p className="text-red-500 text-sm">
+                            {errors.email.message}
+                          </p>
                         )}
+                      </>
+                    ) : (
+                      <p className="p-2 bg-gray-50 rounded">{user.email}</p>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Phone
+                      </label>
+                      {isEditing ? (
+                        <input
+                          type="tel"
+                          className="w-full px-3 py-2 border rounded"
+                          {...register("phone")}
+                        />
+                      ) : (
+                        <p className="p-2 bg-gray-50 rounded">
+                          {user.phone || "Not set"}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Gender
+                      </label>
+                      {isEditing ? (
+                        <select
+                          className="w-full px-3 py-2 border rounded"
+                          {...register("gender")}
+                        >
+                          <option value="0">Male</option>
+                          <option value="1">Female</option>
+                          <option value="2">Other</option>
+                          <option value="3">Prefer not to say</option>
+                        </select>
+                      ) : (
+                        <p className="p-2 bg-gray-50 rounded">
+                          {user.gender === false ? "Male" : "Female"}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {isEditing && (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Roles
+                      </label>
+                      <div className="space-y-2">
+                        {["admin", "user", "editor"].map((role) => (
+                          <label
+                            key={role}
+                            className="flex items-center space-x-2"
+                          >
+                            <input
+                              type="checkbox"
+                              value={role}
+                              {...register("roles")}
+                              className="rounded"
+                            />
+                            <span>
+                              {role.charAt(0).toUpperCase() + role.slice(1)}
+                            </span>
+                          </label>
+                        ))}
                       </div>
                     </div>
-                  </Card>
-                </Col>
-              </Row>
+                  )}
+                </div>
+              </form>
             </div>
-          </Col>
-        </Row>
+          )}
+
+          {activeTab === "security" && (
+            <div>
+              <h2 className="text-2xl font-semibold mb-6">Security</h2>
+
+              <div className="space-y-6">
+                <div className="p-4 border rounded-lg">
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <h3 className="font-medium">Password</h3>
+                      <p className="text-sm text-gray-600">
+                        You can change your password here
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setShowPasswordForm(!showPasswordForm)}
+                      className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                      Change password
+                    </button>
+                  </div>
+
+                  {showPasswordForm && (
+                    <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const newPassword = e.currentTarget.password.value;
+                          if (newPassword) {
+                            handlePasswordReset(newPassword);
+                          }
+                        }}
+                      >
+                        <div className="space-y-4">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              New password
+                            </label>
+                            <input
+                              type="password"
+                              name="password"
+                              className="w-full px-3 py-2 border rounded"
+                              required
+                              minLength={8}
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              Confirm new password
+                            </label>
+                            <input
+                              type="password"
+                              name="confirmPassword"
+                              className="w-full px-3 py-2 border rounded"
+                              required
+                              minLength={8}
+                            />
+                          </div>
+                          <div className="flex justify-end space-x-2">
+                            <button
+                              type="button"
+                              onClick={() => setShowPasswordForm(false)}
+                              className="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="submit"
+                              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                            >
+                              Update password
+                            </button>
+                          </div>
+                        </div>
+                      </form>
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-4 border rounded-lg">
+                  <h3 className="font-medium">Two-factor authentication</h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Add an extra layer of security to your account
+                  </p>
+                  <button className="mt-3 px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">
+                    Set up 2FA
+                  </button>
+                </div>
+
+                <div className="p-4 border rounded-lg">
+                  <h3 className="font-medium">Recent security activity</h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Review your account's recent activity
+                  </p>
+                  <button className="mt-3 px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">
+                    View activity
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "privacy" && (
+            <div>
+              <h2 className="text-2xl font-semibold mb-6">Privacy</h2>
+              <div className="space-y-6">
+                <div className="p-4 border rounded-lg">
+                  <h3 className="font-medium">Data privacy</h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Manage how we use your data to personalize your experience
+                  </p>
+                  <button className="mt-3 px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">
+                    Privacy settings
+                  </button>
+                </div>
+
+                <div className="p-4 border rounded-lg">
+                  <h3 className="font-medium">Account deletion</h3>
+                  <p className="text-sm text-gray-600 mt-1">
+                    Permanently delete your account and all associated data
+                  </p>
+                  <button className="mt-3 px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
+                    Delete account
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

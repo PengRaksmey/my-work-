@@ -1,12 +1,14 @@
 {
   "menu": {
+    "subtitle": "ប្រព័ន្ធគ្រប់គ្រង",
+    "title": "សាលាបឋមសិក្សាគំរូ",
     "overview": "ទិដ្ឋភាពទូទៅ",
     "general": "ទូទៅ",
     "school_information": "ព័ត៌មានសាលា",
-    "student_information": "គ្រប់គ្រងសិស្ស",
-    "teacher_information": "គ្រប់គ្រងគ្រូបង្រៀន",
+    "student_information": "ព័ត៌មានសិស្ស",
+    "teacher_information": "ព័ត៌មានគ្រូបង្រៀន",
     "infrastructure": "ហេដ្ឋារចនាសម្ព័ន្ធ",
-    "classroom_management": "គ្រប់គ្រងបន្ទប់រៀន",
+    "classroom_management": "ព័ត៌មានបន្ទប់រៀន",
     "equipment_management": "គ្រប់គ្រងឧបករណ៍",
     "library_management": "គ្រប់គ្រងបណ្ណាល័យ",
     "evaluation": "វាយតម្លៃ",
@@ -23,8 +25,9 @@
     "provinces": "ខេត្ត",
     "districts": "ស្រុក",
     "communes": "ឃុំ",
-    "clusters": "ក្រុម",
-    "project_types": "ប្រភេទគម្រោង"
+    "clusters": "កម្រង",
+    "project_types": "ប្រភេទគម្រោង",
+    "form_builder": "បង្កើតទម្រង់"
   },
   "common": {
     "create": "បង្កើត",

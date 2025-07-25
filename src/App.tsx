@@ -3,20 +3,21 @@ import { ConfigProvider } from "antd";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import OverviewPage from "./pages/overviews/OverviewPage";
 import "dayjs/locale/km";
-import RegionsPage from "./pages/regions/RegionsPage";
-import ProvincesPage from "./pages/provinces/ProvincesPage";
+import RegionsPage from "./pages/admin/regions/RegionsPage";
+import ProvincesPage from "./pages/admin/provinces/ProvincesPage";
 import LoginPage from "./pages/auth/LoginPage";
 import { HappyProvider } from "@ant-design/happy-work-theme";
-import UsersPage from "./pages/users/UsersPage";
+import UsersPage from "./pages/admin/users/UsersPage";
 import { useAppSettings } from "./contexts/useAppSettings";
-import RolesPage from "./pages/users/RolesPage";
-import PermissionsPage from "./pages/users/PermissionsPage";
+import RolesPage from "./pages/admin/users/RolesPage";
+import PermissionsPage from "./pages/admin/users/PermissionsPage";
 import { AuthProvider } from "./contexts/AuthContext.tsx";
-import DistrictsPage from "./pages/districts/DistrictPage.tsx";
-import CommunesPage from "./pages/communes/CommunesPage.tsx";
-import SchoolsPage from "./pages/schools/SchoolsPage.tsx";
-import ProjectTypesPage from "./pages/projectTypes/ProjectTypesPage.tsx";
+import DistrictsPage from "./pages/admin/districts/DistrictPage.tsx";
+import CommunesPage from "./pages/admin/communes/CommunesPage.tsx";
+import SchoolsPage from "./pages/admin/schools/SchoolsPage.tsx";
+import ProjectTypesPage from "./pages/admin/projectTypes/ProjectTypesPage.tsx";
 import ProfilePage from "./pages/profile/ProfilePage.tsx";
+import FormBuilderPage from "./pages/admin/form/FormBuilderPage.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -144,10 +145,16 @@ function App() {
                     path="school_mgt/project-types"
                     element={<ProjectTypesPage />}
                   />
-                  
+
+                  {/* Custom Form Builder Route */}
+                  <Route
+                    path="form_mgt/form_builder"
+                    element={<FormBuilderPage />}
+                  />
+
                   {/* Profile Route */}
                   <Route path="profile" element={<ProfilePage />} />
-                  
+
                   <Route path="*" element={<div>Not Found 404</div>} />
                 </Route>
 

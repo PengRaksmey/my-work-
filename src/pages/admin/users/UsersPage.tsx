@@ -799,8 +799,8 @@ import {
   EyeOutlined,
   UserOutlined,
 } from "@ant-design/icons";
-import { mapApiErrorsToForm } from "../../api/mapApiErrors";
-import { config } from "../../utils/config";
+import { mapApiErrorsToForm } from "../../../api/mapApiErrors";
+import { config } from "../../../utils/config";
 import {
   destroyUser,
   getUsers,
@@ -808,10 +808,10 @@ import {
   showUser,
   storeUser,
   updateUser,
-} from "../../api/userServices";
+} from "../../../api/userServices";
 import type { UploadFile } from "antd/es/upload/interface";
-import { useAuth } from "../../contexts/AuthContext";
-import { hasPermission } from "../../utils/authorization";
+import { useAuth } from "../../../contexts/AuthContext";
+import { hasPermission } from "../../../utils/authorization";
 import { t } from "i18next";
 
 interface Role {
@@ -1154,7 +1154,7 @@ const UsersPage = () => {
   ];
 
   return (
-    <div>
+    <>
       {messageContextHolder}
       {modalContextHolder}
       <div className="flex justify-between items-center mb-4">
@@ -1591,7 +1591,7 @@ const UsersPage = () => {
           <Alert type="error" message="No data found." />
         )}
       </Modal>
-    </div>
+    </>
   );
 };
 

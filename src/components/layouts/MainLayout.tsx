@@ -19,7 +19,6 @@ import HeaderTop from "./HeaderTop";
 import MenuItem from "antd/es/menu/MenuItem";
 import { useAuth } from "../../contexts/AuthContext";
 import { useTranslation } from "react-i18next";
-import Title from "antd/es/typography/Title";
 import "./sidebar.css";
 import {
   LayoutDashboard,
@@ -34,6 +33,8 @@ import {
   MapPin,
   FolderOpen,
 } from "lucide-react";
+import { getPageTitleFromMenu } from "../../utils/pageTitle";
+import { motion } from "framer-motion";
 
 type MenuItem = Required<MenuProps>["items"][number] & {
   permission?: string;
@@ -142,6 +143,10 @@ const getMenuItems = (
       ],
     },
     {
+      type: "divider",
+      style: { margin: "8px 0" },
+    },
+    {
       key: "admin_panel",
       label: t("menu.admin_panel"),
       icon: <Settings size={xlFontSize} />,
@@ -149,6 +154,14 @@ const getMenuItems = (
       style: { fontSize: `${largeFontSize}px` },
       children: [
         // User Management as group
+        {
+          key: "school_mgt/form_builder",
+          label: t("menu.form_builder"),
+          icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+          //permission: "manage-forms",
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
         {
           key: "user_mgt",
           label: t("menu.user_management"),
@@ -565,7 +578,7 @@ const MainLayout: React.FC = () => {
         collapsed={collapsed}
         onCollapse={setCollapsed}
         breakpoint="lg"
-        collapsedWidth={80}
+        collapsedWidth={70}
         onBreakpoint={(broken) => setCollapsed(broken)}
         theme={resolvedTheme === "dark" ? "dark" : "light"}
         width={300}
@@ -588,7 +601,7 @@ const MainLayout: React.FC = () => {
         >
           <div
             className={`relative transition-all duration-300 ease-out ${
-              collapsed ? "w-16 h-16 mb-3" : "w-20 h-20 mr-4 flex-shrink-0"
+              collapsed ? "w-12 h-12 mb-2" : "w-16 h-16 mr-3 flex-shrink-0"
             } flex items-center justify-center`}
           >
             <img
@@ -600,18 +613,18 @@ const MainLayout: React.FC = () => {
           {!collapsed && (
             <div className="relative flex flex-col justify-center">
               <h2
-                className={`font-semibold tracking-tight leading-tight transition-all duration-300 text-base mb-1 ${
+                className={`font-semibold tracking-tight leading-tight transition-all duration-300 text-sm lg:text-base mb-1 ${
                   resolvedTheme === "dark" ? "text-white" : "text-slate-800"
                 }`}
               >
-                ប្រព័ន្ធគ្រប់គ្រង
+                {t("menu.subtitle")}
               </h2>
               <h1
-                className={`font-bold tracking-tight leading-tight transition-all duration-300 text-xl ${
+                className={`font-bold tracking-tight leading-tight transition-all duration-300 text-base lg:text-xl ${
                   resolvedTheme === "dark" ? "text-white" : "text-slate-800"
                 }`}
               >
-                សាលាបឋមសិក្សាគំរូ
+                {t("menu.title")}
               </h1>
             </div>
           )}
@@ -619,8 +632,8 @@ const MainLayout: React.FC = () => {
 
         <div
           className={`${
-            collapsed ? "px-2" : "px-4"
-          } pb-35 flex-1 overflow-y-auto max-h-[calc(100vh-160px)]`}
+            collapsed ? "px-1" : "px-3"
+          } pb-15 flex-1 overflow-y-auto max-h-[calc(100vh-140px)]`}
         >
           <Menu
             selectedKeys={selectedKeys}
@@ -658,13 +671,16 @@ const MainLayout: React.FC = () => {
         style={
           {
             "--dot-color": resolvedTheme === "dark" ? "#444" : "#ddd",
-            marginLeft: collapsed ? "72px" : "300px",
+            marginLeft: collapsed ? "70px" : "300px",
             transition: "margin-left 0.2s ease",
           } as React.CSSProperties
         }
       >
-        <HeaderTop collapsed={collapsed} />
-        <Content className="px-2 md:px-4">
+        <HeaderTop
+          collapsed={collapsed}
+          pageTitle={getPageTitleFromMenu(items as any, location.pathname, t)}
+        />
+        <Content className="px-2 sm:px-4 lg:px-6">
           <Breadcrumb
             style={{
               margin: "16px 0",
@@ -673,16 +689,28 @@ const MainLayout: React.FC = () => {
             items={breadcrumbItems}
           />
           <div
-            className={`p-2 md:p-6 min-h-[360px] rounded-lg ${
+            className={`p-3 sm:p-4 lg:p-6 min-h-[300px] sm:min-h-[360px] rounded-lg ${
               resolvedTheme === "dark" ? "bg-[#1f1f1f]" : "bg-white"
             } transition-all`}
           >
-            <Outlet />
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{
+                duration: 0.5,
+                delay: 0.1,
+                ease: "easeOut",
+              }}
+              className="w-full"
+            >
+              <Outlet />
+            </motion.div>
           </div>
         </Content>
 
         <Footer
-          className="dot-background text-center py-2 md:py-4"
+          className="dot-background text-center py-2 sm:py-3 lg:py-4 text-xs sm:text-sm"
           style={
             {
               "--dot-color": resolvedTheme === "dark" ? "#444" : "#ddd",
