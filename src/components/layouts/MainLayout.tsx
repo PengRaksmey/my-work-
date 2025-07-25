@@ -67,7 +67,7 @@ const getMenuItems = (
       style: { fontSize: `${largeFontSize}px` },
       children: [
         {
-          key: "school_information",
+          key: "general/schoolinfo",
           label: t("menu.school_information"),
           icon: <Building2 size={largeFontSize} />,
           className: "font-normal",
@@ -120,22 +120,43 @@ const getMenuItems = (
       ],
     },
     {
-      key: "evaluation",
-      label: t("menu.evaluation"),
+      key: "indicator",
+      label: t("menu.indicator"),
       icon: <BarChart3 size={xlFontSize} />,
       className: "font-bold",
       style: { fontSize: `${largeFontSize}px` },
       children: [
         {
-          key: "evaluation_criteria",
-          label: t("menu.evaluation_criteria"),
+          key: "indicator_std1",
+          label: t("menu.indicator_std1"),
           icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },
         {
-          key: "evaluation_results",
-          label: t("menu.evaluation_results"),
+          key: "indicator_std2",
+          label: t("menu.indicator_std2"),
+          icon: <BarChart3 size={largeFontSize} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+        {
+          key: "indicator_std3",
+          label: t("menu.indicator_std3"),
+          icon: <BarChart3 size={largeFontSize} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+        {
+          key: "indicator_std4",
+          label: t("menu.indicator_std4"),
+          icon: <BarChart3 size={largeFontSize} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+        {
+          key: "indicator_std5",
+          label: t("menu.indicator_std5"),
           icon: <BarChart3 size={largeFontSize} />,
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
