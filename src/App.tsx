@@ -18,6 +18,7 @@ import SchoolsPage from "./pages/admin/schools/SchoolsPage.tsx";
 import ProjectTypesPage from "./pages/admin/projectTypes/ProjectTypesPage.tsx";
 import ProfilePage from "./pages/profile/ProfilePage.tsx";
 import FormBuilderPage from "./pages/admin/form/FormBuilderPage.tsx";
+import FormListPage from "./pages/admin/form/FormListPage.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -151,6 +152,7 @@ function App() {
                     path="form_mgt/form_builder"
                     element={<FormBuilderPage />}
                   />
+                  <Route path="form_mgt/form_list" element={<FormListPage />} />
 
                   {/* Profile Route */}
                   <Route path="profile" element={<ProfilePage />} />

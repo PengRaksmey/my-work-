@@ -15,6 +15,9 @@
     "evaluation_criteria": "លក្ខណៈវិនិច្ឆ័យវាយតម្លៃ",
     "evaluation_results": "លទ្ធផលវាយតម្លៃ",
     "admin_panel": "ផ្ទាំងការគ្រប់គ្រង",
+    "form_management": "គ្រប់គ្រងទម្រង់",
+    "form_builder": "បង្កើតទម្រង់",
+    "form_list": "បញ្ជីទម្រង់",
     "user_management": "គ្រប់គ្រងអ្នកប្រើប្រាស់",
     "users": "អ្នកប្រើប្រាស់",
     "roles": "តួនាទី",
@@ -26,8 +29,7 @@
     "districts": "ស្រុក",
     "communes": "ឃុំ",
     "clusters": "កម្រង",
-    "project_types": "ប្រភេទគម្រោង",
-    "form_builder": "បង្កើតទម្រង់"
+    "project_types": "ប្រភេទគម្រោង"
   },
   "common": {
     "create": "បង្កើត",
