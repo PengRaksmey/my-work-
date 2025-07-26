@@ -120,43 +120,22 @@ const getMenuItems = (
       ],
     },
     {
-      key: "indicator",
-      label: t("menu.indicator"),
+      key: "evaluation",
+      label: t("menu.evaluation"),
       icon: <BarChart3 size={xlFontSize} />,
       className: "font-bold",
       style: { fontSize: `${largeFontSize}px` },
       children: [
         {
-          key: "indicator_std1",
-          label: t("menu.indicator_std1"),
+          key: "evaluation_criteria",
+          label: t("menu.evaluation_criteria"),
           icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },
         {
-          key: "indicator_std2",
-          label: t("menu.indicator_std2"),
-          icon: <BarChart3 size={largeFontSize} />,
-          className: "font-normal",
-          style: { fontSize: `${largeFontSize}px` },
-        },
-        {
-          key: "indicator_std3",
-          label: t("menu.indicator_std3"),
-          icon: <BarChart3 size={largeFontSize} />,
-          className: "font-normal",
-          style: { fontSize: `${largeFontSize}px` },
-        },
-        {
-          key: "indicator_std4",
-          label: t("menu.indicator_std4"),
-          icon: <BarChart3 size={largeFontSize} />,
-          className: "font-normal",
-          style: { fontSize: `${largeFontSize}px` },
-        },
-        {
-          key: "indicator_std5",
-          label: t("menu.indicator_std5"),
+          key: "evaluation_results",
+          label: t("menu.evaluation_results"),
           icon: <BarChart3 size={largeFontSize} />,
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
@@ -174,7 +153,6 @@ const getMenuItems = (
       className: "font-bold",
       style: { fontSize: `${largeFontSize}px` },
       children: [
-        // User Management as group
         {
           key: "school_mgt/form_builder",
           label: t("menu.form_builder"),
@@ -183,6 +161,7 @@ const getMenuItems = (
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },
+        // User Management as group
         {
           key: "user_mgt",
           label: t("menu.user_management"),
