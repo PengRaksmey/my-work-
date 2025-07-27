@@ -37,7 +37,9 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
   dragHandleProps,
 }) => {
   const [isSelected, setIsSelected] = useState(false);
-  const [showDescription, setShowDescription] = useState(!!question.description);
+  const [showDescription, setShowDescription] = useState(
+    !!question.description
+  );
 
   const updateQuestion = (field: keyof Question, value: any) => {
     onChange({
@@ -123,21 +125,17 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
 
   return (
     <div
-      className={`bg-white rounded-lg border transition-all duration-200 mb-4 ${
-        isSelected
-          ? "border-blue-500 shadow-md"
-          : "border-gray-200 hover:border-gray-300"
-      }`}
+      className="rounded-lg border transition-all duration-200 mb-4"
       onClick={() => setIsSelected(true)}
       onBlur={() => setIsSelected(false)}
     >
       {/* Drag Handle */}
       <div className="flex">
         <div
-          className="flex items-center justify-center w-6 bg-gray-50 hover:bg-gray-100 cursor-move rounded-l-lg"
+          className="flex items-center justify-center w-6 cursor-move rounded-l-lg"
           {...dragHandleProps}
         >
-          <DragOutlined className="text-gray-400 text-xs" />
+          <DragOutlined className="text-xs" />
         </div>
 
         {/* Main Content */}
@@ -152,7 +150,7 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
                   updateQuestion("question_text", e.target.value)
                 }
                 placeholder="Question"
-                className="text-lg font-medium border-0 border-b-2 border-gray-200 hover:border-gray-300 focus:border-blue-500 rounded-none shadow-none px-0"
+                className="text-lg font-medium border-0 border-b-2 rounded-none shadow-none px-0"
                 style={{ fontSize: "16px" }}
               />
               {showDescription && (
@@ -163,7 +161,7 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
                       updateQuestion("description", e.target.value)
                     }
                     placeholder="Description (optional)"
-                    className="text-sm text-gray-600 border-0 resize-none shadow-none px-0"
+                    className="text-sm border-0 resize-none shadow-none px-0"
                     autoSize={{ minRows: 1, maxRows: 3 }}
                   />
                 </div>
@@ -221,22 +219,22 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
           <div className="mb-4">
             {/* Short Answer Preview */}
             {question.answer_type === "text" && (
-              <div className="border-b border-dotted border-gray-300 py-2">
-                <span className="text-gray-400 text-sm">Short answer text</span>
+              <div className="border-b border-dotted py-2">
+                <span className="text-sm">Short answer text</span>
               </div>
             )}
 
             {/* Paragraph Preview */}
             {question.answer_type === "textarea" && (
-              <div className="border border-dotted border-gray-300 rounded p-3 h-20">
-                <span className="text-gray-400 text-sm">Long answer text</span>
+              <div className="border border-dotted rounded p-3 h-20">
+                <span className="text-sm">Long answer text</span>
               </div>
             )}
 
             {/* Number Preview */}
             {question.answer_type === "number" && (
-              <div className="border-b border-dotted border-gray-300 py-2">
-                <span className="text-gray-400 text-sm">Number</span>
+              <div className="border-b border-dotted py-2">
+                <span className="text-sm">Number</span>
               </div>
             )}
 
@@ -251,15 +249,13 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
                     {/* Option Icon */}
                     <div className="flex items-center justify-center w-5 h-5">
                       {question.answer_type === "radio" && (
-                        <div className="w-4 h-4 border-2 border-gray-300 rounded-full"></div>
+                        <div className="w-4 h-4 border-2 rounded-full"></div>
                       )}
                       {question.answer_type === "select_multiple" && (
-                        <div className="w-4 h-4 border-2 border-gray-300"></div>
+                        <div className="w-4 h-4 border-2"></div>
                       )}
                       {question.answer_type === "select_one" && (
-                        <span className="text-gray-400 text-sm">
-                          {optionIndex + 1}.
-                        </span>
+                        <span className="text-sm">{optionIndex + 1}.</span>
                       )}
                     </div>
 
@@ -273,7 +269,7 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
                         })
                       }
                       placeholder={`Option ${optionIndex + 1}`}
-                      className="flex-1 border-0 border-b border-gray-200 hover:border-gray-300 focus:border-blue-500 rounded-none shadow-none px-1"
+                      className="flex-1 border-0 border-b rounded-none shadow-none px-1"
                     />
 
                     {/* Delete Option */}
@@ -291,13 +287,13 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
                 <div className="flex items-center gap-3 mt-3">
                   <div className="flex items-center justify-center w-5 h-5">
                     {question.answer_type === "radio" && (
-                      <div className="w-4 h-4 border-2 border-gray-300 rounded-full"></div>
+                      <div className="w-4 h-4 border-2rounded-full"></div>
                     )}
                     {question.answer_type === "select_multiple" && (
-                      <div className="w-4 h-4 border-2 border-gray-300"></div>
+                      <div className="w-4 h-4 border-2"></div>
                     )}
                     {question.answer_type === "select_one" && (
-                      <span className="text-gray-400 text-sm">
+                      <span className="text-sm">
                         {(question.options?.length || 0) + 1}.
                       </span>
                     )}
@@ -306,7 +302,7 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
                     type="text"
                     icon={<PlusOutlined />}
                     onClick={addOption}
-                    className="text-gray-500 hover:text-blue-500 px-1"
+                    className="px-1"
                   >
                     Add option
                   </Button>
@@ -315,19 +311,16 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
                 {/* Add "Other" option for radio and checkboxes */}
                 {(question.answer_type === "radio" ||
                   question.answer_type === "select_multiple") && (
-                  <div className="flex items-center gap-3 mt-2 text-gray-500">
+                  <div className="flex items-center gap-3 mt-2">
                     <div className="flex items-center justify-center w-5 h-5">
                       {question.answer_type === "radio" && (
-                        <div className="w-4 h-4 border-2 border-gray-300 rounded-full"></div>
+                        <div className="w-4 h-4 border-2 rounded-full"></div>
                       )}
                       {question.answer_type === "select_multiple" && (
-                        <div className="w-4 h-4 border-2 border-gray-300"></div>
+                        <div className="w-4 h-4 border-2"></div>
                       )}
                     </div>
-                    <Button
-                      type="text"
-                      className="text-gray-500 hover:text-blue-500 px-1"
-                    >
+                    <Button type="text" className="px-1">
                       Add "Other"
                     </Button>
                   </div>
@@ -337,7 +330,7 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
           </div>
 
           {/* Bottom Toolbar */}
-          <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+          <div className="flex items-center justify-between pt-4 border-t">
             <div className="flex items-center gap-4">
               {/* Left side - empty now since add description moved to more options */}
             </div>
@@ -345,7 +338,7 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
             <div className="flex items-center gap-2">
               {/* Required Toggle */}
               <div className="flex items-center gap-2 mr-4">
-                <span className="text-sm text-gray-600">Required</span>
+                <span className="text-sm">Required</span>
                 <Switch
                   size="small"
                   checked={question.is_required}

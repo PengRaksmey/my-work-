@@ -9,14 +9,17 @@ import {
 } from "@ant-design/icons";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { SortableContext, verticalListSortingStrategy, arrayMove } from "@dnd-kit/sortable";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+  arrayMove,
+} from "@dnd-kit/sortable";
 import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import type { QuestionGroup, Question } from "../../api/formServices";
 import QuestionBuilder from "./QuestionBuilder";
 import { motion, AnimatePresence } from "framer-motion";
 
 const { TextArea } = Input;
-const { Panel } = Collapse;
 
 interface QuestionGroupBuilderProps {
   questionGroup: QuestionGroup;
@@ -117,10 +120,14 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
     }
   };
 
-  const updateNestedGroup = (nestedIndex: number, updatedNestedGroup: QuestionGroup) => {
-    const updatedChildren = questionGroup.children?.map((child, i) =>
-      i === nestedIndex ? updatedNestedGroup : child
-    ) || [];
+  const updateNestedGroup = (
+    nestedIndex: number,
+    updatedNestedGroup: QuestionGroup
+  ) => {
+    const updatedChildren =
+      questionGroup.children?.map((child, i) =>
+        i === nestedIndex ? updatedNestedGroup : child
+      ) || [];
 
     onChange({
       ...questionGroup,
@@ -129,7 +136,8 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
   };
 
   const deleteNestedGroup = (nestedIndex: number) => {
-    const updatedChildren = questionGroup.children?.filter((_, i) => i !== nestedIndex) || [];
+    const updatedChildren =
+      questionGroup.children?.filter((_, i) => i !== nestedIndex) || [];
 
     onChange({
       ...questionGroup,
@@ -148,16 +156,28 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
     const overId = String(over.id);
 
     // Find question indices
-    const activeQuestionIndex = questionGroup.questions?.findIndex(
-      (q, i) => `question-${questionGroup.id || index}-${q.id || i}` === activeId
-    ) ?? -1;
-    const overQuestionIndex = questionGroup.questions?.findIndex(
-      (q, i) => `question-${questionGroup.id || index}-${q.id || i}` === overId
-    ) ?? -1;
+    const activeQuestionIndex =
+      questionGroup.questions?.findIndex(
+        (q, i) =>
+          `question-${questionGroup.id || index}-${q.id || i}` === activeId
+      ) ?? -1;
+    const overQuestionIndex =
+      questionGroup.questions?.findIndex(
+        (q, i) =>
+          `question-${questionGroup.id || index}-${q.id || i}` === overId
+      ) ?? -1;
 
-    if (activeQuestionIndex !== -1 && overQuestionIndex !== -1 && questionGroup.questions) {
-      const newQuestions = arrayMove(questionGroup.questions, activeQuestionIndex, overQuestionIndex);
-      
+    if (
+      activeQuestionIndex !== -1 &&
+      overQuestionIndex !== -1 &&
+      questionGroup.questions
+    ) {
+      const newQuestions = arrayMove(
+        questionGroup.questions,
+        activeQuestionIndex,
+        overQuestionIndex
+      );
+
       onChange({
         ...questionGroup,
         questions: newQuestions,
@@ -179,7 +199,9 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
           answer_type: fieldData.type,
           is_required: false,
           sort_order: (questionGroup.questions?.length || 0) + 1,
-          options: ["select_one", "radio", "select_multiple"].includes(fieldData.type)
+          options: ["select_one", "radio", "select_multiple"].includes(
+            fieldData.type
+          )
             ? [
                 { option_text: "Option 1", value: "option1", sort_order: 1 },
                 { option_text: "Option 2", value: "option2", sort_order: 2 },
@@ -204,17 +226,14 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
   return (
     <div ref={setNodeRef} style={style} {...attributes} className="relative">
       <Card
-        className="mb-4 shadow-sm border border-gray-200 hover:shadow-md transition-shadow duration-200"
+        className="mb-4 shadow-sm border  hover:shadow-md transition-shadow duration-200"
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         title={
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div
-                {...listeners}
-                className="cursor-move p-1 hover:bg-gray-100 rounded"
-              >
-                <DragOutlined className="text-gray-400" />
+              <div {...listeners} className="cursor-move p-1  rounded">
+                <DragOutlined />
               </div>
               {isEditing ? (
                 <Input
@@ -226,9 +245,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                   autoFocus
                 />
               ) : (
-                <span className="font-medium text-gray-900">
-                  {questionGroup.title}
-                </span>
+                <span className="font-medium">{questionGroup.title}</span>
               )}
             </div>
 
@@ -253,7 +270,6 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                   icon={<PlusOutlined />}
                   onClick={addNestedGroup}
                   size="small"
-                  className="text-blue-600 hover:text-blue-700"
                 >
                   Add Subsection
                 </Button>
@@ -277,7 +293,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
           </div>
         }
         extra={
-          <span className="text-xs text-gray-500">
+          <span className="text-xs">
             {questionGroup.questions?.length || 0} questions
           </span>
         }
@@ -285,7 +301,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
         {/* Description editing */}
         {isEditing && (
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium mb-1">
               Section Description
             </label>
             <TextArea
@@ -307,9 +323,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
 
         {/* Description display */}
         {!isEditing && questionGroup.description && (
-          <div className="mb-4 text-gray-600 text-sm">
-            {questionGroup.description}
-          </div>
+          <div className="mb-4 text-sm">{questionGroup.description}</div>
         )}
 
         {/* Questions */}
@@ -320,7 +334,9 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
               onDragEnd={(event) => handleQuestionDragEnd(event)}
             >
               <SortableContext
-                items={questionGroup.questions.map((q, i) => `question-${questionGroup.id || index}-${q.id || i}`)}
+                items={questionGroup.questions.map(
+                  (q, i) => `question-${questionGroup.id || index}-${q.id || i}`
+                )}
                 strategy={verticalListSortingStrategy}
               >
                 <AnimatePresence>
@@ -352,15 +368,18 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
         {/* Nested Groups */}
         {questionGroup.children && questionGroup.children.length > 0 && (
           <div className="mt-6 space-y-4">
-            <div className="text-sm font-medium text-gray-700 mb-3">
-              Subsections
-            </div>
+            <div className="text-sm font-medium mb-3">Subsections</div>
             {questionGroup.children.map((nestedGroup, nestedIndex) => (
-              <div key={nestedGroup.id || nestedIndex} className="ml-6 border-l-2 border-blue-200 pl-4">
+              <div
+                key={nestedGroup.id || nestedIndex}
+                className="ml-6 border-l-2 pl-4"
+              >
                 <QuestionGroupBuilder
                   questionGroup={nestedGroup}
                   index={nestedIndex}
-                  onChange={(updatedGroup) => updateNestedGroup(nestedIndex, updatedGroup)}
+                  onChange={(updatedGroup) =>
+                    updateNestedGroup(nestedIndex, updatedGroup)
+                  }
                   onDelete={() => deleteNestedGroup(nestedIndex)}
                   onAddNestedGroup={onAddNestedGroup}
                   level={level + 1}
@@ -371,33 +390,36 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
         )}
 
         {/* Empty state */}
-        {(!questionGroup.questions || questionGroup.questions.length === 0) && 
-         (!questionGroup.children || questionGroup.children.length === 0) && (
-          <div
-            className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-400 transition-colors duration-200"
-            onDrop={handleDrop}
-            onDragOver={handleDragOver}
-          >
-            <div className="text-gray-400 mb-2">
-              Drop fields here or click to add questions
-            </div>
-            <div className="space-x-2">
-              <Button type="dashed" icon={<PlusOutlined />} onClick={addQuestion}>
-                Add Question
-              </Button>
-              {level < 2 && onAddNestedGroup && (
-                <Button 
-                  type="dashed" 
-                  icon={<PlusOutlined />} 
-                  onClick={addNestedGroup}
-                  className="text-blue-600 border-blue-300 hover:border-blue-400"
+        {(!questionGroup.questions || questionGroup.questions.length === 0) &&
+          (!questionGroup.children || questionGroup.children.length === 0) && (
+            <div
+              className="border-2 border-dashed rounded-lg p-8 text-center transition-colors duration-200"
+              onDrop={handleDrop}
+              onDragOver={handleDragOver}
+            >
+              <div className="mb-2">
+                Drop fields here or click to add questions
+              </div>
+              <div className="space-x-2">
+                <Button
+                  type="dashed"
+                  icon={<PlusOutlined />}
+                  onClick={addQuestion}
                 >
-                  Add Subsection
+                  Add Question
                 </Button>
-              )}
+                {level < 2 && onAddNestedGroup && (
+                  <Button
+                    type="dashed"
+                    icon={<PlusOutlined />}
+                    onClick={addNestedGroup}
+                  >
+                    Add Subsection
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          )}
       </Card>
     </div>
   );
