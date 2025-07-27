@@ -67,7 +67,7 @@ const getMenuItems = (
       style: { fontSize: `${largeFontSize}px` },
       children: [
         {
-          key: "school_information",
+          key: "general/schoolinfo",
           label: t("menu.school_information"),
           icon: <Building2 size={largeFontSize} />,
           className: "font-normal",
@@ -153,7 +153,6 @@ const getMenuItems = (
       className: "font-bold",
       style: { fontSize: `${largeFontSize}px` },
       children: [
-        // User Management as group
         {
           key: "school_mgt/form_builder",
           label: t("menu.form_builder"),
@@ -162,6 +161,7 @@ const getMenuItems = (
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },
+        // User Management as group
         {
           key: "user_mgt",
           label: t("menu.user_management"),

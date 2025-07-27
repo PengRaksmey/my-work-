@@ -18,6 +18,7 @@ import SchoolsPage from "./pages/admin/schools/SchoolsPage.tsx";
 import ProjectTypesPage from "./pages/admin/projectTypes/ProjectTypesPage.tsx";
 import ProfilePage from "./pages/profile/ProfilePage.tsx";
 import FormBuilderPage from "./pages/admin/form/FormBuilderPage.tsx";
+import SchoolInformation from "./pages/general/SchoolInformation.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -117,6 +118,10 @@ function App() {
               <Routes>
                 <Route path="/" element={<MainLayout />}>
                   <Route index element={<OverviewPage />} />
+                  <Route
+                    path="general/schoolinfo"
+                    element={<SchoolInformation />}
+                  />
 
                   {/* User Management Routes */}
                   <Route path="user_mgt/users" element={<UsersPage />} />
