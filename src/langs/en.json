@@ -15,6 +15,9 @@
     "evaluation_criteria": "Evaluation Criteria",
     "evaluation_results": "Evaluation Results",
     "admin_panel": "Admin Panel",
+    "form_management": "Form Management",
+    "form_list": "Form List",
+    "form_builder": "Form Builder",
     "user_management": "User Management",
     "users": "Users",
     "roles": "Roles",
@@ -26,8 +29,7 @@
     "districts": "Districts",
     "communes": "Communes",
     "clusters": "Clusters",
-    "project_types": "Project Types",
-    "form_builder": "Form Builder"
+    "project_types": "Project Types"
   },
   "common": {
     "create": "Create",
