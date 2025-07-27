@@ -153,13 +153,30 @@ const getMenuItems = (
       className: "font-bold",
       style: { fontSize: `${largeFontSize}px` },
       children: [
+        //Form Management as group
         {
-          key: "school_mgt/form_builder",
-          label: t("menu.form_builder"),
-          icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
-          //permission: "manage-forms",
-          className: "font-normal",
+          key: "forms",
+          label: t("menu.form_management"),
+          type: "group",
           style: { fontSize: `${largeFontSize}px` },
+          children: [
+            {
+              key: "forms/list",
+              label: t("menu.form_list"),
+              icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+              //permission: "manage-forms",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+            {
+              key: "forms/create",
+              label: t("menu.form_builder"),
+              icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+              //permission: "manage-forms",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+          ],
         },
         // User Management as group
         {

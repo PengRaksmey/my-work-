@@ -19,6 +19,7 @@ import ProjectTypesPage from "./pages/admin/projectTypes/ProjectTypesPage.tsx";
 import ProfilePage from "./pages/profile/ProfilePage.tsx";
 import FormBuilderPage from "./pages/admin/form/FormBuilderPage.tsx";
 import SchoolInformation from "./pages/general/SchoolInformation.tsx";
+import FormListPage from "./pages/admin/form/FormListPage.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -152,10 +153,9 @@ function App() {
                   />
 
                   {/* Custom Form Builder Route */}
-                  <Route
-                    path="form_mgt/form_builder"
-                    element={<FormBuilderPage />}
-                  />
+                  <Route path="forms/list" element={<FormListPage />} />
+                  <Route path="forms/create" element={<FormBuilderPage />} />
+                  <Route path="forms/edit/:id" element={<FormBuilderPage />} />
 
                   {/* Profile Route */}
                   <Route path="profile" element={<ProfilePage />} />
