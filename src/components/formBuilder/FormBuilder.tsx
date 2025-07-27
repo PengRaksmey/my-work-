@@ -37,7 +37,7 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
 }) => {
   const { auth } = useAuth();
   const { resolvedTheme, themeConfig } = useAppSettings();
-  
+
   // Get font sizes from themeConfig following app pattern
   const baseFontSize = themeConfig?.token?.fontSize || 16;
   const largeFontSize = (themeConfig?.token?.fontSizeLG || 18) + 2;
@@ -251,7 +251,7 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
       >
         <div className="flex justify-between items-start gap-6">
           <div className="flex-1 max-w-2xl">
-            <div className="space-y-4">
+            <div className="space-y-1">
               {/* Form Title */}
               <div>
                 {editingTitle ? (
@@ -367,11 +367,25 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
           }}
         >
           <TabPane
-            tab={<span className="px-2 py-1" style={{ fontSize: `${largeFontSize}px` }}>Form Builder</span>}
+            tab={
+              <span
+                className="px-2 py-1"
+                style={{ fontSize: `${largeFontSize}px` }}
+              >
+                Form Builder
+              </span>
+            }
             key="builder"
           />
           <TabPane
-            tab={<span className="px-2 py-1" style={{ fontSize: `${largeFontSize}px` }}>Preview</span>}
+            tab={
+              <span
+                className="px-2 py-1"
+                style={{ fontSize: `${largeFontSize}px` }}
+              >
+                Preview
+              </span>
+            }
             key="preview"
           />
         </Tabs>

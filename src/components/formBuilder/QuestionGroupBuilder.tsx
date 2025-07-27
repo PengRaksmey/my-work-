@@ -7,6 +7,7 @@ import {
   EditOutlined,
   SettingOutlined,
 } from "@ant-design/icons";
+import { useAppSettings } from "../../contexts/useAppSettings";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
@@ -38,11 +39,15 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
   onAddNestedGroup,
   level = 0,
 }) => {
-  const [isEditing, setIsEditing] = useState(false);
-  const [editingTitle, setEditingTitle] = useState(questionGroup.title);
-  const [editingDescription, setEditingDescription] = useState(
-    questionGroup.description || ""
-  );
+  const { resolvedTheme, themeConfig } = useAppSettings();
+
+  // Get font sizes from themeConfig following app pattern
+  const baseFontSize = themeConfig?.token?.fontSize || 16;
+  const largeFontSize = (themeConfig?.token?.fontSizeLG || 18) + 2;
+  const xlFontSize = (themeConfig?.token?.fontSizeXL || 20) + 2;
+
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [editingDescription, setEditingDescription] = useState(false);
 
   const {
     attributes,
@@ -61,19 +66,49 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
     opacity: isDragging ? 0.5 : 1,
   };
 
-  const saveEditing = () => {
-    onChange({
-      ...questionGroup,
-      title: editingTitle,
-      description: editingDescription,
-    });
-    setIsEditing(false);
+  // Title handlers
+  const handleTitleClick = () => {
+    setEditingTitle(true);
   };
 
-  const cancelEditing = () => {
-    setEditingTitle(questionGroup.title);
-    setEditingDescription(questionGroup.description || "");
-    setIsEditing(false);
+  const handleTitleBlur = () => {
+    setEditingTitle(false);
+  };
+
+  const handleTitleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      setEditingTitle(false);
+    }
+  };
+
+  const handleTitleChange = (value: string) => {
+    onChange({
+      ...questionGroup,
+      title: value,
+    });
+  };
+
+  // Description handlers
+  const handleDescriptionClick = () => {
+    setEditingDescription(true);
+  };
+
+  const handleDescriptionBlur = () => {
+    setEditingDescription(false);
+  };
+
+  const handleDescriptionKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      setEditingDescription(false);
+    }
+  };
+
+  const handleDescriptionChange = (value: string) => {
+    onChange({
+      ...questionGroup,
+      description: value,
+    });
   };
 
   const addQuestion = () => {
@@ -226,106 +261,183 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
   return (
     <div ref={setNodeRef} style={style} {...attributes} className="relative">
       <Card
-        className="mb-4 shadow-sm border  hover:shadow-md transition-shadow duration-200"
+        className={`mb-6 shadow-lg border-0 hover:shadow-xl transition-all duration-300 rounded-lg ${
+          resolvedTheme === "dark"
+            ? "bg-gray-800 border-gray-700"
+            : "bg-white border-gray-100"
+        }`}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         title={
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div {...listeners} className="cursor-move p-1  rounded">
-                <DragOutlined />
+          <div className="space-y-3 py-2">
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-4 flex-1">
+                <div
+                  {...listeners}
+                  className={`cursor-move p-2 rounded-lg transition-colors ${
+                    resolvedTheme === "dark"
+                      ? "hover:bg-gray-700 text-gray-400"
+                      : "hover:bg-gray-100 text-gray-500"
+                  }`}
+                >
+                  <DragOutlined className="text-lg" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  {editingTitle ? (
+                    <Input
+                      value={questionGroup.title}
+                      onChange={(e) => handleTitleChange(e.target.value)}
+                      onBlur={handleTitleBlur}
+                      onKeyDown={handleTitleKeyDown}
+                      className="font-semibold"
+                      style={{
+                        fontSize: `${largeFontSize}px`,
+                        fontWeight: "600",
+                        background: "transparent",
+                        border: "none",
+                        boxShadow: "none",
+                        padding: "8px 0",
+                        borderBottom: `2px solid ${
+                          resolvedTheme === "dark" ? "#60a5fa" : "#3b82f6"
+                        }`,
+                      }}
+                      autoFocus
+                    />
+                  ) : (
+                    <h3
+                      className={`font-semibold cursor-pointer py-2 px-3 rounded-lg transition-all ${
+                        resolvedTheme === "dark"
+                          ? "hover:bg-gray-700 text-gray-100"
+                          : "hover:bg-gray-50 text-gray-900"
+                      }`}
+                      onClick={handleTitleClick}
+                      style={{
+                        fontSize: `${largeFontSize}px`,
+                        minHeight: "32px",
+                        display: "flex",
+                        alignItems: "center",
+                        margin: 0,
+                      }}
+                    >
+                      {questionGroup.title}
+                    </h3>
+                  )}
+                </div>
               </div>
-              {isEditing ? (
-                <Input
-                  value={editingTitle}
-                  onChange={(e) => setEditingTitle(e.target.value)}
-                  onPressEnter={saveEditing}
-                  onBlur={saveEditing}
-                  className="font-medium"
+
+              <div className="flex items-center gap-1 ml-4">
+                <span
+                  className={`text-xs px-3 py-1 rounded-full ${
+                    resolvedTheme === "dark"
+                      ? "bg-gray-700 text-gray-300"
+                      : "bg-gray-100 text-gray-600"
+                  }`}
+                >
+                  {questionGroup.questions?.length || 0} questions
+                </span>
+                <Space size="small">
+                  <Button
+                    type="text"
+                    icon={<PlusOutlined />}
+                    onClick={addQuestion}
+                    size="small"
+                    className={`rounded-lg ${
+                      resolvedTheme === "dark"
+                        ? "hover:bg-gray-700 text-blue-400"
+                        : "hover:bg-blue-50 text-blue-600"
+                    }`}
+                  >
+                    Question
+                  </Button>
+                  {level < 2 && onAddNestedGroup && (
+                    <Button
+                      type="text"
+                      icon={<PlusOutlined />}
+                      onClick={addNestedGroup}
+                      size="small"
+                      className={`rounded-lg ${
+                        resolvedTheme === "dark"
+                          ? "hover:bg-gray-700 text-green-400"
+                          : "hover:bg-green-50 text-green-600"
+                      }`}
+                    >
+                      Subsection
+                    </Button>
+                  )}
+                  <Popconfirm
+                    title="Delete this section?"
+                    description="This action cannot be undone."
+                    onConfirm={onDelete}
+                    okText="Delete"
+                    cancelText="Cancel"
+                    okButtonProps={{ danger: true }}
+                  >
+                    <Button
+                      type="text"
+                      icon={<DeleteOutlined />}
+                      danger
+                      size="small"
+                      className="rounded-lg hover:bg-red-50"
+                    />
+                  </Popconfirm>
+                </Space>
+              </div>
+            </div>
+
+            {/* Description below title */}
+            <div className="ml-14 -mt-1">
+              {editingDescription ? (
+                <TextArea
+                  value={questionGroup.description || ""}
+                  onChange={(e) => handleDescriptionChange(e.target.value)}
+                  onBlur={handleDescriptionBlur}
+                  onKeyDown={handleDescriptionKeyDown}
+                  placeholder="Description (optional)"
+                  className={
+                    resolvedTheme === "dark" ? "text-gray-300" : "text-gray-600"
+                  }
+                  style={{
+                    fontSize: `${baseFontSize}px`,
+                    background: "transparent",
+                    border: "none",
+                    boxShadow: "none",
+                    padding: "4px 0",
+                    borderBottom: `1px solid ${
+                      resolvedTheme === "dark" ? "#60a5fa" : "#3b82f6"
+                    }`,
+                    resize: "none",
+                  }}
+                  autoSize={{ minRows: 1, maxRows: 3 }}
                   autoFocus
                 />
               ) : (
-                <span className="font-medium">{questionGroup.title}</span>
+                <p
+                  className={`cursor-pointer py-1 px-3 rounded-lg transition-all ${
+                    questionGroup.description
+                      ? resolvedTheme === "dark"
+                        ? "text-gray-300 hover:bg-gray-700"
+                        : "text-gray-700 hover:bg-gray-50"
+                      : resolvedTheme === "dark"
+                      ? "text-gray-500 hover:bg-gray-700"
+                      : "text-gray-400 hover:bg-gray-50"
+                  }`}
+                  onClick={handleDescriptionClick}
+                  style={{
+                    fontSize: `${baseFontSize}px`,
+                    minHeight: "24px",
+                    display: "flex",
+                    alignItems: "center",
+                    fontWeight: "normal",
+                    //fontStyle: questionGroup.description ? "normal" : "italic",
+                  }}
+                >
+                  {questionGroup.description || "Description (optional)"}
+                </p>
               )}
             </div>
-
-            <Space>
-              <Button
-                type="text"
-                icon={<EditOutlined />}
-                onClick={() => setIsEditing(!isEditing)}
-                size="small"
-              />
-              <Button
-                type="text"
-                icon={<PlusOutlined />}
-                onClick={addQuestion}
-                size="small"
-              >
-                Add Question
-              </Button>
-              {level < 2 && onAddNestedGroup && (
-                <Button
-                  type="text"
-                  icon={<PlusOutlined />}
-                  onClick={addNestedGroup}
-                  size="small"
-                >
-                  Add Subsection
-                </Button>
-              )}
-              <Popconfirm
-                title="Delete this section?"
-                description="This action cannot be undone."
-                onConfirm={onDelete}
-                okText="Delete"
-                cancelText="Cancel"
-                okButtonProps={{ danger: true }}
-              >
-                <Button
-                  type="text"
-                  icon={<DeleteOutlined />}
-                  danger
-                  size="small"
-                />
-              </Popconfirm>
-            </Space>
           </div>
-        }
-        extra={
-          <span className="text-xs">
-            {questionGroup.questions?.length || 0} questions
-          </span>
         }
       >
-        {/* Description editing */}
-        {isEditing && (
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">
-              Section Description
-            </label>
-            <TextArea
-              value={editingDescription}
-              onChange={(e) => setEditingDescription(e.target.value)}
-              placeholder="Enter section description (optional)"
-              rows={2}
-            />
-            <div className="mt-2 space-x-2">
-              <Button size="small" type="primary" onClick={saveEditing}>
-                Save
-              </Button>
-              <Button size="small" onClick={cancelEditing}>
-                Cancel
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* Description display */}
-        {!isEditing && questionGroup.description && (
-          <div className="mb-4 text-sm">{questionGroup.description}</div>
-        )}
-
         {/* Questions */}
         {questionGroup.questions && questionGroup.questions.length > 0 && (
           <div className="space-y-4">
