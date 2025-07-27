@@ -312,16 +312,6 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
 
           <div className="flex gap-3">
             <Button
-              icon={<EyeOutlined />}
-              onClick={() => {
-                setActiveTab("preview");
-                onPreview?.(form);
-              }}
-              className="flex items-center"
-            >
-              Preview
-            </Button>
-            <Button
               type="primary"
               icon={<SaveOutlined />}
               loading={saving}
@@ -366,11 +356,11 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
             }
           >
             <TabPane
-              tab={<span className="px-2 py-1">📝 Form Builder</span>}
+              tab={<span className="px-2 py-1">Form Builder</span>}
               key="builder"
             />
             <TabPane
-              tab={<span className="px-2 py-1">👁️ Preview</span>}
+              tab={<span className="px-2 py-1">Preview</span>}
               key="preview"
             />
           </Tabs>
