@@ -238,15 +238,17 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
   return (
     <div
       className={`h-full ${
-        resolvedTheme === "dark" ? "bg-gray-900" : "bg-gray-50"
+        resolvedTheme === "dark" 
+          ? "bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800" 
+          : "bg-gradient-to-br from-slate-50 via-white to-blue-50"
       }`}
     >
       {/* Header */}
       <div
-        className={`border-b px-6 py-6 ${
+        className={`border-b px-6 py-6 backdrop-blur-sm ${
           resolvedTheme === "dark"
-            ? "border-gray-700 bg-gray-800"
-            : "border-gray-200 bg-white"
+            ? "border-slate-700/50 bg-slate-800/80"
+            : "border-slate-200/50 bg-white/80"
         }`}
       >
         <div className="flex justify-between items-start gap-6">
@@ -345,8 +347,10 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
 
       {/* Main Navigation Tabs */}
       <div
-        className={`shadow-sm mx-auto ${
-          resolvedTheme === "dark" ? "bg-gray-800" : "bg-white"
+        className={`shadow-lg backdrop-blur-sm mx-auto ${
+          resolvedTheme === "dark" 
+            ? "bg-slate-800/70 border-b border-slate-700/30" 
+            : "bg-white/70 border-b border-slate-200/30"
         }`}
       >
         <Tabs

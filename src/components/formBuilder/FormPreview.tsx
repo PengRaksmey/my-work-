@@ -13,6 +13,7 @@ import {
   InputNumber,
 } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
+import { useAppSettings } from "../../contexts/useAppSettings";
 import type { FormData, Question, QuestionGroup } from "../../api/formServices";
 
 const { TextArea } = Input;
@@ -24,8 +25,14 @@ interface FormPreviewProps {
 }
 
 const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
+  const { resolvedTheme, themeConfig } = useAppSettings();
   const [antForm] = AntForm.useForm();
   const [submitting, setSubmitting] = useState(false);
+
+  // Get font sizes from themeConfig following app pattern
+  const baseFontSize = themeConfig?.token?.fontSize || 16;
+  const largeFontSize = (themeConfig?.token?.fontSizeLG || 18) + 2;
+  const xlFontSize = (themeConfig?.token?.fontSizeXL || 20) + 2;
 
   const handleSubmit = async (values: any) => {
     setSubmitting(true);
@@ -39,15 +46,23 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
 
   const renderQuestion = (question: Question) => {
     return (
-      <div className="bg-white rounded-lg border border-gray-200 p-6 mb-4">
+      <div className={`rounded-xl border p-6 mb-4 backdrop-blur-sm transition-all duration-200 ${
+        resolvedTheme === "dark"
+          ? "bg-slate-800/90 border-slate-700/50 shadow-lg"
+          : "bg-white/95 border-slate-200/50 shadow-md"
+      }`}>
         {/* Question Title */}
         <div className="mb-4">
-          <h3 className="text-lg font-medium text-gray-900 mb-1">
+          <h3 className={`font-medium mb-1 ${
+            resolvedTheme === "dark" ? "text-slate-100" : "text-slate-900"
+          }`} style={{ fontSize: `${largeFontSize}px` }}>
             {question.question_text}
             {question.is_required && <span className="text-red-500 ml-1">*</span>}
           </h3>
           {question.description && (
-            <p className="text-sm text-gray-600">{question.description}</p>
+            <p className={`text-sm ${
+              resolvedTheme === "dark" ? "text-slate-300" : "text-slate-600"
+            }`}>{question.description}</p>
           )}
         </div>
 
@@ -60,7 +75,13 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
             >
               <Input
                 placeholder="Your answer"
-                className="border-0 border-b-2 border-gray-200 hover:border-gray-300 focus:border-blue-500 rounded-none shadow-none px-0"
+                className={`border-0 border-b-2 rounded-none shadow-none px-0 ${
+                  resolvedTheme === "dark" ? "text-slate-200" : "text-slate-800"
+                }`}
+                style={{
+                  background: "transparent",
+                  borderBottomColor: resolvedTheme === "dark" ? "#64748b" : "#cbd5e1",
+                }}
               />
             </AntForm.Item>
           )}
@@ -73,7 +94,11 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
               <TextArea
                 placeholder="Your answer"
                 rows={4}
-                className="border border-gray-200 hover:border-gray-300 focus:border-blue-500"
+                className={`rounded-lg ${
+                  resolvedTheme === "dark"
+                    ? "border-slate-600 bg-slate-700/50 text-slate-200"
+                    : "border-slate-300 bg-white text-slate-800"
+                }`}
               />
             </AntForm.Item>
           )}
@@ -85,8 +110,14 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
             >
               <InputNumber
                 placeholder="Your answer"
-                className="w-full border-0 border-b-2 border-gray-200 hover:border-gray-300 focus:border-blue-500 rounded-none shadow-none"
-                style={{ padding: 0 }}
+                className={`w-full border-0 border-b-2 rounded-none shadow-none ${
+                  resolvedTheme === "dark" ? "text-slate-200" : "text-slate-800"
+                }`}
+                style={{
+                  padding: 0,
+                  background: "transparent",
+                  borderBottomColor: resolvedTheme === "dark" ? "#64748b" : "#cbd5e1",
+                }}
               />
             </AntForm.Item>
           )}
@@ -98,8 +129,11 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
             >
               <Select
                 placeholder="Choose"
-                className="w-full"
-                style={{ borderRadius: '8px' }}
+                className={`w-full rounded-lg ${
+                  resolvedTheme === "dark"
+                    ? "border-slate-600 bg-slate-700/50"
+                    : "border-slate-300 bg-white"
+                }`}
               >
                 {question.options?.map((option) => (
                   <Option key={option.id || option.value} value={option.value}>
@@ -121,9 +155,15 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
                     <Radio
                       key={option.id || option.value}
                       value={option.value}
-                      className="flex items-center w-full p-3 border border-gray-200 rounded-lg hover:border-gray-300 hover:bg-gray-50"
+                      className={`flex items-center w-full p-3 border rounded-lg transition-all duration-200 ${
+                        resolvedTheme === "dark"
+                          ? "border-slate-600 hover:border-slate-500 hover:bg-slate-700/50"
+                          : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                      }`}
                     >
-                      <span className="ml-2">{option.option_text}</span>
+                      <span className={`ml-2 ${
+                        resolvedTheme === "dark" ? "text-slate-200" : "text-slate-800"
+                      }`}>{option.option_text}</span>
                     </Radio>
                   ))}
                 </div>
@@ -142,9 +182,15 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
                     <Checkbox
                       key={option.id || option.value}
                       value={option.value}
-                      className="flex items-center w-full p-3 border border-gray-200 rounded-lg hover:border-gray-300 hover:bg-gray-50"
+                      className={`flex items-center w-full p-3 border rounded-lg transition-all duration-200 ${
+                        resolvedTheme === "dark"
+                          ? "border-slate-600 hover:border-slate-500 hover:bg-slate-700/50"
+                          : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                      }`}
                     >
-                      <span className="ml-2">{option.option_text}</span>
+                      <span className={`ml-2 ${
+                        resolvedTheme === "dark" ? "text-slate-200" : "text-slate-800"
+                      }`}>{option.option_text}</span>
                     </Checkbox>
                   ))}
                 </div>
@@ -160,10 +206,18 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
     <div key={group.id || index} className="mb-8">
       {/* Section Header */}
       {group.title !== "Default Section" && (
-        <div className="bg-white rounded-lg border border-gray-200 p-6 mb-4">
-          <h2 className="text-xl font-medium text-gray-900 mb-2">{group.title}</h2>
+        <div className={`rounded-xl border p-6 mb-4 backdrop-blur-sm ${
+          resolvedTheme === "dark"
+            ? "bg-slate-800/90 border-slate-700/50 shadow-lg"
+            : "bg-white/95 border-slate-200/50 shadow-md"
+        }`}>
+          <h2 className={`font-medium mb-2 ${
+            resolvedTheme === "dark" ? "text-slate-100" : "text-slate-900"
+          }`} style={{ fontSize: `${xlFontSize}px` }}>{group.title}</h2>
           {group.description && (
-            <p className="text-gray-600">{group.description}</p>
+            <p className={`${
+              resolvedTheme === "dark" ? "text-slate-300" : "text-slate-600"
+            }`}>{group.description}</p>
           )}
         </div>
       )}
@@ -179,7 +233,9 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
 
       {/* Render child groups */}
       {group.children?.map((childGroup, childIndex) => (
-        <div key={childGroup.id || childIndex} className="mt-8 ml-6 border-l-4 border-blue-200 pl-6">
+        <div key={childGroup.id || childIndex} className={`mt-8 ml-6 border-l-4 pl-6 ${
+          resolvedTheme === "dark" ? "border-blue-600/50" : "border-blue-300/60"
+        }`}>
           {renderQuestionGroup(childGroup, childIndex)}
         </div>
       ))}
@@ -187,24 +243,40 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
   );
 
   return (
-    <div className="min-h-screen bg-purple-50 py-8">
+    <div className={`min-h-screen py-8 ${
+      resolvedTheme === "dark"
+        ? "bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800"
+        : "bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50"
+    }`}>
       <div className="max-w-3xl mx-auto px-4">
         {/* Form Header Card */}
-        <div className="bg-white rounded-lg border border-gray-200 p-8 mb-6">
-          <div className="border-l-4 border-purple-600 pl-6">
-            <h1 className="text-3xl font-bold text-gray-900 mb-3">
+        <div className={`rounded-xl border p-8 mb-6 backdrop-blur-sm shadow-xl ${
+          resolvedTheme === "dark"
+            ? "bg-slate-800/90 border-slate-700/50"
+            : "bg-white/95 border-slate-200/50"
+        }`}>
+          <div className={`border-l-4 pl-6 ${
+            resolvedTheme === "dark" ? "border-blue-500" : "border-purple-600"
+          }`}>
+            <h1 className={`font-bold mb-3 ${
+              resolvedTheme === "dark" ? "text-slate-100" : "text-slate-900"
+            }`} style={{ fontSize: `${xlFontSize + 6}px` }}>
               {form.title}
             </h1>
             {form.description && (
-              <p className="text-lg text-gray-600 leading-relaxed">
+              <p className={`leading-relaxed ${
+                resolvedTheme === "dark" ? "text-slate-300" : "text-slate-600"
+              }`} style={{ fontSize: `${largeFontSize}px` }}>
                 {form.description}
               </p>
             )}
           </div>
           
           {/* Required fields notice */}
-          <div className="mt-6 pt-6 border-t border-gray-100">
-            <p className="text-sm text-red-600">
+          <div className={`mt-6 pt-6 border-t ${
+            resolvedTheme === "dark" ? "border-slate-700" : "border-slate-200"
+          }`}>
+            <p className="text-sm text-red-500">
               <span className="text-red-500">*</span> Indicates required question
             </p>
           </div>
@@ -223,17 +295,27 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
 
           {/* Submit Button */}
           {form.question_groups && form.question_groups.length > 0 && (
-            <div className="bg-white rounded-lg border border-gray-200 p-6 text-center">
+            <div className={`rounded-xl border p-6 text-center backdrop-blur-sm ${
+              resolvedTheme === "dark"
+                ? "bg-slate-800/90 border-slate-700/50 shadow-lg"
+                : "bg-white/95 border-slate-200/50 shadow-md"
+            }`}>
               <Button
                 type="primary"
                 htmlType="submit"
                 size="large"
                 loading={submitting}
-                className="bg-purple-600 hover:bg-purple-700 border-purple-600 hover:border-purple-700 px-8 py-2 h-auto text-white font-medium rounded-lg"
+                className={`px-8 py-2 h-auto font-medium rounded-lg ${
+                  resolvedTheme === "dark"
+                    ? "bg-blue-600 hover:bg-blue-700 border-blue-600 hover:border-blue-700"
+                    : "bg-purple-600 hover:bg-purple-700 border-purple-600 hover:border-purple-700"
+                } text-white`}
               >
                 Submit
               </Button>
-              <p className="text-xs text-gray-500 mt-3">
+              <p className={`text-xs mt-3 ${
+                resolvedTheme === "dark" ? "text-slate-400" : "text-slate-500"
+              }`}>
                 Never submit passwords through Google Forms.
               </p>
             </div>
@@ -242,9 +324,17 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
 
         {/* Empty State */}
         {(!form.question_groups || form.question_groups.length === 0) && (
-          <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-            <div className="text-gray-400 text-lg mb-2">No questions added yet</div>
-            <p className="text-gray-500">
+          <div className={`rounded-xl border p-12 text-center backdrop-blur-sm ${
+            resolvedTheme === "dark"
+              ? "bg-slate-800/90 border-slate-700/50 shadow-lg"
+              : "bg-white/95 border-slate-200/50 shadow-md"
+          }`}>
+            <div className={`text-lg mb-2 ${
+              resolvedTheme === "dark" ? "text-slate-400" : "text-slate-500"
+            }`}>No questions added yet</div>
+            <p className={`${
+              resolvedTheme === "dark" ? "text-slate-500" : "text-slate-600"
+            }`}>
               Add some sections and questions to see the preview
             </p>
           </div>
@@ -252,7 +342,9 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
 
         {/* Footer */}
         <div className="text-center mt-8">
-          <p className="text-sm text-gray-500">
+          <p className={`text-sm ${
+            resolvedTheme === "dark" ? "text-slate-500" : "text-slate-600"
+          }`}>
             This content is neither created nor endorsed by Google.
           </p>
         </div>

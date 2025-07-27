@@ -1,12 +1,6 @@
 import React, { useState } from "react";
 import { Card, Input, Button, Popconfirm, Space, Collapse } from "antd";
-import {
-  PlusOutlined,
-  DeleteOutlined,
-  DragOutlined,
-  EditOutlined,
-  SettingOutlined,
-} from "@ant-design/icons";
+import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useAppSettings } from "../../contexts/useAppSettings";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -19,6 +13,7 @@ import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
 import type { QuestionGroup, Question } from "../../api/formServices";
 import QuestionBuilder from "./QuestionBuilder";
 import { motion, AnimatePresence } from "framer-motion";
+import { GripVerticalIcon } from "lucide-react";
 
 const { TextArea } = Input;
 
@@ -261,10 +256,10 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
   return (
     <div ref={setNodeRef} style={style} {...attributes} className="relative">
       <Card
-        className={`mb-6 shadow-lg border-0 hover:shadow-xl transition-all duration-300 rounded-lg ${
+        className={`mb-6 shadow-lg border hover:shadow-xl transition-all duration-300 rounded-xl ${
           resolvedTheme === "dark"
-            ? "bg-gray-800 border-gray-700"
-            : "bg-white border-gray-100"
+            ? "bg-slate-800/90 border-slate-700/50 backdrop-blur-sm"
+            : "bg-white/95 border-slate-200/50 backdrop-blur-sm"
         }`}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
@@ -276,11 +271,11 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                   {...listeners}
                   className={`cursor-move p-2 rounded-lg transition-colors ${
                     resolvedTheme === "dark"
-                      ? "hover:bg-gray-700 text-gray-400"
-                      : "hover:bg-gray-100 text-gray-500"
+                      ? "hover:bg-slate-700/50 text-slate-400"
+                      : "hover:bg-slate-100/50 text-slate-500"
                   }`}
                 >
-                  <DragOutlined className="text-lg" />
+                  <GripVerticalIcon className="text-lg" />
                 </div>
                 <div className="flex-1 min-w-0">
                   {editingTitle ? (
@@ -327,10 +322,10 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
 
               <div className="flex items-center gap-1 ml-4">
                 <span
-                  className={`text-xs px-3 py-1 rounded-full ${
+                  className={`text-xs px-3 py-1 rounded-full backdrop-blur-sm border ${
                     resolvedTheme === "dark"
-                      ? "bg-gray-700 text-gray-300"
-                      : "bg-gray-100 text-gray-600"
+                      ? "bg-slate-700/80 text-slate-300 border-slate-600/50"
+                      : "bg-slate-100/80 text-slate-600 border-slate-300/50"
                   }`}
                 >
                   {questionGroup.questions?.length || 0} questions
@@ -341,10 +336,10 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                     icon={<PlusOutlined />}
                     onClick={addQuestion}
                     size="small"
-                    className={`rounded-lg ${
+                    className={`rounded-lg transition-all duration-200 ${
                       resolvedTheme === "dark"
-                        ? "hover:bg-gray-700 text-blue-400"
-                        : "hover:bg-blue-50 text-blue-600"
+                        ? "hover:bg-blue-800/30 text-blue-400 border border-blue-800/20 hover:border-blue-600/40"
+                        : "hover:bg-blue-50 text-blue-600 border border-blue-200/50 hover:border-blue-400/60"
                     }`}
                   >
                     Question
@@ -355,10 +350,10 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                       icon={<PlusOutlined />}
                       onClick={addNestedGroup}
                       size="small"
-                      className={`rounded-lg ${
+                      className={`rounded-lg transition-all duration-200 ${
                         resolvedTheme === "dark"
-                          ? "hover:bg-gray-700 text-green-400"
-                          : "hover:bg-green-50 text-green-600"
+                          ? "hover:bg-emerald-800/30 text-emerald-400 border border-emerald-800/20 hover:border-emerald-600/40"
+                          : "hover:bg-emerald-50 text-emerald-600 border border-emerald-200/50 hover:border-emerald-400/60"
                       }`}
                     >
                       Subsection
@@ -377,7 +372,11 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                       icon={<DeleteOutlined />}
                       danger
                       size="small"
-                      className="rounded-lg hover:bg-red-50"
+                      className={`rounded-lg transition-all duration-200 ${
+                        resolvedTheme === "dark"
+                          ? "hover:bg-red-900/30 text-red-400 border border-red-900/20 hover:border-red-600/40"
+                          : "hover:bg-red-50 text-red-500 border border-red-200/50 hover:border-red-400/60"
+                      }`}
                     />
                   </Popconfirm>
                 </Space>
@@ -480,11 +479,21 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
         {/* Nested Groups */}
         {questionGroup.children && questionGroup.children.length > 0 && (
           <div className="mt-6 space-y-4">
-            <div className="text-sm font-medium mb-3">Subsections</div>
+            <div
+              className={`text-sm font-semibold mb-3 ${
+                resolvedTheme === "dark" ? "text-slate-300" : "text-slate-700"
+              }`}
+            >
+              Subsections
+            </div>
             {questionGroup.children.map((nestedGroup, nestedIndex) => (
               <div
                 key={nestedGroup.id || nestedIndex}
-                className="ml-6 border-l-2 pl-4"
+                className={`ml-6 border-l-2 pl-4 ${
+                  resolvedTheme === "dark"
+                    ? "border-slate-600/50"
+                    : "border-slate-300/60"
+                }`}
               >
                 <QuestionGroupBuilder
                   questionGroup={nestedGroup}
@@ -505,11 +514,19 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
         {(!questionGroup.questions || questionGroup.questions.length === 0) &&
           (!questionGroup.children || questionGroup.children.length === 0) && (
             <div
-              className="border-2 border-dashed rounded-lg p-8 text-center transition-colors duration-200"
+              className={`border-2 border-dashed rounded-xl p-8 text-center transition-all duration-300 backdrop-blur-sm ${
+                resolvedTheme === "dark"
+                  ? "border-slate-600/50 bg-slate-800/30 hover:border-slate-500/70 hover:bg-slate-700/40"
+                  : "border-slate-300/60 bg-slate-50/50 hover:border-slate-400/80 hover:bg-slate-100/70"
+              }`}
               onDrop={handleDrop}
               onDragOver={handleDragOver}
             >
-              <div className="mb-2">
+              <div
+                className={`mb-2 font-medium ${
+                  resolvedTheme === "dark" ? "text-slate-300" : "text-slate-600"
+                }`}
+              >
                 Drop fields here or click to add questions
               </div>
               <div className="space-x-2">
@@ -517,6 +534,11 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                   type="dashed"
                   icon={<PlusOutlined />}
                   onClick={addQuestion}
+                  className={`transition-all duration-200 ${
+                    resolvedTheme === "dark"
+                      ? "border-blue-600/40 text-blue-400 hover:border-blue-500/60 hover:bg-blue-900/20"
+                      : "border-blue-400/50 text-blue-600 hover:border-blue-500/70 hover:bg-blue-50/70"
+                  }`}
                 >
                   Add Question
                 </Button>
@@ -525,6 +547,11 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                     type="dashed"
                     icon={<PlusOutlined />}
                     onClick={addNestedGroup}
+                    className={`transition-all duration-200 ${
+                      resolvedTheme === "dark"
+                        ? "border-emerald-600/40 text-emerald-400 hover:border-emerald-500/60 hover:bg-emerald-900/20"
+                        : "border-emerald-400/50 text-emerald-600 hover:border-emerald-500/70 hover:bg-emerald-50/70"
+                    }`}
                   >
                     Add Subsection
                   </Button>
