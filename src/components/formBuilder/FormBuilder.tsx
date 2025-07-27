@@ -307,7 +307,6 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                   </p>
                 )}
               </div>
-
             </div>
           </div>
 
@@ -350,8 +349,8 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
             size="large"
             tabBarStyle={{
               marginBottom: 0,
-              fontSize: '16px',
-              fontWeight: '500'
+              fontSize: "16px",
+              fontWeight: "500",
             }}
             tabBarExtraContent={
               activeTab === "builder" ? (
@@ -366,13 +365,13 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
               ) : null
             }
           >
-            <TabPane 
-              tab={<span className="px-2 py-1">📝 Form Builder</span>} 
-              key="builder" 
+            <TabPane
+              tab={<span className="px-2 py-1">📝 Form Builder</span>}
+              key="builder"
             />
-            <TabPane 
-              tab={<span className="px-2 py-1">👁️ Preview</span>} 
-              key="preview" 
+            <TabPane
+              tab={<span className="px-2 py-1">👁️ Preview</span>}
+              key="preview"
             />
           </Tabs>
         </div>
@@ -382,13 +381,6 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
       <div className="flex-1 overflow-hidden">
         {activeTab === "builder" ? (
           <div className="flex h-full">
-            {/* Sidebar */}
-            <div className="w-80 bg-white border-r border-gray-200 overflow-y-auto">
-              <div className="p-6">
-                <FieldPalette />
-              </div>
-            </div>
-
             {/* Main Content */}
             <div className="flex-1 overflow-y-auto bg-gray-50">
               <div className="p-8">
@@ -428,7 +420,8 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                       </div>
                     </SortableContext>
 
-                    {(!form.question_groups || form.question_groups.length === 0) && (
+                    {(!form.question_groups ||
+                      form.question_groups.length === 0) && (
                       <div className="bg-white rounded-xl border-2 border-dashed border-gray-300 p-16 text-center shadow-sm">
                         <div className="max-w-sm mx-auto">
                           <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -438,7 +431,8 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                             Start building your form
                           </h3>
                           <p className="text-gray-600 mb-6">
-                            Add sections to organize your questions and collect the information you need.
+                            Add sections to organize your questions and collect
+                            the information you need.
                           </p>
                           <Button
                             type="primary"
@@ -475,11 +469,11 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                       icon={<PlusOutlined />}
                       onClick={addQuestionGroup}
                       className="h-14 w-14 shadow-lg hover:shadow-xl transition-shadow duration-200"
-                      style={{ 
-                        fontSize: '18px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
+                      style={{
+                        fontSize: "18px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
                       }}
                     />
                   </div>
