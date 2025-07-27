@@ -28,6 +28,8 @@ interface QuestionBuilderProps {
   onChange: (question: Question) => void;
   onDelete: () => void;
   dragHandleProps?: any;
+  onShowToolbar?: (element: HTMLElement, context: "form" | "section" | "question", targetId: string) => void;
+  onHideToolbar?: () => void;
 }
 
 const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
@@ -36,6 +38,8 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
   onChange,
   onDelete,
   dragHandleProps,
+  onShowToolbar,
+  onHideToolbar,
 }) => {
   const { resolvedTheme, themeConfig } = useAppSettings();
   const [isSelected, setIsSelected] = useState(false);
@@ -129,15 +133,40 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
     />
   );
 
+  const handleQuestionClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsSelected(true);
+    if (onShowToolbar) {
+      const questionElement = e.currentTarget as HTMLElement;
+      onShowToolbar(questionElement, "question", `question-${question.id || index}`);
+    }
+  };
+
+  const handleQuestionMouseEnter = (e: React.MouseEvent) => {
+    if (onShowToolbar) {
+      const questionElement = e.currentTarget as HTMLElement;
+      onShowToolbar(questionElement, "question", `question-${question.id || index}`);
+    }
+  };
+
+  const handleQuestionMouseLeave = () => {
+    if (onHideToolbar) {
+      onHideToolbar();
+    }
+  };
+
   return (
     <div
-      className={`rounded-xl border transition-all duration-300 mb-4 backdrop-blur-sm ${
+      data-toolbar-id={`question-${question.id || index}`}
+      className={`rounded-xl border transition-all duration-300 mb-4 backdrop-blur-sm question-builder ${
         resolvedTheme === "dark"
           ? "bg-slate-800/90 border-slate-700/50 hover:border-slate-600/70 shadow-lg"
           : "bg-white/95 border-slate-200/50 hover:border-slate-300/70 shadow-md hover:shadow-lg"
       }`}
-      onClick={() => setIsSelected(true)}
+      onClick={handleQuestionClick}
+      onMouseEnter={handleQuestionMouseEnter}
       onBlur={() => setIsSelected(false)}
+      onMouseLeave={handleQuestionMouseLeave}
     >
       {/* Drag Handle */}
       <div className="flex">

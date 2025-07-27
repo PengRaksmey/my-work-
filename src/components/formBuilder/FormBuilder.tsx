@@ -17,7 +17,7 @@ import { formServices } from "../../api/formServices";
 import type { FormData, QuestionGroup } from "../../api/formServices";
 import QuestionGroupBuilder from "./QuestionGroupBuilder";
 import FormPreview from "./FormPreview";
-import { motion } from "framer-motion";
+import SidebarToolbar from "./SidebarToolbar";
 import { useAuth } from "../../contexts/AuthContext";
 import { useAppSettings } from "../../contexts/useAppSettings";
 
@@ -54,6 +54,8 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
   const [draggedItem, setDraggedItem] = useState<any>(null);
   const [editingTitle, setEditingTitle] = useState(false);
   const [editingDescription, setEditingDescription] = useState(false);
+  const [selectedSectionIndex, setSelectedSectionIndex] = useState<number | null>(null);
+  const [selectedSectionElement, setSelectedSectionElement] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     if (formId) {
@@ -163,30 +165,6 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
     }));
   };
 
-  const addNestedQuestionGroup = (parentGroup: QuestionGroup) => {
-    const newNestedGroup: QuestionGroup = {
-      parent_id: parentGroup.id,
-      title: "New Subsection",
-      description: "",
-      sort_order: (parentGroup.children?.length || 0) + 1,
-      questions: [],
-      children: [],
-    };
-
-    setForm((prev) => ({
-      ...prev,
-      question_groups:
-        prev.question_groups?.map((group) => {
-          if (group.id === parentGroup.id || group === parentGroup) {
-            return {
-              ...group,
-              children: [...(group.children || []), newNestedGroup],
-            };
-          }
-          return group;
-        }) || [],
-    }));
-  };
 
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
@@ -225,6 +203,99 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
     }
 
     setDraggedItem(null);
+  };
+
+  // Add question to the selected section or last section if none selected
+  const addQuestionToSelectedSection = () => {
+    if (!form.question_groups || form.question_groups.length === 0) {
+      // Create a new section first
+      addQuestionGroup();
+      setSelectedSectionIndex(0);
+      // Add question after a short delay to ensure section is created
+      setTimeout(() => {
+        const newQuestion = {
+          question_text: "New Question",
+          description: "",
+          answer_type: "text" as const,
+          is_required: false,
+          sort_order: 1,
+          options: [],
+        };
+
+        setForm((prev) => ({
+          ...prev,
+          question_groups: prev.question_groups?.map((group, index) =>
+            index === 0
+              ? {
+                  ...group,
+                  questions: [...(group.questions || []), newQuestion],
+                }
+              : group
+          ) || [],
+        }));
+      }, 100);
+    } else {
+      // Use selected section or default to last section
+      const targetSectionIndex = selectedSectionIndex !== null ? selectedSectionIndex : form.question_groups.length - 1;
+      const newQuestion = {
+        question_text: "New Question",
+        description: "",
+        answer_type: "text" as const,
+        is_required: false,
+        sort_order: (form.question_groups[targetSectionIndex]?.questions?.length || 0) + 1,
+        options: [],
+      };
+
+      setForm((prev) => ({
+        ...prev,
+        question_groups: prev.question_groups?.map((group, index) =>
+          index === targetSectionIndex
+            ? {
+                ...group,
+                questions: [...(group.questions || []), newQuestion],
+              }
+            : group
+        ) || [],
+      }));
+    }
+  };
+
+  // Add subsection to the selected section or last section if none selected
+  const addSubsectionToSelectedSection = () => {
+    if (!form.question_groups || form.question_groups.length === 0) {
+      // Create a parent section first
+      addQuestionGroup();
+      setSelectedSectionIndex(0);
+      setTimeout(() => {
+        addSubsectionToSelectedSection(); // Retry after section is created
+      }, 100);
+    } else {
+      // Use selected section or default to last section
+      const targetSectionIndex = selectedSectionIndex !== null ? selectedSectionIndex : form.question_groups.length - 1;
+      
+      const newNestedGroup: QuestionGroup = {
+        parent_id: form.question_groups[targetSectionIndex]?.id,
+        title: "New Subsection",
+        description: "",
+        sort_order: (form.question_groups[targetSectionIndex]?.children?.length || 0) + 1,
+        questions: [],
+        children: [],
+      };
+
+      setForm((prev) => ({
+        ...prev,
+        question_groups:
+          prev.question_groups?.map((group, index) => {
+            if (index === targetSectionIndex) {
+              return {
+                ...group,
+                children: [...(group.children || []), newNestedGroup],
+              };
+            }
+            return group;
+          }) || [],
+      }));
+    }
   };
 
   if (loading) {
@@ -418,22 +489,21 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                     >
                       <div className="space-y-6">
                         {form.question_groups?.map((group, index) => (
-                          <motion.div
+                          <QuestionGroupBuilder
                             key={group.id || index}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.2 }}
-                          >
-                            <QuestionGroupBuilder
-                              questionGroup={group}
-                              index={index}
-                              onChange={(updatedGroup) =>
-                                updateQuestionGroup(index, updatedGroup)
-                              }
-                              onDelete={() => deleteQuestionGroup(index)}
-                              onAddNestedGroup={addNestedQuestionGroup}
-                            />
-                          </motion.div>
+                            questionGroup={group}
+                            index={index}
+                            onChange={(updatedGroup) =>
+                              updateQuestionGroup(index, updatedGroup)
+                            }
+                            onDelete={() => deleteQuestionGroup(index)}
+                            onAddNestedGroup={undefined} // Sections handle their own nested groups internally
+                            onSelect={(element) => {
+                              setSelectedSectionIndex(Math.floor(index));
+                              setSelectedSectionElement(element);
+                            }}
+                            isSelected={selectedSectionIndex === index}
+                          />
                         ))}
                       </div>
                     </SortableContext>
@@ -509,6 +579,17 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
           </div>
         )}
       </div>
+      
+      {/* Sidebar Toolbar - Always Visible */}
+      {activeTab === "builder" && (
+        <SidebarToolbar
+          onAddQuestion={addQuestionToSelectedSection}
+          onAddSubsection={addSubsectionToSelectedSection}
+          onAddSection={addQuestionGroup}
+          selectedSectionIndex={selectedSectionIndex}
+          selectedSectionElement={selectedSectionElement}
+        />
+      )}
     </div>
   );
 };

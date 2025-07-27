@@ -24,6 +24,8 @@ interface QuestionGroupBuilderProps {
   onDelete: () => void;
   onAddNestedGroup?: (parentGroup: QuestionGroup) => void;
   level?: number;
+  onSelect?: (element: HTMLElement) => void;
+  isSelected?: boolean;
 }
 
 const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
@@ -33,6 +35,8 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
   onDelete,
   onAddNestedGroup,
   level = 0,
+  onSelect,
+  isSelected = false,
 }) => {
   const { resolvedTheme, themeConfig } = useAppSettings();
 
@@ -106,7 +110,10 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
     });
   };
 
-  const addQuestion = () => {
+  const addQuestion = (e?: React.MouseEvent) => {
+    if (e) {
+      e.stopPropagation();
+    }
     const newQuestion: Question = {
       question_text: "New Question",
       description: "",
@@ -144,10 +151,25 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
     });
   };
 
-  const addNestedGroup = () => {
-    if (onAddNestedGroup) {
-      onAddNestedGroup(questionGroup);
+  const addNestedGroup = (e?: React.MouseEvent) => {
+    if (e) {
+      e.stopPropagation();
     }
+    // Handle adding nested group internally, don't use the shared onAddNestedGroup
+    const newNestedGroup: QuestionGroup = {
+      parent_id: questionGroup.id,
+      title: "New Subsection",
+      description: "",
+      sort_order: (questionGroup.children?.length || 0) + 1,
+      questions: [],
+      children: [],
+    };
+
+    // Update this section through onChange to add the nested group
+    onChange({
+      ...questionGroup,
+      children: [...(questionGroup.children || []), newNestedGroup],
+    });
   };
 
   const updateNestedGroup = (
@@ -253,16 +275,30 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
     e.preventDefault();
   };
 
+  const handleSectionClick = (e: React.MouseEvent) => {
+    // Only handle section selection for main sections (level 0), not subsections
+    if (level === 0 && onSelect) {
+      e.stopPropagation();
+      const element = e.currentTarget as HTMLElement;
+      onSelect(element);
+    }
+  };
+
   return (
     <div ref={setNodeRef} style={style} {...attributes} className="relative">
       <Card
-        className={`mb-6 shadow-lg border hover:shadow-xl transition-all duration-300 rounded-xl ${
-          resolvedTheme === "dark"
+        className={`mb-6 shadow-lg border hover:shadow-xl transition-all duration-300 rounded-xl question-group-builder cursor-pointer ${
+          isSelected
+            ? resolvedTheme === "dark"
+              ? "bg-blue-900/30 border-blue-500/70 backdrop-blur-sm ring-2 ring-blue-500/50"
+              : "bg-blue-50/80 border-blue-400/70 backdrop-blur-sm ring-2 ring-blue-400/50"
+            : resolvedTheme === "dark"
             ? "bg-slate-800/90 border-slate-700/50 backdrop-blur-sm"
             : "bg-white/95 border-slate-200/50 backdrop-blur-sm"
         }`}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
+        onClick={handleSectionClick}
         title={
           <div className="space-y-3 py-2">
             <div className="flex items-start justify-between">
@@ -334,7 +370,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                   <Button
                     type="text"
                     icon={<PlusOutlined />}
-                    onClick={addQuestion}
+                    onClick={(e) => addQuestion(e)}
                     size="small"
                     className={`rounded-lg transition-all duration-200 ${
                       resolvedTheme === "dark"
@@ -348,7 +384,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                     <Button
                       type="text"
                       icon={<PlusOutlined />}
-                      onClick={addNestedGroup}
+                      onClick={(e) => addNestedGroup(e)}
                       size="small"
                       className={`rounded-lg transition-all duration-200 ${
                         resolvedTheme === "dark"
@@ -502,8 +538,10 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                     updateNestedGroup(nestedIndex, updatedGroup)
                   }
                   onDelete={() => deleteNestedGroup(nestedIndex)}
-                  onAddNestedGroup={onAddNestedGroup}
+                  onAddNestedGroup={undefined} // Nested groups handle their own children internally
                   level={level + 1}
+                  onSelect={undefined} // Subsections don't participate in main selection
+                  isSelected={false} // Subsections are never selected in main selection
                 />
               </div>
             ))}
@@ -533,7 +571,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                 <Button
                   type="dashed"
                   icon={<PlusOutlined />}
-                  onClick={addQuestion}
+                  onClick={(e) => addQuestion(e)}
                   className={`transition-all duration-200 ${
                     resolvedTheme === "dark"
                       ? "border-blue-600/40 text-blue-400 hover:border-blue-500/60 hover:bg-blue-900/20"
@@ -546,7 +584,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                   <Button
                     type="dashed"
                     icon={<PlusOutlined />}
-                    onClick={addNestedGroup}
+                    onClick={(e) => addNestedGroup(e)}
                     className={`transition-all duration-200 ${
                       resolvedTheme === "dark"
                         ? "border-emerald-600/40 text-emerald-400 hover:border-emerald-500/60 hover:bg-emerald-900/20"
