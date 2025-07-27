@@ -1,4 +1,4 @@
-import api from './api';
+import api from "./api";
 
 export interface FormOption {
   id?: number;
@@ -13,7 +13,13 @@ export interface Question {
   question_group_id?: number;
   question_text: string;
   description?: string;
-  answer_type: 'text' | 'number' | 'select_one' | 'radio' | 'select_multiple';
+  answer_type:
+    | "text"
+    | "textarea"
+    | "number"
+    | "select_one"
+    | "radio"
+    | "select_multiple";
   is_required: boolean;
   sort_order: number;
   options?: FormOption[];
@@ -97,8 +103,12 @@ export interface QuestionOptionResponse {
 // Form Services
 export const formServices = {
   // Get all forms
-  getForms: async (params?: { search?: string; per_page?: number; page?: number }) => {
-    const response = await api.get<FormsResponse>('/forms', { params });
+  getForms: async (params?: {
+    search?: string;
+    per_page?: number;
+    page?: number;
+  }) => {
+    const response = await api.get<FormsResponse>("/forms", { params });
     return response.data;
   },
 
@@ -110,13 +120,15 @@ export const formServices = {
 
   // Get form structure with nested data
   getFormStructure: async (id: number) => {
-    const response = await api.get<FormStructureResponse>(`/forms/${id}/structure`);
+    const response = await api.get<FormStructureResponse>(
+      `/forms/${id}/structure`
+    );
     return response.data;
   },
 
   // Create form
   createForm: async (data: Partial<FormData>) => {
-    const response = await api.post<FormResponse>('/forms', data);
+    const response = await api.post<FormResponse>("/forms", data);
     return response.data;
   },
 
@@ -137,13 +149,19 @@ export const formServices = {
 export const questionGroupServices = {
   // Create question group
   createQuestionGroup: async (data: Partial<QuestionGroup>) => {
-    const response = await api.post<QuestionGroupResponse>('/question-groups', data);
+    const response = await api.post<QuestionGroupResponse>(
+      "/question-groups",
+      data
+    );
     return response.data;
   },
 
   // Update question group
   updateQuestionGroup: async (id: number, data: Partial<QuestionGroup>) => {
-    const response = await api.put<QuestionGroupResponse>(`/question-groups/${id}`, data);
+    const response = await api.put<QuestionGroupResponse>(
+      `/question-groups/${id}`,
+      data
+    );
     return response.data;
   },
 
@@ -158,7 +176,7 @@ export const questionGroupServices = {
 export const questionServices = {
   // Create question
   createQuestion: async (data: Partial<Question>) => {
-    const response = await api.post<QuestionResponse>('/questions', data);
+    const response = await api.post<QuestionResponse>("/questions", data);
     return response.data;
   },
 
@@ -179,13 +197,19 @@ export const questionServices = {
 export const questionOptionServices = {
   // Create question option
   createQuestionOption: async (data: Partial<FormOption>) => {
-    const response = await api.post<QuestionOptionResponse>('/question-options', data);
+    const response = await api.post<QuestionOptionResponse>(
+      "/question-options",
+      data
+    );
     return response.data;
   },
 
   // Update question option
   updateQuestionOption: async (id: number, data: Partial<FormOption>) => {
-    const response = await api.put<QuestionOptionResponse>(`/question-options/${id}`, data);
+    const response = await api.put<QuestionOptionResponse>(
+      `/question-options/${id}`,
+      data
+    );
     return response.data;
   },
 
