@@ -7,9 +7,8 @@ import { CSS } from "@dnd-kit/utilities";
 import {
   SortableContext,
   verticalListSortingStrategy,
-  arrayMove,
 } from "@dnd-kit/sortable";
-import { DndContext, closestCenter, type DragEndEvent } from "@dnd-kit/core";
+// DndContext is now handled by the parent FormBuilder
 import type { QuestionGroup, Question } from "../../api/formServices";
 import QuestionBuilder from "./QuestionBuilder";
 import { motion, AnimatePresence } from "framer-motion";
@@ -24,8 +23,10 @@ interface QuestionGroupBuilderProps {
   onDelete: () => void;
   onAddNestedGroup?: (parentGroup: QuestionGroup) => void;
   level?: number;
-  onSelect?: (element: HTMLElement) => void;
+  onSelect?: (element: HTMLElement, parentIndex?: number, childIndex?: number) => void;
   isSelected?: boolean;
+  selectedSubsectionIndex?: number | null;
+  dragHandleProps?: Record<string, unknown>;
 }
 
 const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
@@ -37,13 +38,14 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
   level = 0,
   onSelect,
   isSelected = false,
+  selectedSubsectionIndex,
+  dragHandleProps,
 }) => {
   const { resolvedTheme, themeConfig } = useAppSettings();
 
   // Get font sizes from themeConfig following app pattern
   const baseFontSize = themeConfig?.token?.fontSize || 16;
   const largeFontSize = (themeConfig?.token?.fontSizeLG || 18) + 2;
-  const xlFontSize = (themeConfig?.token?.fontSizeXL || 20) + 2;
 
   const [editingTitle, setEditingTitle] = useState(false);
   const [editingDescription, setEditingDescription] = useState(false);
@@ -197,45 +199,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
     });
   };
 
-  const handleQuestionDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-
-    if (!over || active.id === over.id) {
-      return;
-    }
-
-    const activeId = String(active.id);
-    const overId = String(over.id);
-
-    // Find question indices
-    const activeQuestionIndex =
-      questionGroup.questions?.findIndex(
-        (q, i) =>
-          `question-${questionGroup.id || index}-${q.id || i}` === activeId
-      ) ?? -1;
-    const overQuestionIndex =
-      questionGroup.questions?.findIndex(
-        (q, i) =>
-          `question-${questionGroup.id || index}-${q.id || i}` === overId
-      ) ?? -1;
-
-    if (
-      activeQuestionIndex !== -1 &&
-      overQuestionIndex !== -1 &&
-      questionGroup.questions
-    ) {
-      const newQuestions = arrayMove(
-        questionGroup.questions,
-        activeQuestionIndex,
-        overQuestionIndex
-      );
-
-      onChange({
-        ...questionGroup,
-        questions: newQuestions,
-      });
-    }
-  };
+  // Remove the local drag handlers since they're now handled by the parent FormBuilder
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
@@ -276,10 +240,11 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
   };
 
   const handleSectionClick = (e: React.MouseEvent) => {
-    // Only handle section selection for main sections (level 0), not subsections
-    if (level === 0 && onSelect) {
+    // Handle section selection for both main sections and subsections
+    if (onSelect) {
       e.stopPropagation();
       const element = e.currentTarget as HTMLElement;
+      // For any level, call onSelect - the parent will pass the correct indices
       onSelect(element);
     }
   };
@@ -304,7 +269,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-4 flex-1">
                 <div
-                  {...listeners}
+                  {...(dragHandleProps || listeners)}
                   className={`cursor-move p-2 rounded-lg transition-colors ${
                     resolvedTheme === "dark"
                       ? "hover:bg-slate-700/50 text-slate-400"
@@ -476,39 +441,34 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
         {/* Questions */}
         {questionGroup.questions && questionGroup.questions.length > 0 && (
           <div className="space-y-4">
-            <DndContext
-              collisionDetection={closestCenter}
-              onDragEnd={(event) => handleQuestionDragEnd(event)}
+            <SortableContext
+              items={questionGroup.questions.map(
+                (q, i) => `question-${questionGroup.id || index}-${q.id || i}`
+              )}
+              strategy={verticalListSortingStrategy}
             >
-              <SortableContext
-                items={questionGroup.questions.map(
-                  (q, i) => `question-${questionGroup.id || index}-${q.id || i}`
-                )}
-                strategy={verticalListSortingStrategy}
-              >
-                <AnimatePresence>
-                  {questionGroup.questions?.map((question, questionIndex) => (
-                    <motion.div
-                      key={question.id || questionIndex}
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <SortableQuestionBuilder
-                        question={question}
-                        index={questionIndex}
-                        groupId={questionGroup.id || index}
-                        onChange={(updatedQuestion) =>
-                          updateQuestion(questionIndex, updatedQuestion)
-                        }
-                        onDelete={() => deleteQuestion(questionIndex)}
-                      />
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </SortableContext>
-            </DndContext>
+              <AnimatePresence>
+                {questionGroup.questions?.map((question, questionIndex) => (
+                  <motion.div
+                    key={question.id || questionIndex}
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <SortableQuestionBuilder
+                      question={question}
+                      index={questionIndex}
+                      groupId={questionGroup.id || index}
+                      onChange={(updatedQuestion) =>
+                        updateQuestion(questionIndex, updatedQuestion)
+                      }
+                      onDelete={() => deleteQuestion(questionIndex)}
+                    />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </SortableContext>
           </div>
         )}
 
@@ -522,29 +482,35 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
             >
               Subsections
             </div>
-            {questionGroup.children.map((nestedGroup, nestedIndex) => (
-              <div
-                key={nestedGroup.id || nestedIndex}
-                className={`ml-6 border-l-2 pl-4 ${
-                  resolvedTheme === "dark"
-                    ? "border-slate-600/50"
-                    : "border-slate-300/60"
-                }`}
-              >
-                <QuestionGroupBuilder
+            <SortableContext
+              items={questionGroup.children.map(
+                (child, i) => child.id?.toString() || `subsection-${index}-${i}`
+              )}
+              strategy={verticalListSortingStrategy}
+            >
+              {questionGroup.children.map((nestedGroup, nestedIndex) => (
+                <SortableSubsectionBuilder
+                  key={nestedGroup.id || nestedIndex}
                   questionGroup={nestedGroup}
                   index={nestedIndex}
+                  parentIndex={index}
                   onChange={(updatedGroup) =>
                     updateNestedGroup(nestedIndex, updatedGroup)
                   }
                   onDelete={() => deleteNestedGroup(nestedIndex)}
-                  onAddNestedGroup={undefined} // Nested groups handle their own children internally
                   level={level + 1}
-                  onSelect={undefined} // Subsections don't participate in main selection
-                  isSelected={false} // Subsections are never selected in main selection
+                  onSelect={(element) => {
+                    // For subsections, we need to pass both parent and child indices
+                    if (onSelect) {
+                      onSelect(element, index, nestedIndex); // parent index, child index
+                    }
+                  }}
+                  isSelected={selectedSubsectionIndex === nestedIndex} // Show selection for subsections
+                  selectedSubsectionIndex={selectedSubsectionIndex}
+                  resolvedTheme={resolvedTheme}
                 />
-              </div>
-            ))}
+              ))}
+            </SortableContext>
           </div>
         )}
 
@@ -642,6 +608,76 @@ const SortableQuestionBuilder: React.FC<SortableQuestionBuilderProps> = ({
         index={index}
         onChange={onChange}
         onDelete={onDelete}
+        dragHandleProps={listeners}
+      />
+    </div>
+  );
+};
+
+// Sortable wrapper for subsections
+interface SortableSubsectionBuilderProps {
+  questionGroup: QuestionGroup;
+  index: number;
+  parentIndex: number;
+  onChange: (questionGroup: QuestionGroup) => void;
+  onDelete: () => void;
+  level: number;
+  onSelect?: (element: HTMLElement, parentIndex?: number, childIndex?: number) => void;
+  isSelected?: boolean;
+  selectedSubsectionIndex?: number | null;
+  resolvedTheme: string;
+}
+
+const SortableSubsectionBuilder: React.FC<SortableSubsectionBuilderProps> = ({
+  questionGroup,
+  index,
+  parentIndex,
+  onChange,
+  onDelete,
+  level,
+  onSelect,
+  isSelected,
+  selectedSubsectionIndex,
+  resolvedTheme,
+}) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: questionGroup.id?.toString() || `subsection-${parentIndex}-${index}`,
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div 
+      ref={setNodeRef} 
+      style={style} 
+      {...attributes}
+      className={`ml-6 border-l-2 pl-4 ${
+        resolvedTheme === "dark"
+          ? "border-slate-600/50"
+          : "border-slate-300/60"
+      }`}
+    >
+      <QuestionGroupBuilder
+        questionGroup={questionGroup}
+        index={index}
+        onChange={onChange}
+        onDelete={onDelete}
+        onAddNestedGroup={undefined}
+        level={level}
+        onSelect={onSelect}
+        isSelected={isSelected}
+        selectedSubsectionIndex={selectedSubsectionIndex}
         dragHandleProps={listeners}
       />
     </div>

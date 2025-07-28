@@ -59,7 +59,6 @@ const FieldPalette: React.FC = () => {
   const { resolvedTheme, themeConfig } = useAppSettings();
   
   // Get font sizes from themeConfig following app pattern
-  const baseFontSize = themeConfig?.token?.fontSize || 16;
   const largeFontSize = (themeConfig?.token?.fontSizeLG || 18) + 2;
 
   const handleDragStart = (e: React.DragEvent, fieldType: FieldType) => {

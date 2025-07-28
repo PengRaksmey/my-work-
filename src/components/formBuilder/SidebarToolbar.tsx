@@ -12,6 +12,7 @@ interface SidebarToolbarProps {
   onAddSubsection?: () => void;
   onAddSection?: () => void;
   selectedSectionIndex?: number | null;
+  selectedSubsectionIndex?: number | null;
 }
 
 const SidebarToolbar: React.FC<SidebarToolbarProps> = ({
@@ -19,6 +20,7 @@ const SidebarToolbar: React.FC<SidebarToolbarProps> = ({
   onAddSubsection,
   onAddSection,
   selectedSectionIndex,
+  selectedSubsectionIndex,
 }) => {
   const { resolvedTheme } = useAppSettings();
 
@@ -63,7 +65,10 @@ const SidebarToolbar: React.FC<SidebarToolbarProps> = ({
               : "bg-blue-50 text-blue-600 border border-blue-200"
           }`}
         >
-          Section {selectedSectionIndex + 1}
+          {selectedSubsectionIndex !== null && selectedSubsectionIndex !== undefined 
+            ? `Section ${selectedSectionIndex + 1}.${selectedSubsectionIndex + 1}`
+            : `Section ${selectedSectionIndex + 1}`
+          }
         </div>
       )}
       {toolbarItems.map((item) => (

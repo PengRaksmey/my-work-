@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Button, message, Spin, Tabs, Card, Input, Tooltip } from "antd";
+import { Button, message, Spin, Tabs, Card, Input } from "antd";
 import { PlusOutlined, SaveOutlined } from "@ant-design/icons";
 import {
   DndContext,
@@ -7,6 +7,7 @@ import {
   DragOverlay,
   type DragStartEvent,
   closestCenter,
+  pointerWithin,
 } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -54,8 +55,12 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
   const [draggedItem, setDraggedItem] = useState<any>(null);
   const [editingTitle, setEditingTitle] = useState(false);
   const [editingDescription, setEditingDescription] = useState(false);
-  const [selectedSectionIndex, setSelectedSectionIndex] = useState<number | null>(null);
-  const [selectedSectionElement, setSelectedSectionElement] = useState<HTMLElement | null>(null);
+  const [selectedSectionIndex, setSelectedSectionIndex] = useState<
+    number | null
+  >(null);
+  const [selectedSubsectionIndex, setSelectedSubsectionIndex] = useState<
+    number | null
+  >(null);
 
   useEffect(() => {
     if (formId) {
@@ -165,7 +170,6 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
     }));
   };
 
-
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
     setDraggedItem(active);
@@ -179,38 +183,222 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
       return;
     }
 
-    if (active.id !== over.id) {
-      // Handle section sorting only (questions are handled in QuestionGroupBuilder)
-      const activeIndex =
-        form.question_groups?.findIndex(
-          (group, index) => (group.id || `group-${index}`) === active.id
-        ) ?? -1;
-      const overIndex =
-        form.question_groups?.findIndex(
-          (group, index) => (group.id || `group-${index}`) === over.id
-        ) ?? -1;
+    const activeId = String(active.id);
+    const overId = String(over.id);
 
-      if (activeIndex !== -1 && overIndex !== -1) {
-        setForm((prev) => ({
+    // Handle field drops from FieldPalette
+    if (activeId.startsWith('field-')) {
+      handleFieldDrop(activeId, overId);
+      setDraggedItem(null);
+      return;
+    }
+
+    // Handle section reordering
+    if (activeId.startsWith('group-') && overId.startsWith('group-')) {
+      const activeIndex = form.question_groups?.findIndex(
+        (group, index) => (group.id || `group-${index}`) === activeId
+      ) ?? -1;
+      const overIndex = form.question_groups?.findIndex(
+        (group, index) => (group.id || `group-${index}`) === overId
+      ) ?? -1;
+
+      if (activeIndex !== -1 && overIndex !== -1 && activeIndex !== overIndex) {
+        const reorderedGroups = arrayMove(
+          form.question_groups || [],
+          activeIndex,
+          overIndex
+        );
+        setForm(prev => ({
           ...prev,
-          question_groups: arrayMove(
-            prev.question_groups || [],
-            activeIndex,
-            overIndex
-          ),
+          question_groups: reorderedGroups.map((group, idx) => ({
+            ...group,
+            sort_order: idx + 1,
+          })),
         }));
       }
+      setDraggedItem(null);
+      return;
+    }
+
+    // Handle question reordering within or between sections
+    if (activeId.startsWith('question-')) {
+      handleQuestionMove(activeId, overId);
+      setDraggedItem(null);
+      return;
+    }
+
+    // Handle subsection reordering
+    if (activeId.startsWith('subsection-') && overId.startsWith('subsection-')) {
+      handleSubsectionMove(activeId, overId);
+      setDraggedItem(null);
+      return;
     }
 
     setDraggedItem(null);
   };
 
-  // Add question to the selected section or last section if none selected
+  const handleFieldDrop = (fieldId: string, targetId: string) => {
+    try {
+      const fieldType = fieldId.replace('field-', '');
+      
+      const newQuestion = {
+        question_text: `New ${fieldType.charAt(0).toUpperCase() + fieldType.slice(1)} Question`,
+        description: "",
+        answer_type: fieldType as "text" | "textarea" | "number" | "select_one" | "radio" | "select_multiple",
+        is_required: false,
+        sort_order: 1,
+        options: ["select_one", "radio", "select_multiple"].includes(fieldType)
+          ? [
+              { option_text: "Option 1", value: "option1", sort_order: 1 },
+              { option_text: "Option 2", value: "option2", sort_order: 2 },
+            ]
+          : [],
+      };
+
+      // Find target section
+      const targetGroupIndex = form.question_groups?.findIndex(
+        (group, index) => (group.id || `group-${index}`) === targetId
+      ) ?? -1;
+
+      if (targetGroupIndex !== -1) {
+        const targetGroup = form.question_groups![targetGroupIndex];
+        newQuestion.sort_order = (targetGroup.questions?.length || 0) + 1;
+        
+        updateQuestionGroup(targetGroupIndex, {
+          ...targetGroup,
+          questions: [...(targetGroup.questions || []), newQuestion],
+        });
+      }
+    } catch (error) {
+      console.error('Error handling field drop:', error);
+    }
+  };
+
+  const handleQuestionMove = (activeId: string, overId: string) => {
+    // Parse question IDs: format is "question-{groupId}-{questionId}"
+    const parseQuestionId = (id: string) => {
+      const parts = id.split('-');
+      if (parts.length >= 3) {
+        const groupId = parts[1];
+        const questionId = parts[2];
+        return { groupId, questionId };
+      }
+      return null;
+    };
+
+    const activeInfo = parseQuestionId(activeId);
+    const overInfo = parseQuestionId(overId);
+
+    if (!activeInfo || !overInfo) return;
+
+    // Find source and target groups
+    const sourceGroupIndex = form.question_groups?.findIndex(
+      (group, index) => (group.id || `group-${index}`) === activeInfo.groupId
+    ) ?? -1;
+    const targetGroupIndex = form.question_groups?.findIndex(
+      (group, index) => (group.id || `group-${index}`) === overInfo.groupId
+    ) ?? -1;
+
+    if (sourceGroupIndex === -1 || targetGroupIndex === -1) return;
+
+    const sourceGroup = form.question_groups![sourceGroupIndex];
+    const targetGroup = form.question_groups![targetGroupIndex];
+
+    // Find question indices
+    const sourceQuestionIndex = sourceGroup.questions?.findIndex(
+      (q, i) => (q.id || i) === parseInt(activeInfo.questionId)
+    ) ?? -1;
+    const targetQuestionIndex = targetGroup.questions?.findIndex(
+      (q, i) => (q.id || i) === parseInt(overInfo.questionId)
+    ) ?? -1;
+
+    if (sourceQuestionIndex === -1) return;
+
+    const questionToMove = sourceGroup.questions![sourceQuestionIndex];
+
+    if (sourceGroupIndex === targetGroupIndex) {
+      // Moving within same group
+      if (targetQuestionIndex !== -1) {
+        const newQuestions = [...sourceGroup.questions!];
+        newQuestions.splice(sourceQuestionIndex, 1);
+        newQuestions.splice(targetQuestionIndex, 0, questionToMove);
+        
+        updateQuestionGroup(sourceGroupIndex, {
+          ...sourceGroup,
+          questions: newQuestions,
+        });
+      }
+    } else {
+      // Moving between groups
+      const newSourceQuestions = sourceGroup.questions!.filter((_, i) => i !== sourceQuestionIndex);
+      const newTargetQuestions = [...(targetGroup.questions || [])];
+      
+      if (targetQuestionIndex !== -1) {
+        newTargetQuestions.splice(targetQuestionIndex, 0, questionToMove);
+      } else {
+        newTargetQuestions.push(questionToMove);
+      }
+
+      setForm(prev => ({
+        ...prev,
+        question_groups: prev.question_groups?.map((group, index) => {
+          if (index === sourceGroupIndex) {
+            return { ...group, questions: newSourceQuestions };
+          }
+          if (index === targetGroupIndex) {
+            return { ...group, questions: newTargetQuestions };
+          }
+          return group;
+        }) || [],
+      }));
+    }
+  };
+
+  const handleSubsectionMove = (activeId: string, overId: string) => {
+    // Parse subsection IDs: format is "subsection-{parentIndex}-{childIndex}" 
+    const parseSubsectionId = (id: string) => {
+      const parts = id.split('-');
+      if (parts.length >= 3) {
+        return {
+          parentIndex: parseInt(parts[1]),
+          childIndex: parseInt(parts[2]),
+        };
+      }
+      return null;
+    };
+
+    const activeInfo = parseSubsectionId(activeId);
+    const overInfo = parseSubsectionId(overId);
+
+    if (!activeInfo || !overInfo || activeInfo.parentIndex !== overInfo.parentIndex) {
+      return; // Only allow reordering within same parent
+    }
+
+    const parentGroup = form.question_groups?.[activeInfo.parentIndex];
+    if (!parentGroup?.children) return;
+
+    const newChildren = arrayMove(
+      parentGroup.children,
+      activeInfo.childIndex,
+      overInfo.childIndex
+    );
+
+    updateQuestionGroup(activeInfo.parentIndex, {
+      ...parentGroup,
+      children: newChildren.map((child, idx) => ({
+        ...child,
+        sort_order: idx + 1,
+      })),
+    });
+  };
+
+  // Add question to the selected section/subsection or last section if none selected
   const addQuestionToSelectedSection = () => {
     if (!form.question_groups || form.question_groups.length === 0) {
       // Create a new section first
       addQuestionGroup();
       setSelectedSectionIndex(0);
+      setSelectedSubsectionIndex(null);
       // Add question after a short delay to ensure section is created
       setTimeout(() => {
         const newQuestion = {
@@ -224,39 +412,87 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
 
         setForm((prev) => ({
           ...prev,
-          question_groups: prev.question_groups?.map((group, index) =>
-            index === 0
-              ? {
-                  ...group,
-                  questions: [...(group.questions || []), newQuestion],
-                }
-              : group
-          ) || [],
+          question_groups:
+            prev.question_groups?.map((group, index) =>
+              index === 0
+                ? {
+                    ...group,
+                    questions: [...(group.questions || []), newQuestion],
+                  }
+                : group
+            ) || [],
         }));
       }, 100);
     } else {
       // Use selected section or default to last section
-      const targetSectionIndex = selectedSectionIndex !== null ? selectedSectionIndex : form.question_groups.length - 1;
+      const targetSectionIndex =
+        selectedSectionIndex !== null
+          ? selectedSectionIndex
+          : form.question_groups.length - 1;
       const newQuestion = {
         question_text: "New Question",
         description: "",
         answer_type: "text" as const,
         is_required: false,
-        sort_order: (form.question_groups[targetSectionIndex]?.questions?.length || 0) + 1,
+        sort_order: 1,
         options: [],
       };
 
-      setForm((prev) => ({
-        ...prev,
-        question_groups: prev.question_groups?.map((group, index) =>
-          index === targetSectionIndex
-            ? {
-                ...group,
-                questions: [...(group.questions || []), newQuestion],
-              }
-            : group
-        ) || [],
-      }));
+      // Check if a subsection is selected
+      if (
+        selectedSubsectionIndex !== null &&
+        form.question_groups[targetSectionIndex]?.children?.[
+          selectedSubsectionIndex
+        ]
+      ) {
+        // Add to selected subsection
+        const targetSubsection =
+          form.question_groups[targetSectionIndex].children![
+            selectedSubsectionIndex
+          ];
+        newQuestion.sort_order = (targetSubsection.questions?.length || 0) + 1;
+
+        setForm((prev) => ({
+          ...prev,
+          question_groups:
+            prev.question_groups?.map((group, index) =>
+              index === targetSectionIndex
+                ? {
+                    ...group,
+                    children: group.children?.map((child, childIndex) =>
+                      childIndex === selectedSubsectionIndex
+                        ? {
+                            ...child,
+                            questions: [
+                              ...(child.questions || []),
+                              newQuestion,
+                            ],
+                          }
+                        : child
+                    ),
+                  }
+                : group
+            ) || [],
+        }));
+      } else {
+        // Add to main section
+        newQuestion.sort_order =
+          (form.question_groups[targetSectionIndex]?.questions?.length || 0) +
+          1;
+
+        setForm((prev) => ({
+          ...prev,
+          question_groups:
+            prev.question_groups?.map((group, index) =>
+              index === targetSectionIndex
+                ? {
+                    ...group,
+                    questions: [...(group.questions || []), newQuestion],
+                  }
+                : group
+            ) || [],
+        }));
+      }
     }
   };
 
@@ -271,13 +507,17 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
       }, 100);
     } else {
       // Use selected section or default to last section
-      const targetSectionIndex = selectedSectionIndex !== null ? selectedSectionIndex : form.question_groups.length - 1;
-      
+      const targetSectionIndex =
+        selectedSectionIndex !== null
+          ? selectedSectionIndex
+          : form.question_groups.length - 1;
+
       const newNestedGroup: QuestionGroup = {
         parent_id: form.question_groups[targetSectionIndex]?.id,
         title: "New Subsection",
         description: "",
-        sort_order: (form.question_groups[targetSectionIndex]?.children?.length || 0) + 1,
+        sort_order:
+          (form.question_groups[targetSectionIndex]?.children?.length || 0) + 1,
         questions: [],
         children: [],
       };
@@ -309,8 +549,8 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
   return (
     <div
       className={`h-full ${
-        resolvedTheme === "dark" 
-          ? "bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800" 
+        resolvedTheme === "dark"
+          ? "bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800"
           : "bg-gradient-to-br from-slate-50 via-white to-blue-50"
       }`}
     >
@@ -419,8 +659,8 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
       {/* Main Navigation Tabs */}
       <div
         className={`shadow-lg backdrop-blur-sm mx-auto ${
-          resolvedTheme === "dark" 
-            ? "bg-slate-800/70 border-b border-slate-700/30" 
+          resolvedTheme === "dark"
+            ? "bg-slate-800/70 border-b border-slate-700/30"
             : "bg-white/70 border-b border-slate-200/30"
         }`}
       >
@@ -474,7 +714,13 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
             <div className="flex-1 overflow-y-auto">
               <div className="p-8">
                 <DndContext
-                  collisionDetection={closestCenter}
+                  collisionDetection={(args) => {
+                    const pointerCollisions = pointerWithin(args);
+                    if (pointerCollisions.length > 0) {
+                      return pointerCollisions;
+                    }
+                    return closestCenter(args);
+                  }}
                   onDragStart={handleDragStart}
                   onDragEnd={handleDragEnd}
                 >
@@ -498,11 +744,26 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                             }
                             onDelete={() => deleteQuestionGroup(index)}
                             onAddNestedGroup={undefined} // Sections handle their own nested groups internally
-                            onSelect={(element) => {
-                              setSelectedSectionIndex(Math.floor(index));
-                              setSelectedSectionElement(element);
+                            onSelect={(_, parentIndex, childIndex) => {
+                              if (
+                                childIndex !== undefined &&
+                                parentIndex !== undefined
+                              ) {
+                                // Subsection selected
+                                setSelectedSectionIndex(
+                                  Math.floor(parentIndex)
+                                );
+                                setSelectedSubsectionIndex(
+                                  Math.floor(childIndex)
+                                );
+                              } else {
+                                // Main section selected
+                                setSelectedSectionIndex(Math.floor(index));
+                                setSelectedSubsectionIndex(null);
+                              }
                             }}
                             isSelected={selectedSectionIndex === index}
+                            selectedSubsectionIndex={selectedSubsectionIndex}
                           />
                         ))}
                       </div>
@@ -546,7 +807,7 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                 </DndContext>
 
                 {/* Floating Add Button */}
-                {form.question_groups && form.question_groups.length > 0 && (
+                {/* {form.question_groups && form.question_groups.length > 0 && (
                   <div className="fixed bottom-8 right-8">
                     <Tooltip title="Add Section">
                       <Button
@@ -565,7 +826,7 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                       />
                     </Tooltip>
                   </div>
-                )}
+                )} */}
               </div>
             </div>
           </div>
@@ -579,7 +840,7 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
           </div>
         )}
       </div>
-      
+
       {/* Sidebar Toolbar - Always Visible */}
       {activeTab === "builder" && (
         <SidebarToolbar
@@ -587,7 +848,7 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
           onAddSubsection={addSubsectionToSelectedSection}
           onAddSection={addQuestionGroup}
           selectedSectionIndex={selectedSectionIndex}
-          selectedSectionElement={selectedSectionElement}
+          selectedSubsectionIndex={selectedSubsectionIndex}
         />
       )}
     </div>
