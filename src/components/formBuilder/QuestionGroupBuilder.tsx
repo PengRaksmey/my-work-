@@ -23,7 +23,11 @@ interface QuestionGroupBuilderProps {
   onDelete: () => void;
   onAddNestedGroup?: (parentGroup: QuestionGroup) => void;
   level?: number;
-  onSelect?: (element: HTMLElement, parentIndex?: number, childIndex?: number) => void;
+  onSelect?: (
+    element: HTMLElement,
+    parentIndex?: number,
+    childIndex?: number
+  ) => void;
   isSelected?: boolean;
   selectedSubsectionIndex?: number | null;
   dragHandleProps?: Record<string, unknown>;
@@ -332,34 +336,6 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                   {questionGroup.questions?.length || 0} questions
                 </span>
                 <Space size="small">
-                  <Button
-                    type="text"
-                    icon={<PlusOutlined />}
-                    onClick={(e) => addQuestion(e)}
-                    size="small"
-                    className={`rounded-lg transition-all duration-200 ${
-                      resolvedTheme === "dark"
-                        ? "hover:bg-blue-800/30 text-blue-400 border border-blue-800/20 hover:border-blue-600/40"
-                        : "hover:bg-blue-50 text-blue-600 border border-blue-200/50 hover:border-blue-400/60"
-                    }`}
-                  >
-                    Question
-                  </Button>
-                  {level < 2 && onAddNestedGroup && (
-                    <Button
-                      type="text"
-                      icon={<PlusOutlined />}
-                      onClick={(e) => addNestedGroup(e)}
-                      size="small"
-                      className={`rounded-lg transition-all duration-200 ${
-                        resolvedTheme === "dark"
-                          ? "hover:bg-emerald-800/30 text-emerald-400 border border-emerald-800/20 hover:border-emerald-600/40"
-                          : "hover:bg-emerald-50 text-emerald-600 border border-emerald-200/50 hover:border-emerald-400/60"
-                      }`}
-                    >
-                      Subsection
-                    </Button>
-                  )}
                   <Popconfirm
                     title="Delete this section?"
                     description="This action cannot be undone."
@@ -622,7 +598,11 @@ interface SortableSubsectionBuilderProps {
   onChange: (questionGroup: QuestionGroup) => void;
   onDelete: () => void;
   level: number;
-  onSelect?: (element: HTMLElement, parentIndex?: number, childIndex?: number) => void;
+  onSelect?: (
+    element: HTMLElement,
+    parentIndex?: number,
+    childIndex?: number
+  ) => void;
   isSelected?: boolean;
   selectedSubsectionIndex?: number | null;
   resolvedTheme: string;
@@ -658,14 +638,12 @@ const SortableSubsectionBuilder: React.FC<SortableSubsectionBuilderProps> = ({
   };
 
   return (
-    <div 
-      ref={setNodeRef} 
-      style={style} 
+    <div
+      ref={setNodeRef}
+      style={style}
       {...attributes}
       className={`ml-6 border-l-2 pl-4 ${
-        resolvedTheme === "dark"
-          ? "border-slate-600/50"
-          : "border-slate-300/60"
+        resolvedTheme === "dark" ? "border-slate-600/50" : "border-slate-300/60"
       }`}
     >
       <QuestionGroupBuilder
