@@ -117,6 +117,13 @@ const getMenuItems = (
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },
+        {
+          key: "buildinginfo",
+          label: t("menu.building_information"),
+          icon: <BookOpen size={largeFontSize} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
       ],
     },
     {
