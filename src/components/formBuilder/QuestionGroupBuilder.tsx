@@ -24,8 +24,9 @@ interface QuestionGroupBuilderProps {
   onDelete: () => void;
   onAddNestedGroup?: (parentGroup: QuestionGroup) => void;
   level?: number;
-  onSelect?: (element: HTMLElement) => void;
+  onSelect?: (element: HTMLElement, parentIndex?: number, childIndex?: number) => void;
   isSelected?: boolean;
+  selectedSubsectionIndex?: number | null;
 }
 
 const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
@@ -37,6 +38,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
   level = 0,
   onSelect,
   isSelected = false,
+  selectedSubsectionIndex,
 }) => {
   const { resolvedTheme, themeConfig } = useAppSettings();
 
@@ -276,10 +278,11 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
   };
 
   const handleSectionClick = (e: React.MouseEvent) => {
-    // Only handle section selection for main sections (level 0), not subsections
-    if (level === 0 && onSelect) {
+    // Handle section selection for both main sections and subsections
+    if (onSelect) {
       e.stopPropagation();
       const element = e.currentTarget as HTMLElement;
+      // For any level, call onSelect - the parent will pass the correct indices
       onSelect(element);
     }
   };
@@ -540,8 +543,14 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                   onDelete={() => deleteNestedGroup(nestedIndex)}
                   onAddNestedGroup={undefined} // Nested groups handle their own children internally
                   level={level + 1}
-                  onSelect={undefined} // Subsections don't participate in main selection
-                  isSelected={false} // Subsections are never selected in main selection
+                  onSelect={(element) => {
+                    // For subsections, we need to pass both parent and child indices
+                    if (onSelect) {
+                      onSelect(element, index, nestedIndex); // parent index, child index
+                    }
+                  }}
+                  isSelected={selectedSubsectionIndex === nestedIndex} // Show selection for subsections
+                  selectedSubsectionIndex={selectedSubsectionIndex}
                 />
               </div>
             ))}
