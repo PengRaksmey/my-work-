@@ -104,6 +104,13 @@ const getMenuItems = (
           style: { fontSize: `${largeFontSize}px` },
         },
         {
+          key:"school_infrastructure",
+          label: t("menu.school_infrastructure"),
+          icon: <BookOpen size={largeFontSize} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+        {
           key: "equipment_management",
           label: t("menu.equipment_management"),
           icon: <SettingOutlined style={{ fontSize: `${largeFontSize}px` }} />,

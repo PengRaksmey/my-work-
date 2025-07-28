@@ -22,7 +22,7 @@ import SchoolInformation from "./pages/general/SchoolInformation.tsx";
 import FormListPage from "./pages/admin/form/FormListPage.tsx";
 import TeacherInformation from "./pages/general/TeacherInformation.tsx";
 import SchoolInfrastructure from "./pages/infrastructure/SchoolInfrastructure.tsx";
-import BuildingInformation from "./pages/infrastructure/buildinginformation.tsx";
+import BuildingInformation from "./pages/infrastructure/Buildinginformation.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -136,7 +136,7 @@ function App() {
 
                   {/* infrastructure route  */}
                   <Route
-                    path="equipment_management"
+                    path="school_infrastructure"
                     element={<SchoolInfrastructure />}
                   />
 
