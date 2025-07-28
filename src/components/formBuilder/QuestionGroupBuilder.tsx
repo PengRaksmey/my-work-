@@ -1,5 +1,14 @@
 import React, { useState } from "react";
-import { Card, Input, Button, Popconfirm, Space, Collapse } from "antd";
+import {
+  Card,
+  Input,
+  Button,
+  Popconfirm,
+  Space,
+  Collapse,
+  Tag,
+  Form,
+} from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useAppSettings } from "../../contexts/useAppSettings";
 import { useSortable } from "@dnd-kit/sortable";
@@ -12,7 +21,7 @@ import {
 import type { QuestionGroup, Question } from "../../api/formServices";
 import QuestionBuilder from "./QuestionBuilder";
 import { motion, AnimatePresence } from "framer-motion";
-import { GripVerticalIcon } from "lucide-react";
+import { CircleQuestionMark, GripVerticalIcon, Trash2 } from "lucide-react";
 
 const { TextArea } = Input;
 
@@ -270,7 +279,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
         onClick={handleSectionClick}
         title={
           <div className="space-y-3 py-2">
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between pr-1">
               <div className="flex items-center gap-4 flex-1">
                 <div
                   {...(dragHandleProps || listeners)}
@@ -325,17 +334,11 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 ml-4">
-                <span
-                  className={`text-xs px-3 py-1 rounded-full backdrop-blur-sm border ${
-                    resolvedTheme === "dark"
-                      ? "bg-slate-700/80 text-slate-300 border-slate-600/50"
-                      : "bg-slate-100/80 text-slate-600 border-slate-300/50"
-                  }`}
-                >
-                  {questionGroup.questions?.length || 0} questions
-                </span>
-                <Space size="small">
+              <div className="items-center gap-2 ml-4">
+                <Tag color="#108ee9">
+                  {questionGroup.questions?.length || 0} Questions
+                </Tag>
+                <Space size="large" className="items-center flex">
                   <Popconfirm
                     title="Delete this section?"
                     description="This action cannot be undone."
@@ -346,14 +349,11 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                   >
                     <Button
                       type="text"
-                      icon={<DeleteOutlined />}
+                      icon={<Trash2 />}
+                      shape="circle"
                       danger
-                      size="small"
-                      className={`rounded-lg transition-all duration-200 ${
-                        resolvedTheme === "dark"
-                          ? "hover:bg-red-900/30 text-red-400 border border-red-900/20 hover:border-red-600/40"
-                          : "hover:bg-red-50 text-red-500 border border-red-200/50 hover:border-red-400/60"
-                      }`}
+                      size="large"
+                      className="transition-transform hover:scale-110"
                     />
                   </Popconfirm>
                 </Space>
