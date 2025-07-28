@@ -17,7 +17,15 @@ import {
 } from "@ant-design/icons";
 import { useAppSettings } from "../../contexts/useAppSettings";
 import type { Question, FormOption } from "../../api/formServices";
-import { GripVerticalIcon } from "lucide-react";
+import {
+  AlignJustify,
+  CircleChevronDown,
+  Disc2,
+  GripVerticalIcon,
+  SquareCheck,
+  SquareSigma,
+  TypeOutline,
+} from "lucide-react";
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -28,7 +36,11 @@ interface QuestionBuilderProps {
   onChange: (question: Question) => void;
   onDelete: () => void;
   dragHandleProps?: any;
-  onShowToolbar?: (element: HTMLElement, context: "form" | "section" | "question", targetId: string) => void;
+  onShowToolbar?: (
+    element: HTMLElement,
+    context: "form" | "section" | "question",
+    targetId: string
+  ) => void;
   onHideToolbar?: () => void;
 }
 
@@ -97,18 +109,6 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
     question.answer_type
   );
 
-  const getFieldTypeIcon = (type: string) => {
-    const icons: Record<string, string> = {
-      text: "📝",
-      textarea: "📄",
-      number: "🔢",
-      select_one: "📋",
-      radio: "🔘",
-      select_multiple: "☑️",
-    };
-    return icons[type] || "❓";
-  };
-
   const moreOptionsMenu = (
     <Menu
       items={[
@@ -138,14 +138,22 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
     setIsSelected(true);
     if (onShowToolbar) {
       const questionElement = e.currentTarget as HTMLElement;
-      onShowToolbar(questionElement, "question", `question-${question.id || index}`);
+      onShowToolbar(
+        questionElement,
+        "question",
+        `question-${question.id || index}`
+      );
     }
   };
 
   const handleQuestionMouseEnter = (e: React.MouseEvent) => {
     if (onShowToolbar) {
       const questionElement = e.currentTarget as HTMLElement;
-      onShowToolbar(questionElement, "question", `question-${question.id || index}`);
+      onShowToolbar(
+        questionElement,
+        "question",
+        `question-${question.id || index}`
+      );
     }
   };
 
@@ -233,12 +241,12 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
               <Select
                 value={question.answer_type}
                 onChange={(value) => updateQuestion("answer_type", value)}
-                className={`w-40 rounded-lg ${
+                className={`w-50 rounded-lg ${
                   resolvedTheme === "dark"
                     ? "bg-slate-700/80 border-slate-600"
                     : "bg-white border-slate-300"
                 }`}
-                size="small"
+                size="large"
                 suffixIcon={null}
                 style={{
                   borderRadius: "8px",
@@ -246,32 +254,38 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
               >
                 <Option value="text">
                   <div className="flex items-center gap-2">
-                    <span>📝</span> Short answer
+                    <TypeOutline />
+                    <span>Short answer</span>
                   </div>
                 </Option>
                 <Option value="textarea">
                   <div className="flex items-center gap-2">
-                    <span>📄</span> Paragraph
+                    <AlignJustify />
+                    <span>Paragraph</span>
                   </div>
                 </Option>
                 <Option value="radio">
                   <div className="flex items-center gap-2">
-                    <span>🔘</span> Multiple choice
+                    <Disc2 />
+                    <span>Multiple choice</span>
                   </div>
                 </Option>
                 <Option value="select_multiple">
                   <div className="flex items-center gap-2">
-                    <span>☑️</span> Checkboxes
+                    <SquareCheck />
+                    <span>Checkboxes</span>
                   </div>
                 </Option>
                 <Option value="select_one">
                   <div className="flex items-center gap-2">
-                    <span>📋</span> Dropdown
+                    <CircleChevronDown />
+                    <span>Dropdown</span>
                   </div>
                 </Option>
                 <Option value="number">
                   <div className="flex items-center gap-2">
-                    <span>🔢</span> Number
+                    <SquareSigma />
+                    <span>Number</span>
                   </div>
                 </Option>
               </Select>
