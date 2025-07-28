@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Button, message, Spin, Tabs, Card, Input } from "antd";
-import { PlusOutlined, SaveOutlined, EyeOutlined } from "@ant-design/icons";
+import { Button, message, Spin, Tabs, Card, Input, Tooltip } from "antd";
+import { PlusOutlined, SaveOutlined } from "@ant-design/icons";
 import {
   DndContext,
   type DragEndEvent,
@@ -17,9 +17,9 @@ import { formServices } from "../../api/formServices";
 import type { FormData, QuestionGroup } from "../../api/formServices";
 import QuestionGroupBuilder from "./QuestionGroupBuilder";
 import FormPreview from "./FormPreview";
-import FieldPalette from "./FieldPalette";
-import { motion } from "framer-motion";
+import SidebarToolbar from "./SidebarToolbar";
 import { useAuth } from "../../contexts/AuthContext";
+import { useAppSettings } from "../../contexts/useAppSettings";
 
 const { TabPane } = Tabs;
 const { TextArea } = Input;
@@ -36,6 +36,12 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
   onPreview,
 }) => {
   const { auth } = useAuth();
+  const { resolvedTheme, themeConfig } = useAppSettings();
+
+  // Get font sizes from themeConfig following app pattern
+  const baseFontSize = themeConfig?.token?.fontSize || 16;
+  const largeFontSize = (themeConfig?.token?.fontSizeLG || 18) + 2;
+  const xlFontSize = (themeConfig?.token?.fontSizeXL || 20) + 2;
   const [form, setForm] = useState<FormData>({
     title: "Untitled Form",
     description: "",
@@ -48,6 +54,8 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
   const [draggedItem, setDraggedItem] = useState<any>(null);
   const [editingTitle, setEditingTitle] = useState(false);
   const [editingDescription, setEditingDescription] = useState(false);
+  const [selectedSectionIndex, setSelectedSectionIndex] = useState<number | null>(null);
+  const [selectedSectionElement, setSelectedSectionElement] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     if (formId) {
@@ -157,30 +165,6 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
     }));
   };
 
-  const addNestedQuestionGroup = (parentGroup: QuestionGroup) => {
-    const newNestedGroup: QuestionGroup = {
-      parent_id: parentGroup.id,
-      title: "New Subsection",
-      description: "",
-      sort_order: (parentGroup.children?.length || 0) + 1,
-      questions: [],
-      children: [],
-    };
-
-    setForm((prev) => ({
-      ...prev,
-      question_groups:
-        prev.question_groups?.map((group) => {
-          if (group.id === parentGroup.id || group === parentGroup) {
-            return {
-              ...group,
-              children: [...(group.children || []), newNestedGroup],
-            };
-          }
-          return group;
-        }) || [],
-    }));
-  };
 
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
@@ -221,6 +205,99 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
     setDraggedItem(null);
   };
 
+  // Add question to the selected section or last section if none selected
+  const addQuestionToSelectedSection = () => {
+    if (!form.question_groups || form.question_groups.length === 0) {
+      // Create a new section first
+      addQuestionGroup();
+      setSelectedSectionIndex(0);
+      // Add question after a short delay to ensure section is created
+      setTimeout(() => {
+        const newQuestion = {
+          question_text: "New Question",
+          description: "",
+          answer_type: "text" as const,
+          is_required: false,
+          sort_order: 1,
+          options: [],
+        };
+
+        setForm((prev) => ({
+          ...prev,
+          question_groups: prev.question_groups?.map((group, index) =>
+            index === 0
+              ? {
+                  ...group,
+                  questions: [...(group.questions || []), newQuestion],
+                }
+              : group
+          ) || [],
+        }));
+      }, 100);
+    } else {
+      // Use selected section or default to last section
+      const targetSectionIndex = selectedSectionIndex !== null ? selectedSectionIndex : form.question_groups.length - 1;
+      const newQuestion = {
+        question_text: "New Question",
+        description: "",
+        answer_type: "text" as const,
+        is_required: false,
+        sort_order: (form.question_groups[targetSectionIndex]?.questions?.length || 0) + 1,
+        options: [],
+      };
+
+      setForm((prev) => ({
+        ...prev,
+        question_groups: prev.question_groups?.map((group, index) =>
+          index === targetSectionIndex
+            ? {
+                ...group,
+                questions: [...(group.questions || []), newQuestion],
+              }
+            : group
+        ) || [],
+      }));
+    }
+  };
+
+  // Add subsection to the selected section or last section if none selected
+  const addSubsectionToSelectedSection = () => {
+    if (!form.question_groups || form.question_groups.length === 0) {
+      // Create a parent section first
+      addQuestionGroup();
+      setSelectedSectionIndex(0);
+      setTimeout(() => {
+        addSubsectionToSelectedSection(); // Retry after section is created
+      }, 100);
+    } else {
+      // Use selected section or default to last section
+      const targetSectionIndex = selectedSectionIndex !== null ? selectedSectionIndex : form.question_groups.length - 1;
+      
+      const newNestedGroup: QuestionGroup = {
+        parent_id: form.question_groups[targetSectionIndex]?.id,
+        title: "New Subsection",
+        description: "",
+        sort_order: (form.question_groups[targetSectionIndex]?.children?.length || 0) + 1,
+        questions: [],
+        children: [],
+      };
+
+      setForm((prev) => ({
+        ...prev,
+        question_groups:
+          prev.question_groups?.map((group, index) => {
+            if (index === targetSectionIndex) {
+              return {
+                ...group,
+                children: [...(group.children || []), newNestedGroup],
+              };
+            }
+            return group;
+          }) || [],
+      }));
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-64">
@@ -230,12 +307,24 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
   }
 
   return (
-    <div className="h-full bg-gray-50">
+    <div
+      className={`h-full ${
+        resolvedTheme === "dark" 
+          ? "bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800" 
+          : "bg-gradient-to-br from-slate-50 via-white to-blue-50"
+      }`}
+    >
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-6">
+      <div
+        className={`border-b px-6 py-6 backdrop-blur-sm ${
+          resolvedTheme === "dark"
+            ? "border-slate-700/50 bg-slate-800/80"
+            : "border-slate-200/50 bg-white/80"
+        }`}
+      >
         <div className="flex justify-between items-start gap-6">
           <div className="flex-1 max-w-2xl">
-            <div className="space-y-4">
+            <div className="space-y-1">
               {/* Form Title */}
               <div>
                 {editingTitle ? (
@@ -245,9 +334,9 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                     onBlur={handleTitleBlur}
                     onKeyDown={handleTitleKeyDown}
                     placeholder="Untitled form"
-                    className="text-2xl font-bold"
+                    className="font-bold"
                     style={{
-                      fontSize: "24px",
+                      fontSize: `${xlFontSize + 4}px`,
                       fontWeight: "bold",
                       background: "transparent",
                       border: "none",
@@ -259,9 +348,10 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                   />
                 ) : (
                   <h1
-                    className="text-2xl font-bold text-gray-900 cursor-pointer hover:bg-gray-50 p-1 rounded"
+                    className="font-bold cursor-pointer p-1 rounded"
                     onClick={handleTitleClick}
                     style={{
+                      fontSize: `${xlFontSize + 4}px`,
                       minHeight: "32px",
                       display: "flex",
                       alignItems: "center",
@@ -283,6 +373,7 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                     placeholder="Form description"
                     className="text-gray-600"
                     style={{
+                      fontSize: `${largeFontSize}px`,
                       background: "transparent",
                       border: "none",
                       boxShadow: "none",
@@ -295,9 +386,10 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                   />
                 ) : (
                   <p
-                    className="text-gray-600 cursor-pointer hover:bg-gray-50 p-1 rounded"
+                    className="cursor-pointer p-1 rounded"
                     onClick={handleDescriptionClick}
                     style={{
+                      fontSize: `${largeFontSize}px`,
                       minHeight: "24px",
                       display: "flex",
                       alignItems: "center",
@@ -307,21 +399,10 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                   </p>
                 )}
               </div>
-
             </div>
           </div>
 
           <div className="flex gap-3">
-            <Button
-              icon={<EyeOutlined />}
-              onClick={() => {
-                setActiveTab("preview");
-                onPreview?.(form);
-              }}
-              className="flex items-center"
-            >
-              Preview
-            </Button>
             <Button
               type="primary"
               icon={<SaveOutlined />}
@@ -336,61 +417,61 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
       </div>
 
       {/* Main Navigation Tabs */}
-      <div className="bg-white border-b-2 border-gray-200 shadow-sm">
-        <div className="max-w-6xl mx-auto">
-          <Tabs
-            activeKey={activeTab}
-            onChange={(key) => {
-              setActiveTab(key);
-              if (key === "preview") {
-                onPreview?.(form);
-              }
-            }}
-            className="px-8"
-            size="large"
-            tabBarStyle={{
-              marginBottom: 0,
-              fontSize: '16px',
-              fontWeight: '500'
-            }}
-            tabBarExtraContent={
-              activeTab === "builder" ? (
-                <Button
-                  type="primary"
-                  icon={<PlusOutlined />}
-                  onClick={addQuestionGroup}
-                  className="h-9"
-                >
-                  Add Section
-                </Button>
-              ) : null
+      <div
+        className={`shadow-lg backdrop-blur-sm mx-auto ${
+          resolvedTheme === "dark" 
+            ? "bg-slate-800/70 border-b border-slate-700/30" 
+            : "bg-white/70 border-b border-slate-200/30"
+        }`}
+      >
+        <Tabs
+          centered
+          activeKey={activeTab}
+          onChange={(key) => {
+            setActiveTab(key);
+            if (key === "preview") {
+              onPreview?.(form);
             }
-          >
-            <TabPane 
-              tab={<span className="px-2 py-1">📝 Form Builder</span>} 
-              key="builder" 
-            />
-            <TabPane 
-              tab={<span className="px-2 py-1">👁️ Preview</span>} 
-              key="preview" 
-            />
-          </Tabs>
-        </div>
+          }}
+          className="px-8"
+          size="large"
+          tabBarStyle={{
+            marginBottom: 0,
+            fontSize: `${largeFontSize}px`,
+            fontWeight: "500",
+          }}
+        >
+          <TabPane
+            tab={
+              <span
+                className="px-2 py-1"
+                style={{ fontSize: `${largeFontSize}px` }}
+              >
+                Form Builder
+              </span>
+            }
+            key="builder"
+          />
+          <TabPane
+            tab={
+              <span
+                className="px-2 py-1"
+                style={{ fontSize: `${largeFontSize}px` }}
+              >
+                Preview
+              </span>
+            }
+            key="preview"
+          />
+        </Tabs>
       </div>
 
       {/* Content */}
       <div className="flex-1 overflow-hidden">
         {activeTab === "builder" ? (
           <div className="flex h-full">
-            {/* Sidebar */}
-            <div className="w-80 bg-white border-r border-gray-200 overflow-y-auto">
-              <div className="p-6">
-                <FieldPalette />
-              </div>
-            </div>
-
             {/* Main Content */}
-            <div className="flex-1 overflow-y-auto bg-gray-50">
+            <div className="flex-1 overflow-y-auto">
               <div className="p-8">
                 <DndContext
                   collisionDetection={closestCenter}
@@ -408,37 +489,38 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                     >
                       <div className="space-y-6">
                         {form.question_groups?.map((group, index) => (
-                          <motion.div
+                          <QuestionGroupBuilder
                             key={group.id || index}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.2 }}
-                          >
-                            <QuestionGroupBuilder
-                              questionGroup={group}
-                              index={index}
-                              onChange={(updatedGroup) =>
-                                updateQuestionGroup(index, updatedGroup)
-                              }
-                              onDelete={() => deleteQuestionGroup(index)}
-                              onAddNestedGroup={addNestedQuestionGroup}
-                            />
-                          </motion.div>
+                            questionGroup={group}
+                            index={index}
+                            onChange={(updatedGroup) =>
+                              updateQuestionGroup(index, updatedGroup)
+                            }
+                            onDelete={() => deleteQuestionGroup(index)}
+                            onAddNestedGroup={undefined} // Sections handle their own nested groups internally
+                            onSelect={(element) => {
+                              setSelectedSectionIndex(Math.floor(index));
+                              setSelectedSectionElement(element);
+                            }}
+                            isSelected={selectedSectionIndex === index}
+                          />
                         ))}
                       </div>
                     </SortableContext>
 
-                    {(!form.question_groups || form.question_groups.length === 0) && (
-                      <div className="bg-white rounded-xl border-2 border-dashed border-gray-300 p-16 text-center shadow-sm">
+                    {(!form.question_groups ||
+                      form.question_groups.length === 0) && (
+                      <div className=" rounded-xl border-2 border-dashed border-gray-300 p-16 text-center shadow-sm">
                         <div className="max-w-sm mx-auto">
-                          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <PlusOutlined className="text-2xl text-gray-400" />
+                          <div className="w-16 h-16  rounded-full flex items-center justify-center mx-auto mb-4">
+                            <PlusOutlined className="text-2xl " />
                           </div>
-                          <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                          <h3 className="text-lg font-semibold  mb-2">
                             Start building your form
                           </h3>
-                          <p className="text-gray-600 mb-6">
-                            Add sections to organize your questions and collect the information you need.
+                          <p className="mb-6">
+                            Add sections to organize your questions and collect
+                            the information you need.
                           </p>
                           <Button
                             type="primary"
@@ -457,9 +539,7 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                   <DragOverlay>
                     {draggedItem ? (
                       <Card className="shadow-xl opacity-90 border-blue-300 rounded-lg">
-                        <div className="text-blue-600 font-medium">
-                          Moving section...
-                        </div>
+                        <div className="font-medium">Moving section...</div>
                       </Card>
                     ) : null}
                   </DragOverlay>
@@ -468,27 +548,29 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                 {/* Floating Add Button */}
                 {form.question_groups && form.question_groups.length > 0 && (
                   <div className="fixed bottom-8 right-8">
-                    <Button
-                      type="primary"
-                      shape="circle"
-                      size="large"
-                      icon={<PlusOutlined />}
-                      onClick={addQuestionGroup}
-                      className="h-14 w-14 shadow-lg hover:shadow-xl transition-shadow duration-200"
-                      style={{ 
-                        fontSize: '18px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
-                    />
+                    <Tooltip title="Add Section">
+                      <Button
+                        type="primary"
+                        shape="circle"
+                        size="large"
+                        icon={<PlusOutlined />}
+                        onClick={addQuestionGroup}
+                        className="h-14 w-14 shadow-lg hover:shadow-xl transition-shadow duration-200"
+                        style={{
+                          fontSize: `${largeFontSize}px`,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      />
+                    </Tooltip>
                   </div>
                 )}
               </div>
             </div>
           </div>
         ) : (
-          <div className="h-full overflow-y-auto bg-white">
+          <div className="h-full overflow-y-auto">
             <div className="p-8">
               <div className="max-w-4xl mx-auto px-8">
                 <FormPreview form={form} />
@@ -497,6 +579,17 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
           </div>
         )}
       </div>
+      
+      {/* Sidebar Toolbar - Always Visible */}
+      {activeTab === "builder" && (
+        <SidebarToolbar
+          onAddQuestion={addQuestionToSelectedSection}
+          onAddSubsection={addSubsectionToSelectedSection}
+          onAddSection={addQuestionGroup}
+          selectedSectionIndex={selectedSectionIndex}
+          selectedSectionElement={selectedSectionElement}
+        />
+      )}
     </div>
   );
 };

@@ -2,7 +2,7 @@ import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { message } from "antd";
 import FormBuilder from "../../../components/formBuilder/FormBuilder";
-import { formServices, type FormData } from "../../../api/formServices";
+import type { FormData as FormDataType } from "../../../api/formServices";
 
 const FormBuilderPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -10,8 +10,7 @@ const FormBuilderPage: React.FC = () => {
   const formId = id ? parseInt(id, 10) : undefined;
   const isEditMode = Boolean(formId);
 
-
-  const handleSave = (savedForm: FormData) => {
+  const handleSave = (savedForm: FormDataType) => {
     message.success(
       `Form "${savedForm.title}" ${
         isEditMode ? "updated" : "created"
@@ -24,7 +23,7 @@ const FormBuilderPage: React.FC = () => {
     }
   };
 
-  const handlePreview = (form: FormData) => {
+  const handlePreview = (form: FormDataType) => {
     if (form.id) {
       window.open(`/forms/preview/${form.id}`, "_blank");
     } else {
@@ -33,15 +32,12 @@ const FormBuilderPage: React.FC = () => {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50">
-      {/* Form Builder Content */}
-      <div className="flex-1 overflow-hidden">
-        <FormBuilder
-          formId={formId}
-          onSave={handleSave}
-          onPreview={handlePreview}
-        />
-      </div>
+    <div className="h-full">
+      <FormBuilder
+        formId={formId}
+        onSave={handleSave}
+        onPreview={handlePreview}
+      />
     </div>
   );
 };

@@ -690,13 +690,17 @@ const MainLayout: React.FC = () => {
             "--dot-color": resolvedTheme === "dark" ? "#444" : "#ddd",
             marginLeft: collapsed ? "70px" : "300px",
             transition: "margin-left 0.2s ease",
+            height: "auto",
+            minHeight: "100vh",
           } as React.CSSProperties
         }
       >
-        <HeaderTop
-          collapsed={collapsed}
-          pageTitle={getPageTitleFromMenu(items as any, location.pathname, t)}
-        />
+        <div className="sticky top-0 z-10">
+          <HeaderTop
+            collapsed={collapsed}
+            pageTitle={getPageTitleFromMenu(items as any, location.pathname, t)}
+          />
+        </div>
         <Content className="px-2 sm:px-4 lg:px-6">
           <Breadcrumb
             style={{
@@ -727,7 +731,7 @@ const MainLayout: React.FC = () => {
         </Content>
 
         <Footer
-          className="dot-background text-center py-2 sm:py-3 lg:py-4 text-xs sm:text-sm"
+          className="dot-background text-center py-2 sm:py-3 lg:py-4 text-xs sm:text-sm flex-shrink-0"
           style={
             {
               "--dot-color": resolvedTheme === "dark" ? "#444" : "#ddd",
