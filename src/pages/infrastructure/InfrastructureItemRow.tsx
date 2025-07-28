@@ -45,24 +45,24 @@ const InfrastructureItemRow: React.FC<Props> = ({
 
   return (
     <div
-      className={`grid grid-cols-1 md:grid-cols-3 gap-4 items-center p-4 rounded-lg transition-all border ${
+      className={`grid grid-cols-1 md:grid-cols-3 gap-4 w-full items-start p-4 rounded-lg transition-all border ${
         darkMode
           ? "bg-slate-800 border-slate-600 hover:bg-slate-700"
           : "bg-white border-gray-200 hover:bg-gray-50"
       }`}
     >
+      {/* Label */}
       <label
         htmlFor={`${id}_availability`}
-        className={`font-semibold text-lg ${
-          darkMode ? "text-white" : "text-gray-800"
-        }`}
+        className={`font-semibold text-lg ${darkMode ? "text-white" : "text-gray-800"}`}
       >
         {label}
       </label>
 
+      {/* Availability Section */}
       <div
-        className={`flex items-center space-x-4 ${
-          availabilityError ? "border border-red-500 rounded-md p-1" : ""
+        className={`flex flex-wrap items-center gap-2 sm:gap-4 ${
+          availabilityError ? "border border-red-500 rounded-md p-2" : ""
         }`}
         role="radiogroup"
         aria-labelledby={`${id}_availability_label`}
@@ -76,47 +76,52 @@ const InfrastructureItemRow: React.FC<Props> = ({
           វត្តមាន៖
         </span>
 
-        <input
-          type="radio"
-          id={`${id}_have`}
-          name={`${id}_availability`}
-          value="1"
-          checked={isAvailable}
-          onChange={(e) =>
-            handleChange(id, "availability", parseInt(e.target.value))
-          }
-          className="form-radio h-5 w-5 text-blue-600"
-        />
-        <label
-          htmlFor={`${id}_have`}
-          className={`${darkMode ? "text-white" : "text-gray-900"}`}
-        >
-          មាន
-        </label>
+        <div className="flex items-center gap-1">
+          <input
+            type="radio"
+            id={`${id}_have`}
+            name={`${id}_availability`}
+            value="1"
+            checked={isAvailable}
+            onChange={(e) =>
+              handleChange(id, "availability", parseInt(e.target.value))
+            }
+            className="form-radio h-5 w-5 text-blue-600"
+          />
+          <label
+            htmlFor={`${id}_have`}
+            className={darkMode ? "text-white" : "text-gray-900"}
+          >
+            មាន
+          </label>
+        </div>
 
-        <input
-          type="radio"
-          id={`${id}_none`}
-          name={`${id}_availability`}
-          value="0"
-          checked={isNotAvailable}
-          onChange={(e) =>
-            handleChange(id, "availability", parseInt(e.target.value))
-          }
-          className="form-radio h-5 w-5 text-blue-600"
-        />
-        <label
-          htmlFor={`${id}_none`}
-          className={`${darkMode ? "text-white" : "text-gray-900"}`}
-        >
-          គ្មាន
-        </label>
+        <div className="flex items-center gap-1">
+          <input
+            type="radio"
+            id={`${id}_none`}
+            name={`${id}_availability`}
+            value="0"
+            checked={isNotAvailable}
+            onChange={(e) =>
+              handleChange(id, "availability", parseInt(e.target.value))
+            }
+            className="form-radio h-5 w-5 text-blue-600"
+          />
+          <label
+            htmlFor={`${id}_none`}
+            className={darkMode ? "text-white" : "text-gray-900"}
+          >
+            គ្មាន
+          </label>
+        </div>
       </div>
 
-      {hasStatus ? (
+      {/* Status Section (if applicable) */}
+      {hasStatus && (
         <div
-          className={`flex items-center space-x-4 ${
-            statusError ? "border border-red-500 rounded-md p-1" : ""
+          className={`flex flex-wrap items-center gap-2 sm:gap-4 ${
+            statusError ? "border border-red-500 rounded-md p-2" : ""
           }`}
           role="radiogroup"
           aria-labelledby={`${id}_status_label`}
@@ -133,61 +138,65 @@ const InfrastructureItemRow: React.FC<Props> = ({
             ស្ថានភាព៖
           </span>
 
-          <input
-            type="radio"
-            id={`${id}_functional`}
-            name={`${id}_status`}
-            value="1"
-            checked={itemData.status === 1}
-            onChange={(e) =>
-              handleChange(id, "status", parseInt(e.target.value))
-            }
-            disabled={isStatusDisabled}
-            className={`form-radio h-5 w-5 text-green-600 ${
-              isStatusDisabled ? "cursor-not-allowed bg-gray-200" : ""
-            }`}
-          />
-          <label
-            htmlFor={`${id}_functional`}
-            className={
-              isStatusDisabled
-                ? "text-gray-400"
-                : darkMode
-                ? "text-white"
-                : "text-gray-900"
-            }
-          >
-            ដំណើរការ
-          </label>
+          <div className="flex items-center gap-1">
+            <input
+              type="radio"
+              id={`${id}_functional`}
+              name={`${id}_status`}
+              value="1"
+              checked={itemData.status === 1}
+              onChange={(e) =>
+                handleChange(id, "status", parseInt(e.target.value))
+              }
+              disabled={isStatusDisabled}
+              className={`form-radio h-5 w-5 text-green-600 ${
+                isStatusDisabled ? "cursor-not-allowed bg-gray-200" : ""
+              }`}
+            />
+            <label
+              htmlFor={`${id}_functional`}
+              className={
+                isStatusDisabled
+                  ? "text-gray-400"
+                  : darkMode
+                  ? "text-white"
+                  : "text-gray-900"
+              }
+            >
+              ដំណើរការ
+            </label>
+          </div>
 
-          <input
-            type="radio"
-            id={`${id}_broken`}
-            name={`${id}_status`}
-            value="0"
-            checked={itemData.status === 0}
-            onChange={(e) =>
-              handleChange(id, "status", parseInt(e.target.value))
-            }
-            disabled={isStatusDisabled}
-            className={`form-radio h-5 w-5 text-red-600 ${
-              isStatusDisabled ? "cursor-not-allowed bg-gray-200" : ""
-            }`}
-          />
-          <label
-            htmlFor={`${id}_broken`}
-            className={
-              isStatusDisabled
-                ? "text-gray-400"
-                : darkMode
-                ? "text-white"
-                : "text-gray-900"
-            }
-          >
-            មិនដំណើរការ
-          </label>
+          <div className="flex items-center gap-1">
+            <input
+              type="radio"
+              id={`${id}_broken`}
+              name={`${id}_status`}
+              value="0"
+              checked={itemData.status === 0}
+              onChange={(e) =>
+                handleChange(id, "status", parseInt(e.target.value))
+              }
+              disabled={isStatusDisabled}
+              className={`form-radio h-5 w-5 text-red-600 ${
+                isStatusDisabled ? "cursor-not-allowed bg-gray-200" : ""
+              }`}
+            />
+            <label
+              htmlFor={`${id}_broken`}
+              className={
+                isStatusDisabled
+                  ? "text-gray-400"
+                  : darkMode
+                  ? "text-white"
+                  : "text-gray-900"
+              }
+            >
+              មិនដំណើរការ
+            </label>
+          </div>
         </div>
-      ) : null}
+      )}
     </div>
   );
 };
