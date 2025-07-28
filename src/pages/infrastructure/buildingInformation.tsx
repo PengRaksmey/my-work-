@@ -269,7 +269,14 @@ const BuildingInformation: React.FC = () => {
   };
 
   return (
-    <Card style={{ maxWidth: 1100, margin: "auto", background: "#fafafa" }}>
+    <Card style={{
+  maxWidth: 1100,
+  margin: "auto",
+  background: "#fafafa",
+  fontFamily: "'Kantumruy Pro', 'Khmer OS', sans-serif",
+  padding: 24,
+}}
+>
       {/* Main Title of the Card */}
       <Title level={4} style={{ color: "#096dd9" }}>
         ព័ត៌មានអាគារ
