@@ -1,5 +1,14 @@
 import React, { useState } from "react";
-import { Card, Input, Button, Popconfirm, Space, Collapse } from "antd";
+import {
+  Card,
+  Input,
+  Button,
+  Popconfirm,
+  Space,
+  Collapse,
+  Tag,
+  Form,
+} from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useAppSettings } from "../../contexts/useAppSettings";
 import { useSortable } from "@dnd-kit/sortable";
@@ -12,7 +21,7 @@ import {
 import type { QuestionGroup, Question } from "../../api/formServices";
 import QuestionBuilder from "./QuestionBuilder";
 import { motion, AnimatePresence } from "framer-motion";
-import { GripVerticalIcon } from "lucide-react";
+import { CircleQuestionMark, GripVerticalIcon, Trash2 } from "lucide-react";
 
 const { TextArea } = Input;
 
@@ -23,7 +32,11 @@ interface QuestionGroupBuilderProps {
   onDelete: () => void;
   onAddNestedGroup?: (parentGroup: QuestionGroup) => void;
   level?: number;
-  onSelect?: (element: HTMLElement, parentIndex?: number, childIndex?: number) => void;
+  onSelect?: (
+    element: HTMLElement,
+    parentIndex?: number,
+    childIndex?: number
+  ) => void;
   isSelected?: boolean;
   selectedSubsectionIndex?: number | null;
   dragHandleProps?: Record<string, unknown>;
@@ -266,7 +279,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
         onClick={handleSectionClick}
         title={
           <div className="space-y-3 py-2">
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between pr-1">
               <div className="flex items-center gap-4 flex-1">
                 <div
                   {...(dragHandleProps || listeners)}
@@ -321,45 +334,11 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 ml-4">
-                <span
-                  className={`text-xs px-3 py-1 rounded-full backdrop-blur-sm border ${
-                    resolvedTheme === "dark"
-                      ? "bg-slate-700/80 text-slate-300 border-slate-600/50"
-                      : "bg-slate-100/80 text-slate-600 border-slate-300/50"
-                  }`}
-                >
-                  {questionGroup.questions?.length || 0} questions
-                </span>
-                <Space size="small">
-                  <Button
-                    type="text"
-                    icon={<PlusOutlined />}
-                    onClick={(e) => addQuestion(e)}
-                    size="small"
-                    className={`rounded-lg transition-all duration-200 ${
-                      resolvedTheme === "dark"
-                        ? "hover:bg-blue-800/30 text-blue-400 border border-blue-800/20 hover:border-blue-600/40"
-                        : "hover:bg-blue-50 text-blue-600 border border-blue-200/50 hover:border-blue-400/60"
-                    }`}
-                  >
-                    Question
-                  </Button>
-                  {level < 2 && onAddNestedGroup && (
-                    <Button
-                      type="text"
-                      icon={<PlusOutlined />}
-                      onClick={(e) => addNestedGroup(e)}
-                      size="small"
-                      className={`rounded-lg transition-all duration-200 ${
-                        resolvedTheme === "dark"
-                          ? "hover:bg-emerald-800/30 text-emerald-400 border border-emerald-800/20 hover:border-emerald-600/40"
-                          : "hover:bg-emerald-50 text-emerald-600 border border-emerald-200/50 hover:border-emerald-400/60"
-                      }`}
-                    >
-                      Subsection
-                    </Button>
-                  )}
+              <div className="items-center gap-2 ml-4">
+                <Tag color="#108ee9">
+                  {questionGroup.questions?.length || 0} Questions
+                </Tag>
+                <Space size="large" className="items-center flex">
                   <Popconfirm
                     title="Delete this section?"
                     description="This action cannot be undone."
@@ -370,14 +349,11 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
                   >
                     <Button
                       type="text"
-                      icon={<DeleteOutlined />}
+                      icon={<Trash2 />}
+                      shape="circle"
                       danger
-                      size="small"
-                      className={`rounded-lg transition-all duration-200 ${
-                        resolvedTheme === "dark"
-                          ? "hover:bg-red-900/30 text-red-400 border border-red-900/20 hover:border-red-600/40"
-                          : "hover:bg-red-50 text-red-500 border border-red-200/50 hover:border-red-400/60"
-                      }`}
+                      size="large"
+                      className="transition-transform hover:scale-110"
                     />
                   </Popconfirm>
                 </Space>
@@ -622,7 +598,11 @@ interface SortableSubsectionBuilderProps {
   onChange: (questionGroup: QuestionGroup) => void;
   onDelete: () => void;
   level: number;
-  onSelect?: (element: HTMLElement, parentIndex?: number, childIndex?: number) => void;
+  onSelect?: (
+    element: HTMLElement,
+    parentIndex?: number,
+    childIndex?: number
+  ) => void;
   isSelected?: boolean;
   selectedSubsectionIndex?: number | null;
   resolvedTheme: string;
@@ -658,14 +638,12 @@ const SortableSubsectionBuilder: React.FC<SortableSubsectionBuilderProps> = ({
   };
 
   return (
-    <div 
-      ref={setNodeRef} 
-      style={style} 
+    <div
+      ref={setNodeRef}
+      style={style}
       {...attributes}
       className={`ml-6 border-l-2 pl-4 ${
-        resolvedTheme === "dark"
-          ? "border-slate-600/50"
-          : "border-slate-300/60"
+        resolvedTheme === "dark" ? "border-slate-600/50" : "border-slate-300/60"
       }`}
     >
       <QuestionGroupBuilder

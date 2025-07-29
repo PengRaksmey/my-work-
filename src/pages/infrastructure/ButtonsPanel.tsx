@@ -7,7 +7,8 @@ interface ButtonsPanelProps {
   darkMode: boolean;
 }
 
-const buttonBaseClasses = "py-2 px-6 rounded-lg transition-colors font-normal";
+const buttonBaseClasses =
+  "py-2 px-6 rounded-lg transition-colors font-normal w-full sm:w-auto";
 
 const submitButtonClass = (enabled: boolean, darkMode: boolean) =>
   enabled
@@ -19,7 +20,9 @@ const submitButtonClass = (enabled: boolean, darkMode: boolean) =>
     : "bg-blue-600 text-gray-300 cursor-not-allowed";
 
 const resetButtonClass = (darkMode: boolean) =>
-  darkMode ? "bg-red-600 hover:bg-red-700 text-white" : "bg-red-600 hover:bg-red-700 text-white";
+  darkMode
+    ? "bg-red-600 hover:bg-red-700 text-white"
+    : "bg-red-600 hover:bg-red-700 text-white";
 
 const ButtonsPanel: React.FC<ButtonsPanelProps> = ({
   isFormComplete,
@@ -28,11 +31,14 @@ const ButtonsPanel: React.FC<ButtonsPanelProps> = ({
   darkMode,
 }) => {
   return (
-    <div className="text-center mt-8 space-x-4">
+    <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
       <button
         onClick={onSubmit}
         disabled={!isFormComplete}
-        className={`${buttonBaseClasses} ${submitButtonClass(isFormComplete, darkMode)}`}
+        className={`${buttonBaseClasses} ${submitButtonClass(
+          isFormComplete,
+          darkMode
+        )}`}
       >
         បញ្ជូនទិន្នន័យ
       </button>

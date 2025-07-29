@@ -72,17 +72,6 @@ const FormListPage: React.FC = () => {
     setCurrentPage(1);
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "published":
-        return "green";
-      case "draft":
-        return "orange";
-      default:
-        return "default";
-    }
-  };
-
   const columns: ColumnsType<FormData> = [
     {
       title: "№",
@@ -105,14 +94,6 @@ const FormListPage: React.FC = () => {
             </div>
           )}
         </div>
-      ),
-    },
-    {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-      render: (status: string) => (
-        <Tag color={getStatusColor(status)}>{status.toUpperCase()}</Tag>
       ),
     },
     {
@@ -147,7 +128,7 @@ const FormListPage: React.FC = () => {
 
           <Button
             type="default"
-            onClick={() => navigate(`/forms/preview/${record.id}`)}
+            onClick={() => navigate(`/forms/${record.id}`)}
           >
             <EyeOutlined />
           </Button>

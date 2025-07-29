@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Button, message, Spin, Tabs, Card, Input } from "antd";
+import { Button, message, Spin, Tabs, Card, Input, Form } from "antd";
 import { PlusOutlined, SaveOutlined } from "@ant-design/icons";
 import {
   DndContext,
@@ -187,20 +187,22 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
     const overId = String(over.id);
 
     // Handle field drops from FieldPalette
-    if (activeId.startsWith('field-')) {
+    if (activeId.startsWith("field-")) {
       handleFieldDrop(activeId, overId);
       setDraggedItem(null);
       return;
     }
 
     // Handle section reordering
-    if (activeId.startsWith('group-') && overId.startsWith('group-')) {
-      const activeIndex = form.question_groups?.findIndex(
-        (group, index) => (group.id || `group-${index}`) === activeId
-      ) ?? -1;
-      const overIndex = form.question_groups?.findIndex(
-        (group, index) => (group.id || `group-${index}`) === overId
-      ) ?? -1;
+    if (activeId.startsWith("group-") && overId.startsWith("group-")) {
+      const activeIndex =
+        form.question_groups?.findIndex(
+          (group, index) => (group.id || `group-${index}`) === activeId
+        ) ?? -1;
+      const overIndex =
+        form.question_groups?.findIndex(
+          (group, index) => (group.id || `group-${index}`) === overId
+        ) ?? -1;
 
       if (activeIndex !== -1 && overIndex !== -1 && activeIndex !== overIndex) {
         const reorderedGroups = arrayMove(
@@ -208,7 +210,7 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
           activeIndex,
           overIndex
         );
-        setForm(prev => ({
+        setForm((prev) => ({
           ...prev,
           question_groups: reorderedGroups.map((group, idx) => ({
             ...group,
@@ -221,14 +223,17 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
     }
 
     // Handle question reordering within or between sections
-    if (activeId.startsWith('question-')) {
+    if (activeId.startsWith("question-")) {
       handleQuestionMove(activeId, overId);
       setDraggedItem(null);
       return;
     }
 
     // Handle subsection reordering
-    if (activeId.startsWith('subsection-') && overId.startsWith('subsection-')) {
+    if (
+      activeId.startsWith("subsection-") &&
+      overId.startsWith("subsection-")
+    ) {
       handleSubsectionMove(activeId, overId);
       setDraggedItem(null);
       return;
@@ -239,12 +244,20 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
 
   const handleFieldDrop = (fieldId: string, targetId: string) => {
     try {
-      const fieldType = fieldId.replace('field-', '');
-      
+      const fieldType = fieldId.replace("field-", "");
+
       const newQuestion = {
-        question_text: `New ${fieldType.charAt(0).toUpperCase() + fieldType.slice(1)} Question`,
+        question_text: `New ${
+          fieldType.charAt(0).toUpperCase() + fieldType.slice(1)
+        } Question`,
         description: "",
-        answer_type: fieldType as "text" | "textarea" | "number" | "select_one" | "radio" | "select_multiple",
+        answer_type: fieldType as
+          | "text"
+          | "textarea"
+          | "number"
+          | "select_one"
+          | "radio"
+          | "select_multiple",
         is_required: false,
         sort_order: 1,
         options: ["select_one", "radio", "select_multiple"].includes(fieldType)
@@ -256,28 +269,29 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
       };
 
       // Find target section
-      const targetGroupIndex = form.question_groups?.findIndex(
-        (group, index) => (group.id || `group-${index}`) === targetId
-      ) ?? -1;
+      const targetGroupIndex =
+        form.question_groups?.findIndex(
+          (group, index) => (group.id || `group-${index}`) === targetId
+        ) ?? -1;
 
       if (targetGroupIndex !== -1) {
         const targetGroup = form.question_groups![targetGroupIndex];
         newQuestion.sort_order = (targetGroup.questions?.length || 0) + 1;
-        
+
         updateQuestionGroup(targetGroupIndex, {
           ...targetGroup,
           questions: [...(targetGroup.questions || []), newQuestion],
         });
       }
     } catch (error) {
-      console.error('Error handling field drop:', error);
+      console.error("Error handling field drop:", error);
     }
   };
 
   const handleQuestionMove = (activeId: string, overId: string) => {
     // Parse question IDs: format is "question-{groupId}-{questionId}"
     const parseQuestionId = (id: string) => {
-      const parts = id.split('-');
+      const parts = id.split("-");
       if (parts.length >= 3) {
         const groupId = parts[1];
         const questionId = parts[2];
@@ -292,12 +306,14 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
     if (!activeInfo || !overInfo) return;
 
     // Find source and target groups
-    const sourceGroupIndex = form.question_groups?.findIndex(
-      (group, index) => (group.id || `group-${index}`) === activeInfo.groupId
-    ) ?? -1;
-    const targetGroupIndex = form.question_groups?.findIndex(
-      (group, index) => (group.id || `group-${index}`) === overInfo.groupId
-    ) ?? -1;
+    const sourceGroupIndex =
+      form.question_groups?.findIndex(
+        (group, index) => (group.id || `group-${index}`) === activeInfo.groupId
+      ) ?? -1;
+    const targetGroupIndex =
+      form.question_groups?.findIndex(
+        (group, index) => (group.id || `group-${index}`) === overInfo.groupId
+      ) ?? -1;
 
     if (sourceGroupIndex === -1 || targetGroupIndex === -1) return;
 
@@ -305,12 +321,14 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
     const targetGroup = form.question_groups![targetGroupIndex];
 
     // Find question indices
-    const sourceQuestionIndex = sourceGroup.questions?.findIndex(
-      (q, i) => (q.id || i) === parseInt(activeInfo.questionId)
-    ) ?? -1;
-    const targetQuestionIndex = targetGroup.questions?.findIndex(
-      (q, i) => (q.id || i) === parseInt(overInfo.questionId)
-    ) ?? -1;
+    const sourceQuestionIndex =
+      sourceGroup.questions?.findIndex(
+        (q, i) => (q.id || i) === parseInt(activeInfo.questionId)
+      ) ?? -1;
+    const targetQuestionIndex =
+      targetGroup.questions?.findIndex(
+        (q, i) => (q.id || i) === parseInt(overInfo.questionId)
+      ) ?? -1;
 
     if (sourceQuestionIndex === -1) return;
 
@@ -322,7 +340,7 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
         const newQuestions = [...sourceGroup.questions!];
         newQuestions.splice(sourceQuestionIndex, 1);
         newQuestions.splice(targetQuestionIndex, 0, questionToMove);
-        
+
         updateQuestionGroup(sourceGroupIndex, {
           ...sourceGroup,
           questions: newQuestions,
@@ -330,34 +348,37 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
       }
     } else {
       // Moving between groups
-      const newSourceQuestions = sourceGroup.questions!.filter((_, i) => i !== sourceQuestionIndex);
+      const newSourceQuestions = sourceGroup.questions!.filter(
+        (_, i) => i !== sourceQuestionIndex
+      );
       const newTargetQuestions = [...(targetGroup.questions || [])];
-      
+
       if (targetQuestionIndex !== -1) {
         newTargetQuestions.splice(targetQuestionIndex, 0, questionToMove);
       } else {
         newTargetQuestions.push(questionToMove);
       }
 
-      setForm(prev => ({
+      setForm((prev) => ({
         ...prev,
-        question_groups: prev.question_groups?.map((group, index) => {
-          if (index === sourceGroupIndex) {
-            return { ...group, questions: newSourceQuestions };
-          }
-          if (index === targetGroupIndex) {
-            return { ...group, questions: newTargetQuestions };
-          }
-          return group;
-        }) || [],
+        question_groups:
+          prev.question_groups?.map((group, index) => {
+            if (index === sourceGroupIndex) {
+              return { ...group, questions: newSourceQuestions };
+            }
+            if (index === targetGroupIndex) {
+              return { ...group, questions: newTargetQuestions };
+            }
+            return group;
+          }) || [],
       }));
     }
   };
 
   const handleSubsectionMove = (activeId: string, overId: string) => {
-    // Parse subsection IDs: format is "subsection-{parentIndex}-{childIndex}" 
+    // Parse subsection IDs: format is "subsection-{parentIndex}-{childIndex}"
     const parseSubsectionId = (id: string) => {
-      const parts = id.split('-');
+      const parts = id.split("-");
       if (parts.length >= 3) {
         return {
           parentIndex: parseInt(parts[1]),
@@ -370,7 +391,11 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
     const activeInfo = parseSubsectionId(activeId);
     const overInfo = parseSubsectionId(overId);
 
-    if (!activeInfo || !overInfo || activeInfo.parentIndex !== overInfo.parentIndex) {
+    if (
+      !activeInfo ||
+      !overInfo ||
+      activeInfo.parentIndex !== overInfo.parentIndex
+    ) {
       return; // Only allow reordering within same parent
     }
 
@@ -565,10 +590,46 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
         <div className="flex justify-between items-start gap-6">
           <div className="flex-1 max-w-2xl">
             <div className="space-y-1">
-              {/* Form Title */}
               <div>
+                <Form.Item name="title">
+                  <Input
+                    variant="filled"
+                    value={form.title}
+                    onChange={(e) => updateForm("title", e.target.value)}
+                    //onBlur={handleTitleBlur}
+                    onKeyDown={handleTitleKeyDown}
+                    placeholder="Untitled form"
+                    className="font-bold"
+                    style={{
+                      fontSize: `${xlFontSize + 4}px`,
+                    }}
+                    autoFocus
+                  />
+                </Form.Item>
+              </div>
+              <div>
+                <Form.Item name="description">
+                  <Input.TextArea
+                    variant="filled"
+                    value={form.description}
+                    onChange={(e) => updateForm("description", e.target.value)}
+                    //onBlur={handleDescriptionBlur}
+                    onKeyDown={handleDescriptionKeyDown}
+                    placeholder="Form description"
+                    className="text-gray-600"
+                    style={{
+                      fontSize: `${largeFontSize}px`,
+                    }}
+                    autoSize={{ minRows: 1, maxRows: 3 }}
+                    autoFocus
+                  />
+                </Form.Item>
+              </div>
+              {/* Form Title */}
+              {/* <div>
                 {editingTitle ? (
                   <Input
+                    variant="underlined"
                     value={form.title}
                     onChange={(e) => updateForm("title", e.target.value)}
                     onBlur={handleTitleBlur}
@@ -600,7 +661,7 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                     {form.title || "Untitled form"}
                   </h1>
                 )}
-              </div>
+              </div> */}
 
               {/* Form Description */}
               <div>
