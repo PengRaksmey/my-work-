@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Button, message, Spin, Tabs, Card, Input, Form } from "antd";
+import { Button, message, Spin, Tabs, Card, Input, Form, Divider } from "antd";
 import { PlusOutlined, SaveOutlined } from "@ant-design/icons";
 import {
   DndContext,
@@ -572,21 +572,9 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
   }
 
   return (
-    <div
-      className={`h-full ${
-        resolvedTheme === "dark"
-          ? "bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800"
-          : "bg-gradient-to-br from-slate-50 via-white to-blue-50"
-      }`}
-    >
+    <div className={`h-full rounded-lg`}>
       {/* Header */}
-      <div
-        className={`border-b px-6 py-6 backdrop-blur-sm ${
-          resolvedTheme === "dark"
-            ? "border-slate-700/50 bg-slate-800/80"
-            : "border-slate-200/50 bg-white/80"
-        }`}
-      >
+      <div className={`px-6 py-6 backdrop-blur-sm rounded-lg`}>
         <div className="flex justify-between items-start gap-6">
           <div className="flex-1 max-w-2xl">
             <div className="space-y-1">
@@ -716,56 +704,48 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
           </div>
         </div>
       </div>
-
+      <Divider dashed />
       {/* Main Navigation Tabs */}
-      <div
-        className={`shadow-lg backdrop-blur-sm mx-auto ${
-          resolvedTheme === "dark"
-            ? "bg-slate-800/70 border-b border-slate-700/30"
-            : "bg-white/70 border-b border-slate-200/30"
-        }`}
+      <Tabs
+        centered
+        activeKey={activeTab}
+        onChange={(key) => {
+          setActiveTab(key);
+          if (key === "preview") {
+            onPreview?.(form);
+          }
+        }}
+        className="px-8"
+        size="large"
+        tabBarStyle={{
+          marginBottom: 0,
+          fontSize: `${largeFontSize}px`,
+          fontWeight: "500",
+        }}
       >
-        <Tabs
-          centered
-          activeKey={activeTab}
-          onChange={(key) => {
-            setActiveTab(key);
-            if (key === "preview") {
-              onPreview?.(form);
-            }
-          }}
-          className="px-8"
-          size="large"
-          tabBarStyle={{
-            marginBottom: 0,
-            fontSize: `${largeFontSize}px`,
-            fontWeight: "500",
-          }}
-        >
-          <TabPane
-            tab={
-              <span
-                className="px-2 py-1"
-                style={{ fontSize: `${largeFontSize}px` }}
-              >
-                Form Builder
-              </span>
-            }
-            key="builder"
-          />
-          <TabPane
-            tab={
-              <span
-                className="px-2 py-1"
-                style={{ fontSize: `${largeFontSize}px` }}
-              >
-                Preview
-              </span>
-            }
-            key="preview"
-          />
-        </Tabs>
-      </div>
+        <TabPane
+          tab={
+            <span
+              className="px-2 py-1"
+              style={{ fontSize: `${largeFontSize}px` }}
+            >
+              Form Builder
+            </span>
+          }
+          key="builder"
+        />
+        <TabPane
+          tab={
+            <span
+              className="px-2 py-1"
+              style={{ fontSize: `${largeFontSize}px` }}
+            >
+              Preview
+            </span>
+          }
+          key="preview"
+        />
+      </Tabs>
 
       {/* Content */}
       <div className="flex-1 overflow-hidden">
@@ -832,7 +812,13 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
 
                     {(!form.question_groups ||
                       form.question_groups.length === 0) && (
-                      <div className=" rounded-xl border-2 border-dashed border-gray-300 p-16 text-center shadow-sm">
+                      <div
+                        className={`rounded-xl border-2 border-dashed p-16 text-center shadow-sm ${
+                          resolvedTheme === "light"
+                            ? "bg-white"
+                            : "bg-[#1F1F1F]"
+                        }`}
+                      >
                         <div className="max-w-sm mx-auto">
                           <div className="w-16 h-16  rounded-full flex items-center justify-center mx-auto mb-4">
                             <PlusOutlined className="text-2xl " />

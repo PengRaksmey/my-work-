@@ -67,19 +67,11 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ pageTitle }) => {
 
   return (
     <Header
-      className="flex items-center justify-between px-2 sm:px-4 lg:px-6 shadow-sm backdrop-blur-md"
+      className="flex items-center justify-between px-2 sm:px-4 lg:px-6 backdrop-blur-md shadow-lg shadow-gray-700/30"
       style={{
         padding: "0 30px",
         background:
-          resolvedTheme === "dark"
-            ? "rgba(31, 31, 31, 0.95)"
-            : "rgba(255, 255, 255, 0.95)",
-        borderBottom:
-          resolvedTheme === "light"
-            ? "1px solid rgba(0, 0, 0, 0.06)"
-            : "1px solid rgba(255, 255, 255, 0.06)",
-        backdropFilter: "blur(8px)",
-        transition: "all 0.3s ease",
+          resolvedTheme === "dark" ? "rgba(31, 31, 31, 0.95)" : "white",
       }}
     >
       {/* Left section - Page info and search */}
@@ -87,9 +79,9 @@ const HeaderTop: React.FC<HeaderTopProps> = ({ pageTitle }) => {
         {/* Page title */}
         <div className="flex items-center gap-2 sm:gap-3">
           <h1
-            className={`text-sm sm:text-base lg:text-lg xl:text-xl font-bold tracking-tight truncate max-w-[100px] sm:max-w-[200px] lg:max-w-none ${
-              resolvedTheme === "dark" ? "text-white" : "text-slate-900"
-            }`}
+            className={`text-sm sm:text-base lg:text-lg xl:text-xl font-bold tracking-tight truncate max-w-[100px] sm:max-w-[200px] lg:max-w-none 
+              ${resolvedTheme === "dark" ? "text-white" : "text-slate-900"}
+          `}
             title={currentPageTitle}
           >
             {currentPageTitle}
