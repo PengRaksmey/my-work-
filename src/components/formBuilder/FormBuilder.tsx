@@ -28,14 +28,9 @@ const { TextArea } = Input;
 interface FormBuilderProps {
   formId?: number;
   onSave?: (form: FormData) => void;
-  onPreview?: (form: FormData) => void;
 }
 
-const FormBuilder: React.FC<FormBuilderProps> = ({
-  formId,
-  onSave,
-  onPreview,
-}) => {
+const FormBuilder: React.FC<FormBuilderProps> = ({ formId, onSave }) => {
   const { auth } = useAuth();
   const { resolvedTheme, themeConfig } = useAppSettings();
 
@@ -572,7 +567,7 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
   }
 
   return (
-    <div className={`h-full rounded-lg`}>
+    <div className={`h-full rounded-lg border border-dashed`}>
       {/* Header */}
       <div className={`px-6 py-6 backdrop-blur-sm rounded-lg`}>
         <div className="flex justify-between items-start gap-6">
@@ -711,9 +706,6 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
         activeKey={activeTab}
         onChange={(key) => {
           setActiveTab(key);
-          if (key === "preview") {
-            onPreview?.(form);
-          }
         }}
         className="px-8"
         size="large"
@@ -813,7 +805,7 @@ const FormBuilder: React.FC<FormBuilderProps> = ({
                     {(!form.question_groups ||
                       form.question_groups.length === 0) && (
                       <div
-                        className={`rounded-xl border-2 border-dashed p-16 text-center shadow-sm ${
+                        className={`rounded-xl border-1 border-dashed p-16 text-center shadow-sm ${
                           resolvedTheme === "light"
                             ? "bg-white"
                             : "bg-[#1F1F1F]"
