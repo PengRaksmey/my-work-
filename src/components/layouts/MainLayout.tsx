@@ -104,7 +104,7 @@ const getMenuItems = (
           style: { fontSize: `${largeFontSize}px` },
         },
         {
-          key:"school_infrastructure",
+          key: "school_infrastructure",
           label: t("menu.school_infrastructure"),
           icon: <BookOpen size={largeFontSize} />,
           className: "font-normal",
@@ -724,7 +724,7 @@ const MainLayout: React.FC = () => {
             items={breadcrumbItems}
           />
           <div
-            className={`p-3 sm:p-4 lg:p-6 min-h-[300px] sm:min-h-[360px] rounded-lg ${
+            className={`p-3 sm:p-4 lg:p-6 min-h-[300px] sm:min-h-[360px] rounded-lg shadow-lg shadow-xl/30 ${
               resolvedTheme === "dark" ? "bg-[#1f1f1f]" : "bg-white"
             } transition-all`}
           >
