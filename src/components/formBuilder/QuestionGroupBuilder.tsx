@@ -1,48 +1,65 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   Card,
   Input,
   Button,
+  Popconfirm,
   Space,
+  Collapse,
   Tag,
-  Dropdown,
-  type MenuProps,
-} from 'antd';
-import {
-  PlusOutlined,
-  DeleteOutlined,
-  MoreOutlined,
-  DragOutlined,
-} from '@ant-design/icons';
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+  Form,
+} from "antd";
+import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
+import { useAppSettings } from "../../contexts/useAppSettings";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
   SortableContext,
   verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
-
-import type { QuestionGroup, Question } from '../../api/formServices';
-import QuestionBuilder from './QuestionBuilder';
+} from "@dnd-kit/sortable";
+// DndContext is now handled by the parent FormBuilder
+import type { QuestionGroup, Question } from "../../api/formServices";
+import QuestionBuilder from "./QuestionBuilder";
+import { motion, AnimatePresence } from "framer-motion";
+import { CircleQuestionMark, GripVerticalIcon, Trash2 } from "lucide-react";
 
 const { TextArea } = Input;
 
 interface QuestionGroupBuilderProps {
   questionGroup: QuestionGroup;
   index: number;
-  isSelected?: boolean;
-  onChange: (updates: Partial<QuestionGroup>) => void;
+  onChange: (questionGroup: QuestionGroup) => void;
   onDelete: () => void;
-  onSelect?: () => void;
+  onAddNestedGroup?: (parentGroup: QuestionGroup) => void;
+  level?: number;
+  onSelect?: (
+    element: HTMLElement,
+    parentIndex?: number,
+    childIndex?: number
+  ) => void;
+  isSelected?: boolean;
+  selectedSubsectionIndex?: number | null;
+  dragHandleProps?: Record<string, unknown>;
 }
 
 const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
   questionGroup,
   index,
-  isSelected = false,
   onChange,
   onDelete,
+  onAddNestedGroup,
+  level = 0,
   onSelect,
+  isSelected = false,
+  selectedSubsectionIndex,
+  dragHandleProps,
 }) => {
+  const { resolvedTheme, themeConfig } = useAppSettings();
+
+  // Get font sizes from themeConfig following app pattern
+  const baseFontSize = themeConfig?.token?.fontSize || 16;
+  const largeFontSize = (themeConfig?.token?.fontSizeLG || 18) + 2;
+
   const [editingTitle, setEditingTitle] = useState(false);
   const [editingDescription, setEditingDescription] = useState(false);
 
@@ -54,7 +71,7 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
     transition,
     isDragging,
   } = useSortable({
-    id: `group-${index}`,
+    id: questionGroup.id || `group-${index}`,
   });
 
   const style = {
@@ -63,117 +80,171 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
     opacity: isDragging ? 0.5 : 1,
   };
 
-  // Question management
-  const addQuestion = () => {
+  // Title handlers
+  const handleTitleClick = () => {
+    setEditingTitle(true);
+  };
+
+  const handleTitleBlur = () => {
+    setEditingTitle(false);
+  };
+
+  const handleTitleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      setEditingTitle(false);
+    }
+  };
+
+  const handleTitleChange = (value: string) => {
+    onChange({
+      ...questionGroup,
+      title: value,
+    });
+  };
+
+  // Description handlers
+  const handleDescriptionClick = () => {
+    setEditingDescription(true);
+  };
+
+  const handleDescriptionBlur = () => {
+    setEditingDescription(false);
+  };
+
+  const handleDescriptionKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      setEditingDescription(false);
+    }
+  };
+
+  const handleDescriptionChange = (value: string) => {
+    onChange({
+      ...questionGroup,
+      description: value,
+    });
+  };
+
+  const addQuestion = (e?: React.MouseEvent) => {
+    if (e) {
+      e.stopPropagation();
+    }
     const newQuestion: Question = {
-      question_text: 'New Question',
-      description: '',
-      answer_type: 'text',
+      question_text: "New Question",
+      description: "",
+      answer_type: "text",
       is_required: false,
       sort_order: (questionGroup.questions?.length || 0) + 1,
       options: [],
     };
 
     onChange({
+      ...questionGroup,
       questions: [...(questionGroup.questions || []), newQuestion],
     });
   };
 
-  const updateQuestion = (questionIndex: number, updates: Partial<Question>) => {
-    const updatedQuestions = questionGroup.questions?.map((q, i) =>
-      i === questionIndex ? { ...q, ...updates } : q
-    ) || [];
-
-    onChange({ questions: updatedQuestions });
-  };
-
-  const deleteQuestion = (questionIndex: number) => {
-    const updatedQuestions = questionGroup.questions?.filter((_, i) => i !== questionIndex) || [];
-    onChange({ questions: updatedQuestions });
-  };
-
-  // Subsection management
-  const addSubsection = () => {
-    const newSubsection: QuestionGroup = {
-      title: 'New Subsection',
-      description: '',
-      sort_order: (questionGroup.children?.length || 0) + 1,
-      questions: [],
-      children: [],
-      parent_id: questionGroup.id,
-    };
+  const updateQuestion = (questionIndex: number, updatedQuestion: Question) => {
+    const updatedQuestions =
+      questionGroup.questions?.map((q, i) =>
+        i === questionIndex ? updatedQuestion : q
+      ) || [];
 
     onChange({
-      children: [...(questionGroup.children || []), newSubsection],
+      ...questionGroup,
+      questions: updatedQuestions,
     });
   };
 
-  const updateSubsection = (subsectionIndex: number, updates: Partial<QuestionGroup>) => {
-    const updatedChildren = questionGroup.children?.map((child, i) =>
-      i === subsectionIndex ? { ...child, ...updates } : child
-    ) || [];
+  const deleteQuestion = (questionIndex: number) => {
+    const updatedQuestions =
+      questionGroup.questions?.filter((_, i) => i !== questionIndex) || [];
 
-    onChange({ children: updatedChildren });
+    onChange({
+      ...questionGroup,
+      questions: updatedQuestions,
+    });
   };
 
-  const deleteSubsection = (subsectionIndex: number) => {
-    const updatedChildren = questionGroup.children?.filter((_, i) => i !== subsectionIndex) || [];
-    onChange({ children: updatedChildren });
+  const addNestedGroup = (e?: React.MouseEvent) => {
+    if (e) {
+      e.stopPropagation();
+    }
+    // Handle adding nested group internally, don't use the shared onAddNestedGroup
+    const newNestedGroup: QuestionGroup = {
+      parent_id: questionGroup.id,
+      title: "New Subsection",
+      description: "",
+      sort_order: (questionGroup.children?.length || 0) + 1,
+      questions: [],
+      children: [],
+    };
+
+    // Update this section through onChange to add the nested group
+    onChange({
+      ...questionGroup,
+      children: [...(questionGroup.children || []), newNestedGroup],
+    });
   };
 
-  // Dropdown menu items
-  const dropdownItems: MenuProps['items'] = [
-    {
-      key: 'duplicate',
-      label: 'Duplicate Section',
-      icon: <PlusOutlined />,
-    },
-    {
-      key: 'add-subsection',
-      label: 'Add Subsection',
-      icon: <PlusOutlined />,
-      onClick: addSubsection,
-    },
-    {
-      type: 'divider',
-    },
-    {
-      key: 'delete',
-      label: 'Delete Section',
-      icon: <DeleteOutlined />,
-      danger: true,
-      onClick: onDelete,
-    },
-  ];
+  const updateNestedGroup = (
+    nestedIndex: number,
+    updatedNestedGroup: QuestionGroup
+  ) => {
+    const updatedChildren =
+      questionGroup.children?.map((child, i) =>
+        i === nestedIndex ? updatedNestedGroup : child
+      ) || [];
+
+    onChange({
+      ...questionGroup,
+      children: updatedChildren,
+    });
+  };
+
+  const deleteNestedGroup = (nestedIndex: number) => {
+    const updatedChildren =
+      questionGroup.children?.filter((_, i) => i !== nestedIndex) || [];
+
+    onChange({
+      ...questionGroup,
+      children: updatedChildren,
+    });
+  };
+
+  // Remove the local drag handlers since they're now handled by the parent FormBuilder
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
     try {
-      const fieldData = JSON.parse(e.dataTransfer.getData('application/json'));
-      
+      const fieldData = JSON.parse(e.dataTransfer.getData("application/json"));
+
       if (fieldData.type) {
         const newQuestion: Question = {
-          question_text: `New ${fieldData.label} Question`,
-          description: '',
+          question_text: `New ${fieldData.label}`,
+          description: "",
           answer_type: fieldData.type,
           is_required: false,
           sort_order: (questionGroup.questions?.length || 0) + 1,
-          options: ['select_one', 'radio', 'select_multiple'].includes(fieldData.type)
+          options: ["select_one", "radio", "select_multiple"].includes(
+            fieldData.type
+          )
             ? [
-                { option_text: 'Option 1', value: 'option1', sort_order: 1 },
-                { option_text: 'Option 2', value: 'option2', sort_order: 2 },
+                { option_text: "Option 1", value: "option1", sort_order: 1 },
+                { option_text: "Option 2", value: "option2", sort_order: 2 },
               ]
             : [],
         };
 
         onChange({
+          ...questionGroup,
           questions: [...(questionGroup.questions || []), newQuestion],
         });
       }
     } catch (error) {
-      console.error('Error parsing dropped data:', error);
+      console.error("Error parsing dropped data:", error);
     }
   };
 
@@ -181,193 +252,412 @@ const QuestionGroupBuilder: React.FC<QuestionGroupBuilderProps> = ({
     e.preventDefault();
   };
 
+  const handleSectionClick = (e: React.MouseEvent) => {
+    // Handle section selection for both main sections and subsections
+    if (onSelect) {
+      e.stopPropagation();
+      const element = e.currentTarget as HTMLElement;
+      // For any level, call onSelect - the parent will pass the correct indices
+      onSelect(element);
+    }
+  };
+
   return (
-    <div ref={setNodeRef} style={style} {...attributes}>
+    <div ref={setNodeRef} style={style} {...attributes} className="relative">
       <Card
-        className={`group hover:shadow-lg transition-all duration-200 ${
-          isSelected ? 'ring-2 ring-blue-500' : ''
+        className={`mb-6 shadow-lg border hover:shadow-xl transition-all duration-300 rounded-xl question-group-builder cursor-pointer ${
+          isSelected
+            ? resolvedTheme === "dark"
+              ? "bg-blue-900/30 border-blue-500/70 backdrop-blur-sm ring-2 ring-blue-500/50"
+              : "bg-blue-50/80 border-blue-400/70 backdrop-blur-sm ring-2 ring-blue-400/50"
+            : resolvedTheme === "dark"
+            ? "bg-slate-800/90 border-slate-700/50 backdrop-blur-sm"
+            : "bg-white/95 border-slate-200/50 backdrop-blur-sm"
         }`}
-        onClick={onSelect}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
+        onClick={handleSectionClick}
         title={
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3 flex-1">
-              {/* Drag Handle */}
-              <div
-                {...listeners}
-                className="cursor-move p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
-              >
-                <DragOutlined className="text-gray-400" />
+          <div className="space-y-3 py-2">
+            <div className="flex items-start justify-between pr-1">
+              <div className="flex items-center gap-4 flex-1">
+                <div
+                  {...(dragHandleProps || listeners)}
+                  className={`cursor-move p-2 rounded-lg transition-colors ${
+                    resolvedTheme === "dark"
+                      ? "hover:bg-slate-700/50 text-slate-400"
+                      : "hover:bg-slate-100/50 text-slate-500"
+                  }`}
+                >
+                  <GripVerticalIcon className="text-lg" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  {editingTitle ? (
+                    <Input
+                      value={questionGroup.title}
+                      onChange={(e) => handleTitleChange(e.target.value)}
+                      onBlur={handleTitleBlur}
+                      onKeyDown={handleTitleKeyDown}
+                      className="font-semibold"
+                      style={{
+                        fontSize: `${largeFontSize}px`,
+                        fontWeight: "600",
+                        background: "transparent",
+                        border: "none",
+                        boxShadow: "none",
+                        padding: "8px 0",
+                        borderBottom: `2px solid ${
+                          resolvedTheme === "dark" ? "#60a5fa" : "#3b82f6"
+                        }`,
+                      }}
+                      autoFocus
+                    />
+                  ) : (
+                    <h3
+                      className={`font-semibold cursor-pointer py-2 px-3 rounded-lg transition-all ${
+                        resolvedTheme === "dark"
+                          ? "hover:bg-gray-700 text-gray-100"
+                          : "hover:bg-gray-50 text-gray-900"
+                      }`}
+                      onClick={handleTitleClick}
+                      style={{
+                        fontSize: `${largeFontSize}px`,
+                        minHeight: "32px",
+                        display: "flex",
+                        alignItems: "center",
+                        margin: 0,
+                      }}
+                    >
+                      {questionGroup.title}
+                    </h3>
+                  )}
+                </div>
               </div>
 
-              {/* Title */}
-              <div className="flex-1">
-                {editingTitle ? (
-                  <Input
-                    value={questionGroup.title}
-                    onChange={(e) => onChange({ title: e.target.value })}
-                    onBlur={() => setEditingTitle(false)}
-                    onPressEnter={() => setEditingTitle(false)}
-                    className="font-semibold"
-                    autoFocus
-                  />
-                ) : (
-                  <h3
-                    className="font-semibold cursor-pointer hover:text-blue-600 transition-colors"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setEditingTitle(true);
-                    }}
+              <div className="items-center gap-2 ml-4">
+                <Tag color="#108ee9">
+                  {questionGroup.questions?.length || 0} Questions
+                </Tag>
+                <Space size="large" className="items-center flex">
+                  <Popconfirm
+                    title="Delete this section?"
+                    description="This action cannot be undone."
+                    onConfirm={onDelete}
+                    okText="Delete"
+                    cancelText="Cancel"
+                    okButtonProps={{ danger: true }}
                   >
-                    {questionGroup.title}
-                  </h3>
-                )}
+                    <Button
+                      type="text"
+                      icon={<Trash2 />}
+                      shape="circle"
+                      danger
+                      size="large"
+                      className="transition-transform hover:scale-110"
+                    />
+                  </Popconfirm>
+                </Space>
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="flex items-center gap-2">
-              <Tag color="blue">
-                {questionGroup.questions?.length || 0} Questions
-              </Tag>
-              
-              <Dropdown
-                menu={{ items: dropdownItems }}
-                trigger={['click']}
-                placement="bottomRight"
-              >
-                <Button
-                  type="text"
-                  icon={<MoreOutlined />}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity"
-                  onClick={(e) => e.stopPropagation()}
+            {/* Description below title */}
+            <div className="ml-14 -mt-1">
+              {editingDescription ? (
+                <TextArea
+                  value={questionGroup.description || ""}
+                  onChange={(e) => handleDescriptionChange(e.target.value)}
+                  onBlur={handleDescriptionBlur}
+                  onKeyDown={handleDescriptionKeyDown}
+                  placeholder="Description (optional)"
+                  className={
+                    resolvedTheme === "dark" ? "text-gray-300" : "text-gray-600"
+                  }
+                  style={{
+                    fontSize: `${baseFontSize}px`,
+                    background: "transparent",
+                    border: "none",
+                    boxShadow: "none",
+                    padding: "4px 0",
+                    borderBottom: `1px solid ${
+                      resolvedTheme === "dark" ? "#60a5fa" : "#3b82f6"
+                    }`,
+                    resize: "none",
+                  }}
+                  autoSize={{ minRows: 1, maxRows: 3 }}
+                  autoFocus
                 />
-              </Dropdown>
+              ) : (
+                <p
+                  className={`cursor-pointer py-1 px-3 rounded-lg transition-all ${
+                    questionGroup.description
+                      ? resolvedTheme === "dark"
+                        ? "text-gray-300 hover:bg-gray-700"
+                        : "text-gray-700 hover:bg-gray-50"
+                      : resolvedTheme === "dark"
+                      ? "text-gray-500 hover:bg-gray-700"
+                      : "text-gray-400 hover:bg-gray-50"
+                  }`}
+                  onClick={handleDescriptionClick}
+                  style={{
+                    fontSize: `${baseFontSize}px`,
+                    minHeight: "24px",
+                    display: "flex",
+                    alignItems: "center",
+                    fontWeight: "normal",
+                    //fontStyle: questionGroup.description ? "normal" : "italic",
+                  }}
+                >
+                  {questionGroup.description || "Description (optional)"}
+                </p>
+              )}
             </div>
           </div>
         }
       >
-        {/* Description */}
-        {(editingDescription || questionGroup.description) && (
-          <div className="mb-4 -mt-2">
-            {editingDescription ? (
-              <TextArea
-                value={questionGroup.description || ''}
-                onChange={(e) => onChange({ description: e.target.value })}
-                onBlur={() => setEditingDescription(false)}
-                placeholder="Section description (optional)"
-                autoSize={{ minRows: 1, maxRows: 3 }}
-                autoFocus
-              />
-            ) : (
-              <p
-                className="text-gray-600 dark:text-gray-400 cursor-pointer hover:text-gray-800 dark:hover:text-gray-200"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setEditingDescription(true);
-                }}
-              >
-                {questionGroup.description || 'Click to add description'}
-              </p>
-            )}
+        {/* Questions */}
+        {questionGroup.questions && questionGroup.questions.length > 0 && (
+          <div className="space-y-4">
+            <SortableContext
+              items={questionGroup.questions.map(
+                (q, i) => `question-${questionGroup.id || index}-${q.id || i}`
+              )}
+              strategy={verticalListSortingStrategy}
+            >
+              <AnimatePresence>
+                {questionGroup.questions?.map((question, questionIndex) => (
+                  <motion.div
+                    key={question.id || questionIndex}
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <SortableQuestionBuilder
+                      question={question}
+                      index={questionIndex}
+                      groupId={questionGroup.id || index}
+                      onChange={(updatedQuestion) =>
+                        updateQuestion(questionIndex, updatedQuestion)
+                      }
+                      onDelete={() => deleteQuestion(questionIndex)}
+                    />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </SortableContext>
           </div>
         )}
 
-        {/* Questions List */}
-        {questionGroup.questions && questionGroup.questions.length > 0 && (
-          <div className="space-y-4 mb-4">
+        {/* Nested Groups */}
+        {questionGroup.children && questionGroup.children.length > 0 && (
+          <div className="mt-6 space-y-4">
+            <div
+              className={`text-sm font-semibold mb-3 ${
+                resolvedTheme === "dark" ? "text-slate-300" : "text-slate-700"
+              }`}
+            >
+              Subsections
+            </div>
             <SortableContext
-              items={questionGroup.questions.map((_, i) => `question-${index}-${i}`)}
+              items={questionGroup.children.map(
+                (child, i) => child.id?.toString() || `subsection-${index}-${i}`
+              )}
               strategy={verticalListSortingStrategy}
             >
-              {questionGroup.questions.map((question, questionIndex) => (
-                <QuestionBuilder
-                  key={`question-${index}-${questionIndex}`}
-                  question={question}
-                  index={questionIndex}
-                  groupIndex={index}
-                  onChange={(updates) => updateQuestion(questionIndex, updates)}
-                  onDelete={() => deleteQuestion(questionIndex)}
+              {questionGroup.children.map((nestedGroup, nestedIndex) => (
+                <SortableSubsectionBuilder
+                  key={nestedGroup.id || nestedIndex}
+                  questionGroup={nestedGroup}
+                  index={nestedIndex}
+                  parentIndex={index}
+                  onChange={(updatedGroup) =>
+                    updateNestedGroup(nestedIndex, updatedGroup)
+                  }
+                  onDelete={() => deleteNestedGroup(nestedIndex)}
+                  level={level + 1}
+                  onSelect={(element) => {
+                    // For subsections, we need to pass both parent and child indices
+                    if (onSelect) {
+                      onSelect(element, index, nestedIndex); // parent index, child index
+                    }
+                  }}
+                  isSelected={selectedSubsectionIndex === nestedIndex} // Show selection for subsections
+                  selectedSubsectionIndex={selectedSubsectionIndex}
+                  resolvedTheme={resolvedTheme}
                 />
               ))}
             </SortableContext>
           </div>
         )}
 
-        {/* Subsections */}
-        {questionGroup.children && questionGroup.children.length > 0 && (
-          <div className="space-y-4 mb-4">
-            <div className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">
-              Subsections
-            </div>
-            <SortableContext
-              items={questionGroup.children.map((_, i) => `subsection-${index}-${i}`)}
-              strategy={verticalListSortingStrategy}
-            >
-              {questionGroup.children.map((subsection, subsectionIndex) => (
-                <div key={`subsection-${index}-${subsectionIndex}`} className="ml-4">
-                  <QuestionGroupBuilder
-                    questionGroup={subsection}
-                    index={subsectionIndex}
-                    onChange={(updates) => updateSubsection(subsectionIndex, updates)}
-                    onDelete={() => deleteSubsection(subsectionIndex)}
-                  />
-                </div>
-              ))}
-            </SortableContext>
-          </div>
-        )}
-
-        {/* Empty State / Add Actions */}
+        {/* Empty state */}
         {(!questionGroup.questions || questionGroup.questions.length === 0) &&
           (!questionGroup.children || questionGroup.children.length === 0) && (
-            <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center">
-              <p className="text-gray-500 dark:text-gray-400 mb-4">
+            <div
+              className={`border-2 border-dashed rounded-xl p-8 text-center transition-all duration-300 backdrop-blur-sm ${
+                resolvedTheme === "dark"
+                  ? "border-slate-600/50 bg-slate-800/30 hover:border-slate-500/70 hover:bg-slate-700/40"
+                  : "border-slate-300/60 bg-slate-50/50 hover:border-slate-400/80 hover:bg-slate-100/70"
+              }`}
+              onDrop={handleDrop}
+              onDragOver={handleDragOver}
+            >
+              <div
+                className={`mb-2 font-medium ${
+                  resolvedTheme === "dark" ? "text-slate-300" : "text-slate-600"
+                }`}
+              >
                 Drop fields here or click to add questions
-              </p>
-              <Space>
+              </div>
+              <div className="space-x-2">
                 <Button
                   type="dashed"
                   icon={<PlusOutlined />}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    addQuestion();
-                  }}
+                  onClick={(e) => addQuestion(e)}
+                  className={`transition-all duration-200 ${
+                    resolvedTheme === "dark"
+                      ? "border-blue-600/40 text-blue-400 hover:border-blue-500/60 hover:bg-blue-900/20"
+                      : "border-blue-400/50 text-blue-600 hover:border-blue-500/70 hover:bg-blue-50/70"
+                  }`}
                 >
                   Add Question
                 </Button>
-                <Button
-                  type="dashed"
-                  icon={<PlusOutlined />}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    addSubsection();
-                  }}
-                >
-                  Add Subsection
-                </Button>
-              </Space>
+                {level < 2 && onAddNestedGroup && (
+                  <Button
+                    type="dashed"
+                    icon={<PlusOutlined />}
+                    onClick={(e) => addNestedGroup(e)}
+                    className={`transition-all duration-200 ${
+                      resolvedTheme === "dark"
+                        ? "border-emerald-600/40 text-emerald-400 hover:border-emerald-500/60 hover:bg-emerald-900/20"
+                        : "border-emerald-400/50 text-emerald-600 hover:border-emerald-500/70 hover:bg-emerald-50/70"
+                    }`}
+                  >
+                    Add Subsection
+                  </Button>
+                )}
+              </div>
             </div>
           )}
-
-        {/* Add Question Button */}
-        {questionGroup.questions && questionGroup.questions.length > 0 && (
-          <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-            <Button
-              type="dashed"
-              icon={<PlusOutlined />}
-              onClick={(e) => {
-                e.stopPropagation();
-                addQuestion();
-              }}
-              className="w-full"
-            >
-              Add Question
-            </Button>
-          </div>
-        )}
       </Card>
+    </div>
+  );
+};
+
+// Sortable wrapper for QuestionBuilder
+interface SortableQuestionBuilderProps {
+  question: Question;
+  index: number;
+  groupId: number | string;
+  onChange: (question: Question) => void;
+  onDelete: () => void;
+}
+
+const SortableQuestionBuilder: React.FC<SortableQuestionBuilderProps> = ({
+  question,
+  index,
+  groupId,
+  onChange,
+  onDelete,
+}) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: `question-${groupId}-${question.id || index}`,
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} {...attributes}>
+      <QuestionBuilder
+        question={question}
+        index={index}
+        onChange={onChange}
+        onDelete={onDelete}
+        dragHandleProps={listeners}
+      />
+    </div>
+  );
+};
+
+// Sortable wrapper for subsections
+interface SortableSubsectionBuilderProps {
+  questionGroup: QuestionGroup;
+  index: number;
+  parentIndex: number;
+  onChange: (questionGroup: QuestionGroup) => void;
+  onDelete: () => void;
+  level: number;
+  onSelect?: (
+    element: HTMLElement,
+    parentIndex?: number,
+    childIndex?: number
+  ) => void;
+  isSelected?: boolean;
+  selectedSubsectionIndex?: number | null;
+  resolvedTheme: string;
+}
+
+const SortableSubsectionBuilder: React.FC<SortableSubsectionBuilderProps> = ({
+  questionGroup,
+  index,
+  parentIndex,
+  onChange,
+  onDelete,
+  level,
+  onSelect,
+  isSelected,
+  selectedSubsectionIndex,
+  resolvedTheme,
+}) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: questionGroup.id?.toString() || `subsection-${parentIndex}-${index}`,
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      className={`ml-6 border-l-2 pl-4 ${
+        resolvedTheme === "dark" ? "border-slate-600/50" : "border-slate-300/60"
+      }`}
+    >
+      <QuestionGroupBuilder
+        questionGroup={questionGroup}
+        index={index}
+        onChange={onChange}
+        onDelete={onDelete}
+        onAddNestedGroup={undefined}
+        level={level}
+        onSelect={onSelect}
+        isSelected={isSelected}
+        selectedSubsectionIndex={selectedSubsectionIndex}
+        dragHandleProps={listeners}
+      />
     </div>
   );
 };

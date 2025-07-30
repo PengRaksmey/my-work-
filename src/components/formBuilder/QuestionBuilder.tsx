@@ -1,24 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
-  Card,
   Input,
   Select,
   Switch,
   Button,
   Dropdown,
-  type MenuProps,
-} from 'antd';
+  Menu,
+  Tooltip,
+  Popconfirm,
+} from "antd";
 import {
   DeleteOutlined,
   PlusOutlined,
   MoreOutlined,
-  DragOutlined,
   CopyOutlined,
-} from '@ant-design/icons';
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-
-import type { Question, FormOption } from '../../api/formServices';
+} from "@ant-design/icons";
+import { useAppSettings } from "../../contexts/useAppSettings";
+import type { Question, FormOption } from "../../api/formServices";
+import {
+  AlignJustify,
+  CircleChevronDown,
+  Disc2,
+  GripVerticalIcon,
+  SquareCheck,
+  SquareSigma,
+  TypeOutline,
+} from "lucide-react";
 
 const { TextArea } = Input;
 const { Option } = Select;
@@ -26,40 +33,43 @@ const { Option } = Select;
 interface QuestionBuilderProps {
   question: Question;
   index: number;
-  groupIndex: number;
-  onChange: (updates: Partial<Question>) => void;
+  onChange: (question: Question) => void;
   onDelete: () => void;
+  dragHandleProps?: any;
+  onShowToolbar?: (
+    element: HTMLElement,
+    context: "form" | "section" | "question",
+    targetId: string
+  ) => void;
+  onHideToolbar?: () => void;
 }
 
 const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
   question,
   index,
-  groupIndex,
   onChange,
   onDelete,
+  dragHandleProps,
+  onShowToolbar,
+  onHideToolbar,
 }) => {
-  const [showDescription, setShowDescription] = useState(!!question.description);
-  const [editingQuestion, setEditingQuestion] = useState(false);
-  const [editingDescription, setEditingDescription] = useState(false);
+  const { resolvedTheme, themeConfig } = useAppSettings();
+  const [isSelected, setIsSelected] = useState(false);
+  const [showDescription, setShowDescription] = useState(
+    !!question.description
+  );
 
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({
-    id: `question-${groupIndex}-${index}`,
-  });
+  // Get font sizes from themeConfig following app pattern
+  const baseFontSize = themeConfig?.token?.fontSize || 16;
+  const largeFontSize = (themeConfig?.token?.fontSizeLG || 18) + 2;
 
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
+  const updateQuestion = (field: keyof Question, value: any) => {
+    onChange({
+      ...question,
+      [field]: value,
+    });
   };
 
-  // Option management
   const addOption = () => {
     const newOption: FormOption = {
       option_text: `Option ${(question.options?.length || 0) + 1}`,
@@ -68,290 +78,539 @@ const QuestionBuilder: React.FC<QuestionBuilderProps> = ({
     };
 
     onChange({
+      ...question,
       options: [...(question.options || []), newOption],
     });
   };
 
-  const updateOption = (optionIndex: number, updates: Partial<FormOption>) => {
-    const updatedOptions = question.options?.map((opt, i) =>
-      i === optionIndex ? { ...opt, ...updates } : opt
-    ) || [];
+  const updateOption = (optionIndex: number, updatedOption: FormOption) => {
+    const updatedOptions =
+      question.options?.map((opt, i) =>
+        i === optionIndex ? updatedOption : opt
+      ) || [];
 
-    onChange({ options: updatedOptions });
+    onChange({
+      ...question,
+      options: updatedOptions,
+    });
   };
 
   const deleteOption = (optionIndex: number) => {
-    const updatedOptions = question.options?.filter((_, i) => i !== optionIndex) || [];
-    onChange({ options: updatedOptions });
+    const updatedOptions =
+      question.options?.filter((_, i) => i !== optionIndex) || [];
+
+    onChange({
+      ...question,
+      options: updatedOptions,
+    });
   };
 
-  const hasOptions = ['select_one', 'radio', 'select_multiple'].includes(question.answer_type);
+  const hasOptions = ["select_one", "radio", "select_multiple"].includes(
+    question.answer_type
+  );
 
-  // Question type configurations
-  const questionTypes = [
-    { value: 'text', label: 'Short Answer', icon: '📝' },
-    { value: 'textarea', label: 'Paragraph', icon: '📄' },
-    { value: 'number', label: 'Number', icon: '🔢' },
-    { value: 'radio', label: 'Multiple Choice', icon: '🔘' },
-    { value: 'select_multiple', label: 'Checkboxes', icon: '☑️' },
-    { value: 'select_one', label: 'Dropdown', icon: '📋' },
-  ];
+  const moreOptionsMenu = (
+    <Menu
+      items={[
+        {
+          key: "add-description",
+          label: showDescription ? "Remove description" : "Add description",
+          onClick: () => {
+            if (showDescription) {
+              // Hide description and clear it
+              setShowDescription(false);
+              updateQuestion("description", undefined);
+            } else {
+              // Show description and initialize it
+              setShowDescription(true);
+              if (question.description === undefined) {
+                updateQuestion("description", "");
+              }
+            }
+          },
+        },
+      ]}
+    />
+  );
 
-  // More options menu
-  const moreOptionsItems: MenuProps['items'] = [
-    {
-      key: 'description',
-      label: showDescription ? 'Remove description' : 'Add description',
-      onClick: () => {
-        setShowDescription(!showDescription);
-        if (showDescription) {
-          onChange({ description: undefined });
-        } else {
-          onChange({ description: '' });
-        }
-      },
-    },
-    {
-      key: 'duplicate',
-      label: 'Duplicate question',
-      icon: <CopyOutlined />,
-    },
-    {
-      type: 'divider',
-    },
-    {
-      key: 'delete',
-      label: 'Delete question',
-      icon: <DeleteOutlined />,
-      danger: true,
-      onClick: onDelete,
-    },
-  ];
+  const handleQuestionClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsSelected(true);
+    if (onShowToolbar) {
+      const questionElement = e.currentTarget as HTMLElement;
+      onShowToolbar(
+        questionElement,
+        "question",
+        `question-${question.id || index}`
+      );
+    }
+  };
+
+  const handleQuestionMouseEnter = (e: React.MouseEvent) => {
+    if (onShowToolbar) {
+      const questionElement = e.currentTarget as HTMLElement;
+      onShowToolbar(
+        questionElement,
+        "question",
+        `question-${question.id || index}`
+      );
+    }
+  };
+
+  const handleQuestionMouseLeave = () => {
+    if (onHideToolbar) {
+      onHideToolbar();
+    }
+  };
 
   return (
-    <div ref={setNodeRef} style={style} {...attributes}>
-      <Card
-        className="group hover:shadow-md transition-all duration-200 border-l-4 border-l-blue-500"
-        size="small"
-      >
-        <div className="space-y-4">
+    <div
+      data-toolbar-id={`question-${question.id || index}`}
+      className={`rounded-xl border transition-all duration-300 mb-4 backdrop-blur-sm question-builder ${
+        resolvedTheme === "dark"
+          ? "bg-slate-800/90 border-slate-700/50 hover:border-slate-600/70 shadow-lg"
+          : "bg-white/95 border-slate-200/50 hover:border-slate-300/70 shadow-md hover:shadow-lg"
+      }`}
+      onClick={handleQuestionClick}
+      onMouseEnter={handleQuestionMouseEnter}
+      onBlur={() => setIsSelected(false)}
+      onMouseLeave={handleQuestionMouseLeave}
+    >
+      {/* Drag Handle */}
+      <div className="flex">
+        <div
+          className={`flex items-center justify-center w-6 cursor-move rounded-l-xl transition-colors ${
+            resolvedTheme === "dark"
+              ? "bg-slate-700/80 hover:bg-slate-600/80 text-slate-400"
+              : "bg-slate-100/80 hover:bg-slate-200/80 text-slate-500"
+          }`}
+          {...dragHandleProps}
+        >
+          <GripVerticalIcon className="text-xs" />
+        </div>
+
+        {/* Main Content */}
+        <div className="flex-1 p-6">
           {/* Question Header */}
-          <div className="flex items-start gap-3">
-            {/* Drag Handle */}
-            <div
-              {...listeners}
-              className="cursor-move p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 mt-1"
-            >
-              <DragOutlined className="text-gray-400 text-sm" />
-            </div>
-
-            {/* Question Content */}
-            <div className="flex-1 space-y-3">
-              {/* Question Text */}
-              <div>
-                {editingQuestion ? (
-                  <Input
-                    value={question.question_text}
-                    onChange={(e) => onChange({ question_text: e.target.value })}
-                    onBlur={() => setEditingQuestion(false)}
-                    onPressEnter={() => setEditingQuestion(false)}
-                    className="font-medium text-lg"
-                    placeholder="Question"
-                    autoFocus
-                  />
-                ) : (
-                  <h4
-                    className="font-medium text-lg cursor-pointer hover:text-blue-600 transition-colors"
-                    onClick={() => setEditingQuestion(true)}
-                  >
-                    {question.question_text || 'Click to edit question'}
-                  </h4>
-                )}
-              </div>
-
-              {/* Description */}
+          <div className="flex items-start gap-4 mb-4">
+            {/* Question Text Input */}
+            <div className="flex-1">
+              <Input
+                value={question.question_text}
+                onChange={(e) =>
+                  updateQuestion("question_text", e.target.value)
+                }
+                placeholder="Question"
+                className={`font-medium border-0 border-b-2 rounded-none shadow-none px-0 ${
+                  resolvedTheme === "dark" ? "text-slate-100" : "text-slate-900"
+                }`}
+                style={{
+                  fontSize: `${largeFontSize}px`,
+                  background: "transparent",
+                  borderBottomColor:
+                    resolvedTheme === "dark" ? "#60a5fa" : "#3b82f6",
+                }}
+              />
               {showDescription && (
-                <div>
-                  {editingDescription ? (
-                    <TextArea
-                      value={question.description || ''}
-                      onChange={(e) => onChange({ description: e.target.value })}
-                      onBlur={() => setEditingDescription(false)}
-                      placeholder="Question description (optional)"
-                      autoSize={{ minRows: 1, maxRows: 3 }}
-                      autoFocus
-                    />
-                  ) : (
-                    <p
-                      className="text-gray-600 dark:text-gray-400 text-sm cursor-pointer hover:text-gray-800 dark:hover:text-gray-200"
-                      onClick={() => setEditingDescription(true)}
-                    >
-                      {question.description || 'Click to add description'}
-                    </p>
-                  )}
+                <div className="mt-2">
+                  <TextArea
+                    value={question.description || ""}
+                    onChange={(e) =>
+                      updateQuestion("description", e.target.value)
+                    }
+                    placeholder="Description (optional)"
+                    className={`border-0 resize-none shadow-none px-0 ${
+                      resolvedTheme === "dark"
+                        ? "text-slate-300"
+                        : "text-slate-600"
+                    }`}
+                    style={{
+                      fontSize: `${baseFontSize}px`,
+                      background: "transparent",
+                      borderBottomColor:
+                        resolvedTheme === "dark" ? "#60a5fa" : "#3b82f6",
+                    }}
+                    autoSize={{ minRows: 1, maxRows: 3 }}
+                  />
                 </div>
               )}
-
-              {/* Question Preview */}
-              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
-                {/* Answer Type Preview */}
-                {question.answer_type === 'text' && (
-                  <div className="border-b border-dotted border-gray-400 pb-2">
-                    <span className="text-gray-500 text-sm">Short answer text</span>
-                  </div>
-                )}
-
-                {question.answer_type === 'textarea' && (
-                  <div className="border border-dotted border-gray-400 rounded p-3 h-20">
-                    <span className="text-gray-500 text-sm">Long answer text</span>
-                  </div>
-                )}
-
-                {question.answer_type === 'number' && (
-                  <div className="border-b border-dotted border-gray-400 pb-2">
-                    <span className="text-gray-500 text-sm">Number</span>
-                  </div>
-                )}
-
-                {/* Options for choice questions */}
-                {hasOptions && (
-                  <div className="space-y-2">
-                    {question.options?.map((option, optionIndex) => (
-                      <div
-                        key={optionIndex}
-                        className="flex items-center gap-3 group/option"
-                      >
-                        {/* Option Icon */}
-                        <div className="w-4 h-4 flex items-center justify-center">
-                          {question.answer_type === 'radio' && (
-                            <div className="w-3 h-3 border-2 border-gray-400 rounded-full" />
-                          )}
-                          {question.answer_type === 'select_multiple' && (
-                            <div className="w-3 h-3 border-2 border-gray-400 rounded" />
-                          )}
-                          {question.answer_type === 'select_one' && (
-                            <span className="text-sm text-gray-600">{optionIndex + 1}.</span>
-                          )}
-                        </div>
-
-                        {/* Option Text */}
-                        <Input
-                          value={option.option_text}
-                          onChange={(e) =>
-                            updateOption(optionIndex, { option_text: e.target.value })
-                          }
-                          placeholder={`Option ${optionIndex + 1}`}
-                          className="flex-1 border-0 bg-transparent px-1 shadow-none"
-                        />
-
-                        {/* Delete Option */}
-                        <Button
-                          type="text"
-                          size="small"
-                          icon={<DeleteOutlined />}
-                          className="opacity-0 group-hover/option:opacity-100 transition-opacity text-red-500 hover:bg-red-50"
-                          onClick={() => deleteOption(optionIndex)}
-                        />
-                      </div>
-                    ))}
-
-                    {/* Add Option */}
-                    <div className="flex items-center gap-3 mt-3">
-                      <div className="w-4 h-4 flex items-center justify-center">
-                        {question.answer_type === 'radio' && (
-                          <div className="w-3 h-3 border-2 border-gray-400 rounded-full" />
-                        )}
-                        {question.answer_type === 'select_multiple' && (
-                          <div className="w-3 h-3 border-2 border-gray-400 rounded" />
-                        )}
-                        {question.answer_type === 'select_one' && (
-                          <span className="text-sm text-gray-600">
-                            {(question.options?.length || 0) + 1}.
-                          </span>
-                        )}
-                      </div>
-                      <Button
-                        type="text"
-                        icon={<PlusOutlined />}
-                        onClick={addOption}
-                        className="text-blue-600 hover:bg-blue-50"
-                      >
-                        Add option
-                      </Button>
-                    </div>
-
-                    {/* Add "Other" option for radio and checkboxes */}
-                    {(question.answer_type === 'radio' || question.answer_type === 'select_multiple') && (
-                      <div className="flex items-center gap-3 mt-2">
-                        <div className="w-4 h-4 flex items-center justify-center">
-                          {question.answer_type === 'radio' && (
-                            <div className="w-3 h-3 border-2 border-gray-400 rounded-full" />
-                          )}
-                          {question.answer_type === 'select_multiple' && (
-                            <div className="w-3 h-3 border-2 border-gray-400 rounded" />
-                          )}
-                        </div>
-                        <Button
-                          type="text"
-                          className="text-green-600 hover:bg-green-50"
-                        >
-                          Add "Other"
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
             </div>
 
             {/* Question Type Selector */}
-            <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
               <Select
                 value={question.answer_type}
-                onChange={(value) => onChange({ answer_type: value })}
-                className="w-40"
-                placeholder="Question type"
+                onChange={(value) => updateQuestion("answer_type", value)}
+                className={`w-50 rounded-lg ${
+                  resolvedTheme === "dark"
+                    ? "bg-slate-700/80 border-slate-600"
+                    : "bg-white border-slate-300"
+                }`}
+                size="large"
+                suffixIcon={null}
+                style={{
+                  borderRadius: "8px",
+                }}
               >
-                {questionTypes.map((type) => (
-                  <Option key={type.value} value={type.value}>
-                    <div className="flex items-center gap-2">
-                      <span>{type.icon}</span>
-                      <span>{type.label}</span>
-                    </div>
-                  </Option>
-                ))}
+                <Option value="text">
+                  <div className="flex items-center gap-2">
+                    <TypeOutline />
+                    <span>Short answer</span>
+                  </div>
+                </Option>
+                <Option value="textarea">
+                  <div className="flex items-center gap-2">
+                    <AlignJustify />
+                    <span>Paragraph</span>
+                  </div>
+                </Option>
+                <Option value="radio">
+                  <div className="flex items-center gap-2">
+                    <Disc2 />
+                    <span>Multiple choice</span>
+                  </div>
+                </Option>
+                <Option value="select_multiple">
+                  <div className="flex items-center gap-2">
+                    <SquareCheck />
+                    <span>Checkboxes</span>
+                  </div>
+                </Option>
+                <Option value="select_one">
+                  <div className="flex items-center gap-2">
+                    <CircleChevronDown />
+                    <span>Dropdown</span>
+                  </div>
+                </Option>
+                <Option value="number">
+                  <div className="flex items-center gap-2">
+                    <SquareSigma />
+                    <span>Number</span>
+                  </div>
+                </Option>
               </Select>
+            </div>
+          </div>
 
-              {/* Actions */}
-              <div className="flex items-center gap-1">
-                {/* Required Toggle */}
-                <div className="flex items-center gap-1">
-                  <Switch
-                    size="small"
-                    checked={question.is_required}
-                    onChange={(checked) => onChange({ is_required: checked })}
-                  />
-                  <span className="text-xs text-gray-600">Required</span>
+          {/* Question Preview/Options */}
+          <div className="mb-4">
+            {/* Short Answer Preview */}
+            {question.answer_type === "text" && (
+              <div
+                className={`border-b border-dotted py-2 ${
+                  resolvedTheme === "dark"
+                    ? "border-slate-600"
+                    : "border-slate-300"
+                }`}
+              >
+                <span
+                  className={`text-sm ${
+                    resolvedTheme === "dark"
+                      ? "text-slate-400"
+                      : "text-slate-500"
+                  }`}
+                >
+                  Short answer text
+                </span>
+              </div>
+            )}
+
+            {/* Paragraph Preview */}
+            {question.answer_type === "textarea" && (
+              <div
+                className={`border border-dotted rounded-lg p-3 h-20 ${
+                  resolvedTheme === "dark"
+                    ? "border-slate-600"
+                    : "border-slate-300"
+                }`}
+              >
+                <span
+                  className={`text-sm ${
+                    resolvedTheme === "dark"
+                      ? "text-slate-400"
+                      : "text-slate-500"
+                  }`}
+                >
+                  Long answer text
+                </span>
+              </div>
+            )}
+
+            {/* Number Preview */}
+            {question.answer_type === "number" && (
+              <div
+                className={`border-b border-dotted py-2 ${
+                  resolvedTheme === "dark"
+                    ? "border-slate-600"
+                    : "border-slate-300"
+                }`}
+              >
+                <span
+                  className={`text-sm ${
+                    resolvedTheme === "dark"
+                      ? "text-slate-400"
+                      : "text-slate-500"
+                  }`}
+                >
+                  Number
+                </span>
+              </div>
+            )}
+
+            {/* Multiple Choice Options */}
+            {hasOptions && (
+              <div className="space-y-2">
+                {question.options?.map((option, optionIndex) => (
+                  <div
+                    key={option.id || optionIndex}
+                    className="flex items-center gap-3 group"
+                  >
+                    {/* Option Icon */}
+                    <div className="flex items-center justify-center w-5 h-5">
+                      {question.answer_type === "radio" && (
+                        <div
+                          className={`w-4 h-4 border-2 rounded-full ${
+                            resolvedTheme === "dark"
+                              ? "border-slate-500"
+                              : "border-slate-400"
+                          }`}
+                        ></div>
+                      )}
+                      {question.answer_type === "select_multiple" && (
+                        <div
+                          className={`w-4 h-4 border-2 rounded ${
+                            resolvedTheme === "dark"
+                              ? "border-slate-500"
+                              : "border-slate-400"
+                          }`}
+                        ></div>
+                      )}
+                      {question.answer_type === "select_one" && (
+                        <span
+                          className={`text-sm ${
+                            resolvedTheme === "dark"
+                              ? "text-slate-400"
+                              : "text-slate-600"
+                          }`}
+                        >
+                          {optionIndex + 1}.
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Option Text */}
+                    <Input
+                      value={option.option_text}
+                      onChange={(e) =>
+                        updateOption(optionIndex, {
+                          ...option,
+                          option_text: e.target.value,
+                        })
+                      }
+                      placeholder={`Option ${optionIndex + 1}`}
+                      className={`flex-1 border-0 border-b rounded-none shadow-none px-1 ${
+                        resolvedTheme === "dark"
+                          ? "text-slate-200"
+                          : "text-slate-800"
+                      }`}
+                      style={{
+                        background: "transparent",
+                        borderBottomColor:
+                          resolvedTheme === "dark" ? "#64748b" : "#cbd5e1",
+                      }}
+                    />
+
+                    {/* Delete Option */}
+                    <Button
+                      type="text"
+                      icon={<DeleteOutlined />}
+                      size="small"
+                      className={`opacity-0 group-hover:opacity-100 transition-all duration-200 rounded-lg ${
+                        resolvedTheme === "dark"
+                          ? "hover:bg-red-900/30 text-red-400"
+                          : "hover:bg-red-50 text-red-500"
+                      }`}
+                      onClick={() => deleteOption(optionIndex)}
+                    />
+                  </div>
+                ))}
+
+                {/* Add Option */}
+                <div className="flex items-center gap-3 mt-3">
+                  <div className="flex items-center justify-center w-5 h-5">
+                    {question.answer_type === "radio" && (
+                      <div
+                        className={`w-4 h-4 border-2 rounded-full ${
+                          resolvedTheme === "dark"
+                            ? "border-slate-500"
+                            : "border-slate-400"
+                        }`}
+                      ></div>
+                    )}
+                    {question.answer_type === "select_multiple" && (
+                      <div
+                        className={`w-4 h-4 border-2 rounded ${
+                          resolvedTheme === "dark"
+                            ? "border-slate-500"
+                            : "border-slate-400"
+                        }`}
+                      ></div>
+                    )}
+                    {question.answer_type === "select_one" && (
+                      <span
+                        className={`text-sm ${
+                          resolvedTheme === "dark"
+                            ? "text-slate-400"
+                            : "text-slate-600"
+                        }`}
+                      >
+                        {(question.options?.length || 0) + 1}.
+                      </span>
+                    )}
+                  </div>
+                  <Button
+                    type="text"
+                    icon={<PlusOutlined />}
+                    onClick={addOption}
+                    className={`px-1 transition-all duration-200 rounded-lg ${
+                      resolvedTheme === "dark"
+                        ? "text-blue-400 hover:bg-blue-900/20 hover:text-blue-300"
+                        : "text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+                    }`}
+                  >
+                    Add option
+                  </Button>
                 </div>
 
-                {/* More Options */}
+                {/* Add "Other" option for radio and checkboxes */}
+                {(question.answer_type === "radio" ||
+                  question.answer_type === "select_multiple") && (
+                  <div className="flex items-center gap-3 mt-2">
+                    <div className="flex items-center justify-center w-5 h-5">
+                      {question.answer_type === "radio" && (
+                        <div
+                          className={`w-4 h-4 border-2 rounded-full ${
+                            resolvedTheme === "dark"
+                              ? "border-slate-500"
+                              : "border-slate-400"
+                          }`}
+                        ></div>
+                      )}
+                      {question.answer_type === "select_multiple" && (
+                        <div
+                          className={`w-4 h-4 border-2 rounded ${
+                            resolvedTheme === "dark"
+                              ? "border-slate-500"
+                              : "border-slate-400"
+                          }`}
+                        ></div>
+                      )}
+                    </div>
+                    <Button
+                      type="text"
+                      className={`px-1 transition-all duration-200 rounded-lg ${
+                        resolvedTheme === "dark"
+                          ? "text-emerald-400 hover:bg-emerald-900/20 hover:text-emerald-300"
+                          : "text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
+                      }`}
+                    >
+                      Add "Other"
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Bottom Toolbar */}
+          <div
+            className={`flex items-center justify-between pt-4 border-t ${
+              resolvedTheme === "dark"
+                ? "border-slate-700/50"
+                : "border-slate-200/50"
+            }`}
+          >
+            <div className="flex items-center gap-4">
+              {/* Left side - empty now since add description moved to more options */}
+            </div>
+
+            <div className="flex items-center gap-2">
+              {/* Required Toggle */}
+              <div className="flex items-center gap-2 mr-4">
+                <span
+                  className={`text-sm ${
+                    resolvedTheme === "dark"
+                      ? "text-slate-300"
+                      : "text-slate-700"
+                  }`}
+                >
+                  Required
+                </span>
+                <Switch
+                  size="small"
+                  checked={question.is_required}
+                  onChange={(checked) => updateQuestion("is_required", checked)}
+                />
+              </div>
+
+              {/* Action Buttons */}
+              <Tooltip title="Duplicate">
+                <Button
+                  type="text"
+                  icon={<CopyOutlined />}
+                  size="small"
+                  className={`rounded-lg transition-all duration-200 ${
+                    resolvedTheme === "dark"
+                      ? "text-slate-400 hover:bg-slate-700/50 hover:text-slate-300"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-700"
+                  }`}
+                />
+              </Tooltip>
+
+              <Tooltip title="Delete">
+                <Popconfirm
+                  title="Delete this question?"
+                  description="This action cannot be undone."
+                  onConfirm={onDelete}
+                  okText="Delete"
+                  cancelText="Cancel"
+                  okButtonProps={{ danger: true }}
+                >
+                  <Button
+                    type="text"
+                    icon={<DeleteOutlined />}
+                    size="small"
+                    className={`rounded-lg transition-all duration-200 ${
+                      resolvedTheme === "dark"
+                        ? "text-red-400 hover:bg-red-900/30 hover:text-red-300"
+                        : "text-red-500 hover:bg-red-50 hover:text-red-600"
+                    }`}
+                  />
+                </Popconfirm>
+              </Tooltip>
+
+              <Tooltip title="More options">
                 <Dropdown
-                  menu={{ items: moreOptionsItems }}
-                  trigger={['click']}
+                  overlay={moreOptionsMenu}
+                  trigger={["click"]}
                   placement="bottomRight"
                 >
                   <Button
                     type="text"
-                    size="small"
                     icon={<MoreOutlined />}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity"
+                    size="small"
+                    className={`rounded-lg transition-all duration-200 ${
+                      resolvedTheme === "dark"
+                        ? "text-slate-400 hover:bg-slate-700/50 hover:text-slate-300"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-700"
+                    }`}
                   />
                 </Dropdown>
-              </div>
+              </Tooltip>
             </div>
           </div>
         </div>
-      </Card>
+      </div>
     </div>
   );
 };

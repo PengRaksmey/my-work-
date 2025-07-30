@@ -5,9 +5,14 @@ import {
   Select,
   Radio,
   Checkbox,
+  DatePicker,
+  Upload,
   Button,
+  Card,
+  Divider,
   InputNumber,
 } from "antd";
+import { UploadOutlined } from "@ant-design/icons";
 import { useAppSettings } from "../../contexts/useAppSettings";
 import type { FormData, Question, QuestionGroup } from "../../api/formServices";
 
@@ -16,7 +21,7 @@ const { Option } = Select;
 
 interface FormPreviewProps {
   form: FormData;
-  onSubmit?: (values: Record<string, unknown>) => void;
+  onSubmit?: (values: any) => void;
 }
 
 const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
@@ -29,7 +34,7 @@ const FormPreview: React.FC<FormPreviewProps> = ({ form, onSubmit }) => {
   const largeFontSize = (themeConfig?.token?.fontSizeLG || 18) + 2;
   const xlFontSize = (themeConfig?.token?.fontSizeXL || 20) + 2;
 
-  const handleSubmit = async (values: Record<string, unknown>) => {
+  const handleSubmit = async (values: any) => {
     setSubmitting(true);
     try {
       onSubmit?.(values);
