@@ -1,7 +1,7 @@
 import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { message } from "antd";
-import FormBuilder from "../../../components/formBuilder/FormBuilder";
+import NewFormBuilder from "../../../components/formBuilder/NewFormBuilder";
 import type { FormData as FormDataType } from "../../../api/formServices";
 
 const FormBuilderPage: React.FC = () => {
@@ -23,10 +23,16 @@ const FormBuilderPage: React.FC = () => {
     }
   };
 
+  const handleClose = () => {
+    navigate('/forms');
+  };
+
   return (
-    <>
-      <FormBuilder formId={formId} onSave={handleSave} />
-    </>
+    <NewFormBuilder 
+      formId={formId} 
+      onSave={handleSave}
+      onClose={handleClose}
+    />
   );
 };
 
