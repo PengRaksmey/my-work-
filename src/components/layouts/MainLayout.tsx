@@ -719,7 +719,6 @@ const MainLayout: React.FC = () => {
           <Breadcrumb
             style={{
               margin: "16px 0",
-              color: resolvedTheme === "dark" ? "#ffffff" : "#000000",
             }}
             items={breadcrumbItems}
           />

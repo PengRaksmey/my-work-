@@ -23,22 +23,10 @@ const FormBuilderPage: React.FC = () => {
     }
   };
 
-  const handlePreview = (form: FormDataType) => {
-    if (form.id) {
-      window.open(`/forms/preview/${form.id}`, "_blank");
-    } else {
-      message.warning("Please save the form first before previewing");
-    }
-  };
-
   return (
-    <div className="h-full">
-      <FormBuilder
-        formId={formId}
-        onSave={handleSave}
-        onPreview={handlePreview}
-      />
-    </div>
+    <>
+      <FormBuilder formId={formId} onSave={handleSave} />
+    </>
   );
 };
 
