@@ -183,6 +183,14 @@ const getMenuItems = (
               style: { fontSize: `${largeFontSize}px` },
             },
             {
+              key: "forms/list/create",
+              label: "Create Form",
+              icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+              //permission: "manage-forms",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+            {
               key: "forms/create",
               label: t("menu.form_builder"),
               icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
@@ -259,6 +267,17 @@ const getMenuItems = (
                 />
               ),
               permission: "access-provinces",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+            {
+              key: "school_mgt/sort",
+              label: "Sort",
+              icon: (
+                <EnvironmentOutlined
+                  style={{ fontSize: `${largeFontSize}px` }}
+                />
+              ),
               className: "font-normal",
               style: { fontSize: `${largeFontSize}px` },
             },
@@ -724,7 +743,7 @@ const MainLayout: React.FC = () => {
           />
           <div
             className={`p-3 sm:p-4 lg:p-6 min-h-[300px] sm:min-h-[360px] rounded-lg shadow-lg shadow-xl/30 ${
-              resolvedTheme === "dark" ? "bg-[#1f1f1f]" : "bg-white"
+              resolvedTheme === "dark" ? "bg-[#141414]" : "bg-white"
             } transition-all`}
           >
             <motion.div

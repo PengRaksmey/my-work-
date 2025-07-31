@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Table, Button, Input, Select, Alert, Tag, Modal, message } from "antd";
+import { Table, Button, Input, Select, Modal, message } from "antd";
 import { EditOutlined, DeleteOutlined, EyeOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { formServices } from "../../../api/formServices";
 import type { FormData } from "../../../api/formServices";
 import type { ColumnsType } from "antd/es/table";
 
-const { Search } = Input;
 const { Option } = Select;
 
 const FormListPage: React.FC = () => {
@@ -187,7 +186,7 @@ const FormListPage: React.FC = () => {
             <Option value="published">Published</Option>
           </Select>
 
-          <Button type="primary" onClick={() => navigate("/forms/create")}>
+          <Button type="primary" onClick={() => navigate("/forms/list/create")}>
             New Form
           </Button>
         </div>
