@@ -23,6 +23,8 @@ import FormListPage from "./pages/admin/form/FormListPage.tsx";
 import TeacherInformation from "./pages/general/TeacherInformation.tsx";
 import SchoolInfrastructure from "./pages/infrastructure/SchoolInfrastructure.tsx";
 import BuildingInformation from "./pages/infrastructure/Buildinginformation.tsx";
+import CreateFormPage from "./pages/admin/form/CreateFormPage.tsx";
+import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -123,7 +125,10 @@ function App() {
                 <Route path="/" element={<MainLayout />}>
                   <Route index element={<OverviewPage />} />
                   {/* General Information Routes */}
-                  <Route path="teacher_information" element={<TeacherInformation />} />
+                  <Route
+                    path="teacher_information"
+                    element={<TeacherInformation />}
+                  />
                   <Route
                     path="general/schoolinfo"
                     element={<SchoolInformation />}
@@ -156,6 +161,10 @@ function App() {
                     element={<ProvincesPage />}
                   />
                   <Route
+                    path="school_mgt/sort"
+                    element={<SortableFormList />}
+                  />
+                  <Route
                     path="school_mgt/districts"
                     element={<DistrictsPage />}
                   />
@@ -170,6 +179,10 @@ function App() {
 
                   {/* Custom Form Builder Route */}
                   <Route path="forms/list" element={<FormListPage />} />
+                  <Route
+                    path="forms/list/create"
+                    element={<CreateFormPage />}
+                  />
                   <Route path="forms/create" element={<FormBuilderPage />} />
                   <Route path="forms/edit/:id" element={<FormBuilderPage />} />
 
