@@ -107,7 +107,7 @@ export const AppSettingsProvider = ({ children }: { children: ReactNode }) => {
         : antdTheme.defaultAlgorithm,
     token: {
       colorPrimary: "#1677FF",
-      borderRadius: 10,
+      //borderRadius: 10,
       fontFamily:
         lang === "km" ? "Kantumruy Pro, sans-serif" : "Roboto Mono, sans-serif",
       fontSize: 16,
