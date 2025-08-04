@@ -22,9 +22,10 @@ import SchoolInformation from "./pages/general/SchoolInformation.tsx";
 import FormListPage from "./pages/admin/form/FormListPage.tsx";
 import TeacherInformation from "./pages/general/TeacherInformation.tsx";
 import SchoolInfrastructure from "./pages/infrastructure/SchoolInfrastructure.tsx";
-import BuildingInformation from "./pages/infrastructure/Buildinginformation.tsx";
+import BuildingInformation from "./pages/infrastructure/BuildingInformation.tsx";
 import CreateFormPage from "./pages/admin/form/CreateFormPage.tsx";
 import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
+import FormSchoolInfra from "./pages/infrastructure/FormSchoolInfra.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -114,7 +115,6 @@ import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
 
 function App() {
   const { themeConfig, antdLocale } = useAppSettings();
-
   return (
     <>
       <AuthProvider>
@@ -132,18 +132,22 @@ function App() {
                   <Route
                     path="general/schoolinfo"
                     element={<SchoolInformation />}
-                  />
+                    />
+                 
                   {/* Infrastructure Routes */}
                   <Route
                     path="buildinginfo"
                     element={<BuildingInformation />}
                   />
-
-                  {/* infrastructure route  */}
                   <Route
                     path="school_infrastructure"
                     element={<SchoolInfrastructure />}
                   />
+                  <Route
+                    path="form_school_infra"
+                    element={<FormSchoolInfra />}
+                  />
+                  
 
                   {/* User Management Routes */}
                   <Route path="user_mgt/users" element={<UsersPage />} />
