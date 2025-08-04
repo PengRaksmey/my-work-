@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   Alert,
-  AutoComplete,
   Button,
   Descriptions,
   Form,
@@ -13,32 +12,32 @@ import {
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
+import { mapApiErrorsToForm } from "../../../api/mapApiErrors";
+import { useAuth } from "../../../contexts/AuthContext";
+import { hasPermission } from "../../../utils/authorization";
 import {
-  destroyRegion,
-  getRegions,
-  showRegion,
-  storeRegion,
-  updateRegion,
-} from "../../api/regionServices";
-import { mapApiErrorsToForm } from "../../api/mapApiErrors";
-import { useAuth } from "../../contexts/AuthContext";
-import { hasPermission } from "../../utils/authorization";
+  destroyProjectType,
+  getProjectTypes,
+  showProjectType,
+  storeProjectType,
+  updateProjectType,
+} from "../../../api/projectTypeServices";
 
-interface Regions {
+interface ProjectType {
   id: number;
   name: string;
   description: string;
 }
 
-interface RegionFormValues {
+interface ProjectTypeFormValue {
   name: string;
   description: string;
 }
 
-const RegionsPage = () => {
-  const [regions, setRegions] = useState<{
+const ProjectTypesPage = () => {
+  const [state, setState] = useState<{
     total: number;
-    list: Regions[];
+    list: ProjectType[];
     loading: boolean;
     visible: boolean;
   }>({
@@ -47,12 +46,12 @@ const RegionsPage = () => {
     loading: true,
     visible: false,
   });
-  const [viewingRegion, setViewingRegion] = useState<{
-    region: Regions | null;
+  const [viewingProjectType, setViewingProjectType] = useState<{
+    projectType: ProjectType | null;
     loading: boolean;
     visible: boolean;
   }>({
-    region: null,
+    projectType: null,
     loading: false,
     visible: false,
   });
@@ -66,11 +65,11 @@ const RegionsPage = () => {
   const { auth } = useAuth();
   const permissions = auth?.permissions || [];
 
-  const fetchRegions = async () => {
+  const fetchProjectTypes = async () => {
     try {
-      const response = await getRegions();
+      const response = await getProjectTypes();
 
-      setRegions((prev) => ({
+      setState((prev) => ({
         ...prev,
         total: response.total,
         list: response.data.list,
@@ -80,26 +79,26 @@ const RegionsPage = () => {
       if (err.message) {
         setGlobalError(err.message);
       }
-      setRegions((prev) => ({ ...prev, loading: true }));
+      setState((prev) => ({ ...prev, loading: true }));
     }
   };
 
   useEffect(() => {
-    fetchRegions();
+    fetchProjectTypes();
   }, []);
 
   // Create or Edit Modal
   const [messageApi, messageContextHolder] = message.useMessage();
   const [modalApi, modalContextHolder] = Modal.useModal();
-  const onFinish = async (values: RegionFormValues) => {
+  const onFinish = async (values: ProjectTypeFormValue) => {
     try {
       const response = editingId
-        ? await updateRegion(editingId, values)
-        : await storeRegion(values);
+        ? await updateProjectType(editingId, values)
+        : await storeProjectType(values);
 
       messageApi.success(response.message);
       onCloseModal();
-      fetchRegions();
+      fetchProjectTypes();
     } catch (err: any) {
       if (err.message) {
         messageApi.error(err.message);
@@ -113,42 +112,42 @@ const RegionsPage = () => {
   const onCloseModal = () => {
     form.resetFields();
     setEditingId(null);
-    setRegions((prev) => ({
+    setState((prev) => ({
       ...prev,
       visible: false,
     }));
   };
 
   // View Modal
-  const onViewRegion = async (region: Regions) => {
-    setViewingRegion({
-      region: null,
+  const onViewProjectType = async (projectType: ProjectType) => {
+    setViewingProjectType({
+      projectType: null,
       loading: true,
       visible: true,
     });
     try {
-      const response = await showRegion(region.id);
-      setViewingRegion({
-        region: response.data.region,
+      const response = await showProjectType(projectType.id);
+      setViewingProjectType({
+        projectType: response.data.projectType,
         loading: false,
         visible: true,
       });
     } catch (err: any) {
       messageApi.error(err.message || "Failed to load details");
-      setViewingRegion({
-        region: null,
+      setViewingProjectType({
+        projectType: null,
         loading: false,
         visible: true,
       });
     }
   };
 
-  const columns: ColumnsType<Regions> = [
+  const columns: ColumnsType<ProjectType> = [
     {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (_: Regions, __: Regions, index: number) =>
+      render: (_: ProjectType, __: ProjectType, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
     { key: "name", title: "Name", dataIndex: "name" },
@@ -163,12 +162,12 @@ const RegionsPage = () => {
       dataIndex: "action",
       render: (_, value) => (
         <div className="flex gap-x-2">
-          {hasPermission(permissions, "edit-region") && (
+          {hasPermission(permissions, "edit-project-type") && (
             <Button
               type="primary"
               onClick={() => {
                 setEditingId(value.id);
-                setRegions((prev) => ({
+                setState((prev) => ({
                   ...prev,
                   visible: true,
                 }));
@@ -181,31 +180,31 @@ const RegionsPage = () => {
               <EditOutlined />
             </Button>
           )}
-          {hasPermission(permissions, "view-region") && (
+          {hasPermission(permissions, "view-project-type") && (
             <Button
               type="default"
               onClick={() => {
-                onViewRegion(value);
+                onViewProjectType(value);
               }}
             >
               <EyeOutlined />
             </Button>
           )}
-          {hasPermission(permissions, "delete-region") && (
+          {hasPermission(permissions, "delete-project-type") && (
             <Button
               type="primary"
               danger
               onClick={() => {
                 modalApi.confirm({
-                  title: "Are you sure you want to delete this region?",
+                  title: "Are you sure you want to delete this project type?",
                   content: `${value.name}`,
                   okText: "Yes, Delete",
                   okType: "danger",
                   cancelText: "Cancel",
                   onOk: async () => {
                     try {
-                      const response = await destroyRegion(value.id);
-                      fetchRegions();
+                      const response = await destroyProjectType(value.id);
+                      fetchProjectTypes();
                       messageApi.success({
                         content: response.message || "Deleted successfully",
                       });
@@ -235,15 +234,15 @@ const RegionsPage = () => {
           {globalError ? (
             <Alert type="error" message={globalError} showIcon />
           ) : (
-            <h1 className="font-bold">Regions: {regions.total}</h1>
+            <h1 className="font-bold">Project Type: {state.total}</h1>
           )}
         </div>
-        {hasPermission(permissions, "create-region") && (
+        {hasPermission(permissions, "create-project-type") && (
           <Button
             type="primary"
             onClick={() => {
               setEditingId(null);
-              setRegions((prev) => ({
+              setState((prev) => ({
                 ...prev,
                 visible: true,
               }));
@@ -255,16 +254,16 @@ const RegionsPage = () => {
       </div>
 
       {/* Table */}
-      <Table<Regions>
-        loading={regions.loading}
-        dataSource={regions.list}
+      <Table<ProjectType>
+        loading={state.loading}
+        dataSource={state.list}
         columns={columns}
         rowKey={(record) => record.id}
         scroll={{ x: "max-content" }}
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
-          total: regions.total,
+          total: state.total,
           onChange: (page, pageSize) => {
             setPagination({ current: page, pageSize });
           },
@@ -274,7 +273,7 @@ const RegionsPage = () => {
       {/* Modal */}
       <Modal
         title={editingId ? "Update" : "New"}
-        open={regions.visible}
+        open={state.visible}
         onCancel={onCloseModal}
         maskClosable={false}
         footer={null}
@@ -294,11 +293,11 @@ const RegionsPage = () => {
           }}
         >
           <Form.Item
-            label="Name"
+            label="Project Type Name"
             name="name"
-            rules={[{ required: true, message: "Please input region!" }]}
+            rules={[{ required: true, message: "Please input project type!" }]}
           >
-            <AutoComplete placeholder="Region" />
+            <Input placeholder="Project Type" autoComplete="off" />
           </Form.Item>
           <Form.Item label="Description" name="description">
             <Input.TextArea placeholder="Description" />
@@ -317,11 +316,11 @@ const RegionsPage = () => {
 
       {/* View Modal */}
       <Modal
-        title="View Region"
-        open={viewingRegion.visible}
+        title="View Project Type"
+        open={viewingProjectType.visible}
         onCancel={() =>
-          setViewingRegion({
-            region: null,
+          setViewingProjectType({
+            projectType: null,
             loading: false,
             visible: false,
           })
@@ -329,7 +328,7 @@ const RegionsPage = () => {
         footer={
           <Button
             onClick={() =>
-              setViewingRegion((prev) => ({
+              setViewingProjectType((prev) => ({
                 ...prev,
                 visible: false,
               }))
@@ -339,20 +338,20 @@ const RegionsPage = () => {
           </Button>
         }
       >
-        {viewingRegion.loading ? (
+        {viewingProjectType.loading ? (
           <div style={{ textAlign: "center", padding: "24px" }}>
             <Skeleton />
           </div>
-        ) : viewingRegion.region ? (
+        ) : viewingProjectType.projectType ? (
           <Descriptions column={1} bordered>
             <Descriptions.Item label="ID">
-              {viewingRegion.region?.id}
+              {viewingProjectType.projectType?.id}
             </Descriptions.Item>
             <Descriptions.Item label="Name">
-              {viewingRegion.region?.name}
+              {viewingProjectType.projectType?.name}
             </Descriptions.Item>
             <Descriptions.Item label="Description">
-              {viewingRegion.region?.description}
+              {viewingProjectType.projectType?.description}
             </Descriptions.Item>
           </Descriptions>
         ) : (
@@ -363,4 +362,4 @@ const RegionsPage = () => {
   );
 };
 
-export default RegionsPage;
+export default ProjectTypesPage;

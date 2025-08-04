@@ -3,15 +3,28 @@ import { ConfigProvider } from "antd";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import OverviewPage from "./pages/overviews/OverviewPage";
 import "dayjs/locale/km";
-import RegionsPage from "./pages/regions/RegionsPage";
-import ProvincesPage from "./pages/provinces/ProvincesPage";
+import RegionsPage from "./pages/admin/regions/RegionsPage";
+import ProvincesPage from "./pages/admin/provinces/ProvincesPage";
 import LoginPage from "./pages/auth/LoginPage";
 import { HappyProvider } from "@ant-design/happy-work-theme";
-import UsersPage from "./pages/users/UsersPage";
+import UsersPage from "./pages/admin/users/UsersPage";
 import { useAppSettings } from "./contexts/useAppSettings";
-import RolesPage from "./pages/users/RolesPage";
-import PermissionsPage from "./pages/users/PermissionsPage";
+import RolesPage from "./pages/admin/users/RolesPage";
+import PermissionsPage from "./pages/admin/users/PermissionsPage";
 import { AuthProvider } from "./contexts/AuthContext.tsx";
+import DistrictsPage from "./pages/admin/districts/DistrictPage.tsx";
+import CommunesPage from "./pages/admin/communes/CommunesPage.tsx";
+import SchoolsPage from "./pages/admin/schools/SchoolsPage.tsx";
+import ProjectTypesPage from "./pages/admin/projectTypes/ProjectTypesPage.tsx";
+import ProfilePage from "./pages/profile/ProfilePage.tsx";
+import FormBuilderPage from "./pages/admin/form/FormBuilderPage.tsx";
+import SchoolInformation from "./pages/general/SchoolInformation.tsx";
+import FormListPage from "./pages/admin/form/FormListPage.tsx";
+import TeacherInformation from "./pages/general/TeacherInformation.tsx";
+import SchoolInfrastructure from "./pages/infrastructure/SchoolInfrastructure.tsx";
+import BuildingInformation from "./pages/infrastructure/Buildinginformation.tsx";
+import CreateFormPage from "./pages/admin/form/CreateFormPage.tsx";
+import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -111,6 +124,26 @@ function App() {
               <Routes>
                 <Route path="/" element={<MainLayout />}>
                   <Route index element={<OverviewPage />} />
+                  {/* General Information Routes */}
+                  <Route
+                    path="teacher_information"
+                    element={<TeacherInformation />}
+                  />
+                  <Route
+                    path="general/schoolinfo"
+                    element={<SchoolInformation />}
+                  />
+                  {/* Infrastructure Routes */}
+                  <Route
+                    path="buildinginfo"
+                    element={<BuildingInformation />}
+                  />
+
+                  {/* infrastructure route  */}
+                  <Route
+                    path="school_infrastructure"
+                    element={<SchoolInfrastructure />}
+                  />
 
                   {/* User Management Routes */}
                   <Route path="user_mgt/users" element={<UsersPage />} />
@@ -121,11 +154,41 @@ function App() {
                   />
 
                   {/* School Management Routes */}
+                  <Route path="school_mgt/schools" element={<SchoolsPage />} />
                   <Route path="school_mgt/regions" element={<RegionsPage />} />
                   <Route
                     path="school_mgt/provinces"
                     element={<ProvincesPage />}
                   />
+                  <Route
+                    path="school_mgt/sort"
+                    element={<SortableFormList />}
+                  />
+                  <Route
+                    path="school_mgt/districts"
+                    element={<DistrictsPage />}
+                  />
+                  <Route
+                    path="school_mgt/communes"
+                    element={<CommunesPage />}
+                  />
+                  <Route
+                    path="school_mgt/project-types"
+                    element={<ProjectTypesPage />}
+                  />
+
+                  {/* Custom Form Builder Route */}
+                  <Route path="forms/list" element={<FormListPage />} />
+                  <Route
+                    path="forms/list/create"
+                    element={<CreateFormPage />}
+                  />
+                  <Route path="forms/create" element={<FormBuilderPage />} />
+                  <Route path="forms/edit/:id" element={<FormBuilderPage />} />
+
+                  {/* Profile Route */}
+                  <Route path="profile" element={<ProfilePage />} />
+
                   <Route path="*" element={<div>Not Found 404</div>} />
                 </Route>
 

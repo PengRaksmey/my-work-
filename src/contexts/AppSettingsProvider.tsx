@@ -57,6 +57,7 @@ import enUS from "antd/locale/en_US";
 import kmKH from "antd/locale/km_KH";
 import dayjs from "dayjs";
 import "dayjs/locale/km";
+import { useTranslation } from "react-i18next";
 
 function getSystemTheme(): "light" | "dark" {
   if (typeof window === "undefined") return "light";
@@ -66,6 +67,7 @@ function getSystemTheme(): "light" | "dark" {
 }
 
 export const AppSettingsProvider = ({ children }: { children: ReactNode }) => {
+  const { i18n } = useTranslation();
   const [theme, setTheme] = useState<ThemeMode>(
     (localStorage.getItem("appThemeMode") as ThemeMode) || "auto"
   );
@@ -81,6 +83,7 @@ export const AppSettingsProvider = ({ children }: { children: ReactNode }) => {
   // Listen to changes in system preference if auto is selected
   useEffect(() => {
     dayjs.locale(lang);
+    i18n.changeLanguage(lang);
     localStorage.setItem("appLang", lang);
     localStorage.setItem("appThemeMode", theme);
 
@@ -95,7 +98,7 @@ export const AppSettingsProvider = ({ children }: { children: ReactNode }) => {
     } else {
       setResolvedTheme(theme as "light" | "dark");
     }
-  }, [lang, theme]);
+  }, [lang, theme, i18n]);
 
   const themeConfig: ThemeConfig = {
     algorithm:
@@ -103,8 +106,13 @@ export const AppSettingsProvider = ({ children }: { children: ReactNode }) => {
         ? antdTheme.darkAlgorithm
         : antdTheme.defaultAlgorithm,
     token: {
-      colorPrimary: "#1677ff",
-      fontFamily: "Kantumruy Pro, sans-serif",
+      colorPrimary: "#1677FF",
+      //borderRadius: 10,
+      fontFamily:
+        lang === "km" ? "Kantumruy Pro, sans-serif" : "Roboto Mono, sans-serif",
+      fontSize: 16,
+      fontSizeLG: 18,
+      fontSizeXL: 20,
     },
   };
 

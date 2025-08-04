@@ -409,16 +409,18 @@ import {
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { DeleteOutlined, EditOutlined, EyeOutlined } from "@ant-design/icons";
-import { mapApiErrorsToForm } from "../../api/mapApiErrors";
+import { mapApiErrorsToForm } from "../../../api/mapApiErrors";
 import {
   destroyPermission,
   getPermissions,
   showPermission,
   storePermission,
   updatePermission,
-} from "../../api/permissionServices";
+} from "../../../api/permissionServices";
+import { useAuth } from "../../../contexts/AuthContext";
+import { hasPermission } from "../../../utils/authorization";
 
-interface Permissions {
+interface Permission {
   id: number;
   module: string;
   name: string;
@@ -428,7 +430,7 @@ interface Permissions {
   guard_name: string;
 }
 
-interface PermissionFormValues {
+interface PermissionFormValue {
   module: string;
   name: string;
   label: string;
@@ -438,9 +440,9 @@ interface PermissionFormValues {
 }
 
 const PermissionsPage = () => {
-  const [permissions, setPermissions] = useState<{
+  const [permission, setPermission] = useState<{
     total: number;
-    list: Permissions[];
+    list: Permission[];
     loading: boolean;
     visible: boolean;
   }>({
@@ -450,7 +452,7 @@ const PermissionsPage = () => {
     visible: false,
   });
   const [viewingPermission, setViewingPermission] = useState<{
-    permission: Permissions | null;
+    permission: Permission | null;
     loading: boolean;
     visible: boolean;
   }>({
@@ -465,12 +467,14 @@ const PermissionsPage = () => {
   });
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form] = Form.useForm();
+  const { auth } = useAuth();
+  const authPermissions = auth?.permissions || [];
 
   const fetchPermissions = async () => {
     try {
       const response = await getPermissions();
 
-      setPermissions((prev) => ({
+      setPermission((prev) => ({
         ...prev,
         total: response.total,
         list: response.data.list,
@@ -480,7 +484,7 @@ const PermissionsPage = () => {
       if (err.message) {
         setGlobalError(err.message);
       }
-      setPermissions((prev) => ({ ...prev, loading: true }));
+      setPermission((prev) => ({ ...prev, loading: true }));
     }
   };
 
@@ -491,7 +495,7 @@ const PermissionsPage = () => {
   // Create or Edit Modal
   const [messageApi, messageContextHolder] = message.useMessage();
   const [modalApi, modalContextHolder] = Modal.useModal();
-  const onFinish = async (values: PermissionFormValues) => {
+  const onFinish = async (values: PermissionFormValue) => {
     try {
       const response = editingId
         ? await updatePermission(editingId, values)
@@ -513,14 +517,14 @@ const PermissionsPage = () => {
   const onCloseModal = () => {
     form.resetFields();
     setEditingId(null);
-    setPermissions((prev) => ({
+    setPermission((prev) => ({
       ...prev,
       visible: false,
     }));
   };
 
   // View Modal
-  const onViewPermission = async (permission: Permissions) => {
+  const onViewPermission = async (permission: Permission) => {
     setViewingPermission({
       permission: null,
       loading: true,
@@ -543,12 +547,12 @@ const PermissionsPage = () => {
     }
   };
 
-  const columns: ColumnsType<Permissions> = [
+  const columns: ColumnsType<Permission> = [
     {
       title: "№",
       dataIndex: "no",
       key: "no",
-      render: (_: Permissions, __: Permissions, index: number) =>
+      render: (_: Permission, __: Permission, index: number) =>
         (pagination.current - 1) * pagination.pageSize + index + 1,
     },
     {
@@ -569,66 +573,72 @@ const PermissionsPage = () => {
       dataIndex: "action",
       render: (_, value) => (
         <div className="flex gap-x-2">
-          <Button
-            type="primary"
-            onClick={() => {
-              setEditingId(value.id);
-              setPermissions((prev) => ({
-                ...prev,
-                visible: true,
-              }));
-              form.setFieldsValue({
-                module: value.module,
-                label: value.label,
-                description: value.description,
-              });
-            }}
-          >
-            <EditOutlined />
-          </Button>
-          <Button
-            type="default"
-            onClick={() => {
-              onViewPermission(value);
-            }}
-          >
-            <EyeOutlined />
-          </Button>
-          <Button
-            type="primary"
-            danger
-            onClick={() => {
-              modalApi.confirm({
-                title: "Are you sure you want to delete this permission?",
-                content: `${value.name}`,
-                okText: "Yes, Delete",
-                okType: "danger",
-                cancelText: "Cancel",
-                onOk: async () => {
-                  try {
-                    const response = await destroyPermission(value.id);
-                    fetchPermissions();
-                    messageApi.success({
-                      content: response.message || "Deleted successfully",
-                    });
-                  } catch (err: any) {
-                    messageApi.error({
-                      content: err.message || "Failed to delete",
-                    });
-                  }
-                },
-              });
-            }}
-          >
-            <DeleteOutlined />
-          </Button>
+          {hasPermission(authPermissions, "edit-permission") && (
+            <Button
+              type="primary"
+              onClick={() => {
+                setEditingId(value.id);
+                setPermission((prev) => ({
+                  ...prev,
+                  visible: true,
+                }));
+                form.setFieldsValue({
+                  module: value.module,
+                  label: value.label,
+                  description: value.description,
+                });
+              }}
+            >
+              <EditOutlined />
+            </Button>
+          )}
+          {hasPermission(authPermissions, "view-permission") && (
+            <Button
+              type="default"
+              onClick={() => {
+                onViewPermission(value);
+              }}
+            >
+              <EyeOutlined />
+            </Button>
+          )}
+          {hasPermission(authPermissions, "delete-permission") && (
+            <Button
+              type="primary"
+              danger
+              onClick={() => {
+                modalApi.confirm({
+                  title: "Are you sure you want to delete this permission?",
+                  content: `${value.name}`,
+                  okText: "Yes, Delete",
+                  okType: "danger",
+                  cancelText: "Cancel",
+                  onOk: async () => {
+                    try {
+                      const response = await destroyPermission(value.id);
+                      fetchPermissions();
+                      messageApi.success({
+                        content: response.message || "Deleted successfully",
+                      });
+                    } catch (err: any) {
+                      messageApi.error({
+                        content: err.message || "Failed to delete",
+                      });
+                    }
+                  },
+                });
+              }}
+            >
+              <DeleteOutlined />
+            </Button>
+          )}
         </div>
       ),
     },
   ];
 
   return (
-    <div>
+    <>
       {messageContextHolder}
       {modalContextHolder}
       <div className="flex justify-between items-center mb-4">
@@ -636,14 +646,15 @@ const PermissionsPage = () => {
           {globalError ? (
             <Alert type="error" message={globalError} showIcon />
           ) : (
-            <h1 className="font-bold">Permissions: {permissions.total}</h1>
+            <h1 className="font-bold">Permissions: {permission.total}</h1>
           )}
         </div>
+        {/* {hasPermission(authPermissions, "create-permission") && ( */}
         <Button
           type="primary"
           onClick={() => {
             setEditingId(null);
-            setPermissions((prev) => ({
+            setPermission((prev) => ({
               ...prev,
               visible: true,
             }));
@@ -654,16 +665,16 @@ const PermissionsPage = () => {
       </div>
 
       {/* Table */}
-      <Table<Permissions>
-        loading={permissions.loading}
-        dataSource={permissions.list}
+      <Table<Permission>
+        loading={permission.loading}
+        dataSource={permission.list}
         columns={columns}
         rowKey={(record) => record.id}
         scroll={{ x: "max-content" }}
         pagination={{
           current: pagination.current,
           pageSize: pagination.pageSize,
-          total: permissions.total,
+          total: permission.total,
           onChange: (page, pageSize) => {
             setPagination({ current: page, pageSize });
           },
@@ -673,7 +684,7 @@ const PermissionsPage = () => {
       {/* Modal */}
       <Modal
         title={editingId ? "Update Permission" : "Create Permission"}
-        open={permissions.visible}
+        open={permission.visible}
         onCancel={onCloseModal}
         maskClosable={false}
         footer={null}
@@ -709,7 +720,14 @@ const PermissionsPage = () => {
               options={[
                 { value: "users", label: "Users" },
                 { value: "roles", label: "Roles" },
+                { value: "permissions", label: "Permissions" },
+                { value: "schools", label: "Schools" },
                 { value: "regions", label: "Regions" },
+                { value: "provinces", label: "Provinces" },
+                { value: "districts", label: "Districts" },
+                { value: "communes", label: "Communes" },
+                { value: "clusters", label: "Clusters" },
+                { value: "project-types", label: "Project Types" },
               ]}
             />
           </Form.Item>
@@ -784,7 +802,7 @@ const PermissionsPage = () => {
           <Alert type="error" message="No data found." />
         )}
       </Modal>
-    </div>
+    </>
   );
 };
 
