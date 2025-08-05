@@ -1,20 +1,16 @@
-// 2 chevon right and down icons for collapse  are hit show click on----------------------------
 import React, { useEffect, useState } from "react";
 import {
-  Card,
   Form,
   InputNumber,
   Typography,
   Radio,
   Divider,
   Button,
-  Collapse,
-  message, // Import message for alerts
+  message, 
 } from "antd";
-import { CaretRightOutlined, CaretDownOutlined } from '@ant-design/icons'; // Import icons for custom expand icon
+// Removed Card, CaretRightOutlined, CaretDownOutlined as Collapse is removed
 
 const { Title } = Typography;
-const { Panel } = Collapse;
 
 // Data for building types
 const buildingTypes = [
@@ -95,16 +91,16 @@ const StudyStatusForm: React.FC = () => {
 
   const studyStatus = Form.useWatch("studyStatus", form);
 
-  useEffect(() => {
-    form.setFieldsValue({
-      studyStatus: studyStatusTypes.map(() => ({
-        good: 0,
-        average: 0,
-        poor: 0,
-        damaged: 0,
-      })),
-    });
-  }, [form]);
+  // useEffect(() => {
+  //   form.setFieldsValue({
+  //     studyStatus: studyStatusTypes.map(() => ({
+  //       good: 0,
+  //       average: 0,
+  //       poor: 0,
+  //       damaged: 0,
+  //     })),
+  //   });
+  // }, [form]);
 
   useEffect(() => {
     if (studyStatus) {
@@ -123,6 +119,19 @@ const StudyStatusForm: React.FC = () => {
   }, [studyStatus]);
 
   const onFinish = (values: any) => {
+
+    const allZero = values.studyStatus.every((status: any) => 
+      status.good === 0 && 
+      status.average === 0 && 
+      status.poor === 0 && 
+      status.damaged === 0
+    );
+
+    if (allZero) {
+      message.warning("សូមបញ្ចូលទិន្នន័យយ៉ាងតិចមួយសម្រាប់ស្ថានភាពអាគារសិក្សា។");
+      return;
+    }
+
     console.log("📊 Submitted Study Status values:", values);
     console.log("📊 Study status totals:", studyStatusTotals);
 
@@ -137,7 +146,7 @@ const StudyStatusForm: React.FC = () => {
   return (
     <Form form={form} layout="vertical" autoComplete="off" onFinish={onFinish}>
       <table style={{ width: "100%", borderCollapse: "collapse" }} border={1}>
-        <thead style={{ backgroundColor: "#e5e8f3ff", textAlign: "center" }}>
+        <thead style={{ backgroundColor: "#d0d5e6ff", textAlign: "center" }}>
           <tr>
             <th style={{ padding: 8 }}>ប្រភេទអាគារសិក្សា</th>
             <th style={{ padding: 8 }}>ចំនួនអគារល្អ</th>
@@ -228,16 +237,16 @@ const BuildingInformation: React.FC = () => {
   const buildingInfo = Form.useWatch("buildingInfo", form);
 
   // Initialize form fields on component mount
-  useEffect(() => {
-    form.setFieldsValue({
-      buildingInfo: buildingTypes.map(() => ({
-        floorTypes: undefined, // Ensure radio button is not pre-selected
-        buildingCount: 0,
-        classroomCount: 0,
-        totalRoomCount: 0,
-      })),
-    });
-  }, [form]);
+  // useEffect(() => {
+  //   form.setFieldsValue({
+  //     buildingInfo: buildingTypes.map(() => ({
+  //       floorTypes: undefined, // Ensure radio button is not pre-selected
+  //       buildingCount: 0,
+  //       classroomCount: 0,
+  //       totalRoomCount: 0,
+  //     })),
+  //   });
+  // }, [form]);
 
   // Calculate building totals whenever buildingInfo changes
   useEffect(() => {
@@ -257,153 +266,130 @@ const BuildingInformation: React.FC = () => {
 
   // Handle building information form submission
   const onBuildingInfoFinish = (values: any) => {
+    // Check if all numeric values are zero
+    const allZero = values.buildingInfo.every((building: any) => 
+      // building.buildingCount === 0 && 
+      // building.classroomCount === 0 && 
+      building.totalRoomCount === 0
+    );
+
+    if (allZero) {
+      // alert("សូមបញ្ចូលទិន្នន័យយ៉ាងតិចមួយសម្រាប់ព័ត៌មានអាគារ។");
+      message.warning("សូមបញ្ចូលទិន្នន័យយ៉ាងតិចមួយសម្រាប់ព័ត៌មានអាគារ។");
+      return;
+    }
+
     console.log("✅ Submitted Building Information values:", values);
     console.log("🏢 Building totals:", buildingTotals);
 
     if (!isBuildingInfoSubmitted) {
       setIsBuildingInfoSubmitted(true); // Set to true after first submission
-      message.success("បញ្ជូនព័ត៌មានអាគារបានជោគជ័យ"); // Show submit success message
+      message.success("បញ្ជូនព័ត៌មានអាគារបានជោគជ័យ"); 
     } else {
-      message.success("ធ្វើបច្ចុប្បន្នភាពព័ត៌មានអាគារបានជោគជ័យ"); // Show update success message
+      message.success("ធ្វើបច្ចុប្បន្នភាពព័ត៌មានអាគារបានជោគជ័យ"); 
     }
   };
 
   return (
-    <Card style={{
-  maxWidth: 1100,
-  margin: "auto",
-  background: "#fafafa",
-  fontFamily: "'Kantumruy Pro', 'Khmer OS', sans-serif",
-  padding: 24,
-}}
->
-      {/* Main Title of the Card */}
-      <Title level={4} style={{ color: "#096dd9" }}>
+    <>
+      {/* Main Title */}
+      <Title level={4} style={{ color: "#096dd9", paddingLeft: '24px' }}>
         ព័ត៌មានអាគារ
       </Title>
 
-      {/* Collapsible section for 'ព័ត៌មានអាគារ (តាមប្រភេទ)' - Building Information by Type */}
-      {/* This section now uses Ant Design Collapse and Panel to hide/show its content */}
-      <Collapse
-        bordered={false}
-        // Custom expand icon: CaretRightOutlined when collapsed, CaretDownOutlined when expanded
-        expandIcon={({ isActive }) => (isActive ? <CaretDownOutlined style={{ fontSize: '24px' }} /> : <CaretRightOutlined style={{ fontSize: '24px' }} />)}
-        className="site-collapse-custom-collapse"
-        style={{ marginTop: 24 }}
-        // Removed defaultActiveKey to make it collapsed by default
-      >
-        <Panel
-          header={
-            // Divider for the header, consistent with the other section
-            <Divider orientation="left" style={{ color: "#1890ff", fontWeight: 600, margin: 0 }}>
-              ព័ត៌មានអាគារ (តាមប្រភេទ)<span style={{ color: "red" }}> *</span>
-            </Divider>
-          }
-          key="building-info" // Unique key for this panel
-          showArrow={true} // Ensures the chevron arrow is always visible
-          style={{ border: 'none' }} // Removes border around the panel
-        >
-          {/* Form for Building Information details */}
-          <Form form={form} layout="vertical" autoComplete="off" onFinish={onBuildingInfoFinish}>
-            <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 24 }} border={1}>
-              <thead style={{ backgroundColor: "#e5e8f3ff", textAlign: "center" }}>
-                <tr>
-                  <th style={{ padding: 8 }}>ប្រភេទអាគារសិក្សា</th>
-                  <th style={{ padding: 8 }}>ប្រភេទជាន់នៃអគារ</th>
-                  <th style={{ padding: 8 }}>ចំនួនអគារ</th>
-                  <th style={{ padding: 8 }}>ចំនួនបន្ទប់រៀន</th>
-                  <th style={{ padding: 8 }}>ចំនួនបន្ទប់សរុប</th>
+      <div style={{ marginTop: 24 }}>
+        {/* <Divider orientation="left" style={{ color: "#1890ff", fontWeight: 600, margin: 0 }}>
+          ព័ត៌មានអាគារ (តាមប្រភេទ)<span style={{ color: "red" }}> *</span>
+        </Divider> */}
+        <div style={{ color: "#1890ff", fontWeight: 600, margin: 10 }}>
+          ព័ត៌មានអាគារ (តាមប្រភេទ) <span style={{ color: "red" }}>*</span>
+        </div>
+        {/* Form for Building Information details */}
+        <Form form={form} layout="vertical" autoComplete="off" onFinish={onBuildingInfoFinish}>
+          <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 24 }} border={1}>
+            <thead style={{ backgroundColor: "#e5e8f3ff", textAlign: "center" }} >
+              <tr >
+                <th style={{ padding: 8}}>ប្រភេទអាគារសិក្សា</th>
+                <th style={{ padding: 8 }}>ប្រភេទជាន់នៃអគារ</th>
+                <th style={{ padding: 8 }}>ចំនួនអគារ</th>
+                <th style={{ padding: 8 }}>ចំនួនបន្ទប់រៀន</th>
+                <th style={{ padding: 8 }}>ចំនួនបន្ទប់សរុប</th>
+              </tr>
+            </thead>
+            <tbody >
+              {buildingTypes.map((type, idx) => (
+                <tr key={type.key} style={{ textAlign: "center" }}>
+                  <td style={{ padding: 8, textAlign: "left" }}>{type.label}</td>
+                  <td style={{ padding: 8, textAlign: "left" }}>
+                    {/* Only the first row has the floor type selection */}
+                    {idx === 0 ? (
+                      <FloorTypeCheckboxGroup namePath={["buildingInfo", idx, "floorTypes"]} />
+                    ) : null}
+                  </td>
+                  <td style={{ padding: 8 }}>
+                    <Form.Item
+                      name={["buildingInfo", idx, "buildingCount"]}
+                      rules={[{ required: true, message: "សូមបញ្ចូលចំនួនអគារ" }]}
+                      style={{ margin: 0 }}
+                    >
+                      <InputNumber placeholder="បញ្ចូលចំនួនអគារ" min={0} max={200} style={{ width: "100%" }} required/>
+                    </Form.Item>
+                  </td>
+                  <td style={{ padding: 8 }}>
+                    <Form.Item
+                      name={["buildingInfo", idx, "classroomCount"]}
+                      rules={[{ required: true, message: "សូមបញ្ចូលចំនួនបន្ទប់រៀន" }]}
+                      style={{ margin: 0 }}
+                    >
+                      <InputNumber placeholder="បញ្ចូលចំនួនបន្ទប់រៀន" min={0} max={200} style={{ width: "100%" }} />
+                    </Form.Item>
+                  </td>
+                  <td style={{ padding: 8}}>
+                    <Form.Item
+                      name={["buildingInfo", idx, "totalRoomCount"]}
+                      rules={[{ required: true, message: "សូមបញ្ចូលចំនួនបន្ទប់សរុប" }]}
+                      style={{ margin: 0 }}
+                    >
+                      <InputNumber placeholder="ចំនួនបន្ទប់សរុប" min={0} max={200} style={{ width: "100%" }} />
+                    </Form.Item>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {buildingTypes.map((type, idx) => (
-                  <tr key={type.key} style={{ textAlign: "center" }}>
-                    <td style={{ padding: 8, textAlign: "left" }}>{type.label}</td>
-                    <td style={{ padding: 8, textAlign: "left" }}>
-                      {/* Only the first row has the floor type selection */}
-                      {idx === 0 ? (
-                        <FloorTypeCheckboxGroup namePath={["buildingInfo", idx, "floorTypes"]} />
-                      ) : null}
-                    </td>
-                    <td style={{ padding: 8 }}>
-                      <Form.Item
-                        name={["buildingInfo", idx, "buildingCount"]}
-                        rules={[{ required: true, message: "សូមបញ្ចូលចំនួនអគារ" }]}
-                        style={{ margin: 0 }}
-                      >
-                        <InputNumber placeholder="បញ្ចូលចំនួនអគារ" min={0} max={200} style={{ width: "100%" }} />
-                      </Form.Item>
-                    </td>
-                    <td style={{ padding: 8 }}>
-                      <Form.Item
-                        name={["buildingInfo", idx, "classroomCount"]}
-                        rules={[{ required: true, message: "សូមបញ្ចូលចំនួនបន្ទប់រៀន" }]}
-                        style={{ margin: 0 }}
-                      >
-                        <InputNumber placeholder="បញ្ចូលចំនួនបន្ទប់រៀន" min={0} max={200} style={{ width: "100%" }} />
-                      </Form.Item>
-                    </td>
-                    <td style={{ padding: 8 }}>
-                      <Form.Item
-                        name={["buildingInfo", idx, "totalRoomCount"]}
-                        rules={[{ required: true, message: "សូមបញ្ចូលចំនួនបន្ទប់សរុប" }]}
-                        style={{ margin: 0 }}
-                      >
-                        <InputNumber placeholder="ចំនួនបន្ទប់សរុប" min={0} max={200} style={{ width: "100%" }} />
-                      </Form.Item>
-                    </td>
-                  </tr>
-                ))}
-                <tr style={{ backgroundColor: "#e5e8f3ff", fontWeight: "bold", textAlign: "center" }}>
-                  <td style={{ padding: 8, textAlign: "right" }}>ចំនួនអគារសរុប</td>
-                  <td />
-                  <td style={{ padding: 8 }}>{buildingTotals.buildingCount}</td>
-                  <td style={{ padding: 8 }}>{buildingTotals.classroomCount}</td>
-                  <td style={{ padding: 8 }}>{buildingTotals.totalRoomCount}</td>
-                </tr>
-              </tbody>
-            </table>
+              ))}
+              <tr style={{ backgroundColor: "#e5e8f3ff", fontWeight: "bold", textAlign: "center" }}>
+                <td style={{ padding: 8, textAlign: "right" }}>ចំនួនអគារសរុប</td>
+                <td />
+                <td style={{ padding: 8 }}>{buildingTotals.buildingCount}</td>
+                <td style={{ padding: 8 }}>{buildingTotals.classroomCount}</td>
+                <td style={{ padding: 8 }}>{buildingTotals.totalRoomCount}</td>
+              </tr>
+            </tbody>
+          </table>
 
-            <Form.Item style={{ marginTop: 24 }}>
-              <Button
-                type="primary"
-                htmlType="submit" // This makes the button trigger form submission
-                size="large"
-                style={{ width: 120 }}
-              >
-                {isBuildingInfoSubmitted ? "ធ្វើបច្ចុប្បន្នភាព" : "បញ្ជូន"} {/* Button text changes based on submission status */}
-              </Button>
-            </Form.Item>
-          </Form>
-        </Panel>
-      </Collapse>
+          <Form.Item style={{ marginTop: 24 }}>
+            <Button
+              type="primary"
+              htmlType="submit" // This makes the button trigger form submission
+              size="large"
+              style={{ width: 120 }}
+            >
+              {isBuildingInfoSubmitted ? "ធ្វើបច្ចុប្បន្នភាព" : "បញ្ជូន"} {/* Button text changes based on submission status */}
+            </Button>
+          </Form.Item>
+        </Form>
+      </div>
 
 
-      {/* Collapsible section for 'ស្ថានភាពអាគារសិក្សា' - Study Status of Buildings */}
-      {/* This section also uses Ant Design Collapse and Panel for its content */}
-      <Collapse
-        bordered={false}
-        // Custom expand icon: CaretRightOutlined when collapsed, CaretDownOutlined when expanded
-        expandIcon={({ isActive }) => (isActive ? <CaretDownOutlined style={{ fontSize: '24px' }} /> : <CaretRightOutlined style={{ fontSize: '24px' }} />)}
-        className="site-collapse-custom-collapse"
-        style={{ marginTop: 24 }}
-      >
-        <Panel
-          header={
-            // Divider for the header, consistent with the first section
-            <Divider orientation="left" style={{ color: "#1890ff", fontWeight: 600, margin: 0 }}>
-              ស្ថានភាពអាគារសិក្សា <span style={{ color: "red" }}>*</span>
-            </Divider>
-          }
-          key="study-status" // Unique key for this panel
-          showArrow={true} // Ensures the chevron arrow is always visible
-          style={{ border: 'none' }} // Removes border around the panel
-        >
-          <StudyStatusForm /> {/* Renders the separate StudyStatusForm component here */}
-        </Panel>
-      </Collapse>
-    </Card>
+      {/* Section for 'ស្ថានភាពអាគារសិក្សា' - Study Status of Buildings */}
+      <div style={{ marginTop: 20 }}> {/* Added padding for consistency */}
+        {/* <Divider orientation="left" style={{ color: "#1890ff", fontWeight: 600, margin: 0 }}>
+          ស្ថានភាពអាគារសិក្សា <span style={{ color: "red" }}>*</span>
+        </Divider> */}
+        <div style={{ color: "#1890ff", fontWeight: 600, margin: 10 }}>ស្ថានភាពអាគារសិក្សា <span style={{ color: "red" }}>*</span></div>
+        <StudyStatusForm /> 
+      </div>
+    </>
   );
 };
 
 export default BuildingInformation;
+
