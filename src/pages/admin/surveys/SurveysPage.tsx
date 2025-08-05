@@ -29,8 +29,8 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import type { ColumnsType } from "antd/es/table";
-import type { Survey, SurveyListParams } from "../../../api/formServices";
-import formServices from "../../../api/formServices";
+import type { Survey } from "../../../api/surveyServices";
+import { surveyServices } from "../../../api/surveyServices";
 
 const { Title } = Typography;
 const { Search } = Input;
@@ -49,7 +49,10 @@ const SurveysPage: React.FC<SurveysPageProps> = () => {
     pageSize: 10,
     total: 0,
   });
-  const [filters, setFilters] = useState<SurveyListParams>({
+  const [filters, setFilters] = useState<{
+    status?: string;
+    search?: string;
+  }>({
     status: undefined,
     search: undefined,
   });
@@ -58,22 +61,23 @@ const SurveysPage: React.FC<SurveysPageProps> = () => {
   const fetchSurveys = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await formServices.survey.getAllSurveys({
+      const response = await surveyServices.getSurveys({
         ...filters,
         page: pagination.current,
         per_page: pagination.pageSize,
       });
 
-      setSurveys(response.surveys);
+      setSurveys(response.data?.list || []);
       setPagination((prev) => ({
         ...prev,
-        total: response.pagination.total,
-        current: response.pagination.current_page,
-        pageSize: response.pagination.per_page,
+        total: response.data?.pagination?.total || 0,
+        current: response.data?.pagination?.current_page || 1,
+        pageSize: response.data?.pagination?.per_page || 10,
       }));
     } catch (error) {
       console.error("API Error:", error);
       message.error("Failed to load surveys");
+      setSurveys([]); // Ensure surveys is always an array
     } finally {
       setLoading(false);
     }
@@ -348,7 +352,7 @@ const SurveysPage: React.FC<SurveysPageProps> = () => {
           <Card>
             <Statistic
               title="Total Surveys"
-              value={surveys.length}
+              value={surveys?.length || 0}
               prefix={<BarChartOutlined />}
             />
           </Card>
@@ -367,10 +371,10 @@ const SurveysPage: React.FC<SurveysPageProps> = () => {
           <Card>
             <Statistic
               title="Total Responses"
-              value={surveys.reduce(
-                (sum, s) => sum + (s.responses_count || 0),
+              value={surveys?.reduce(
+                (sum, s) => sum + (0), // responses_count not available yet
                 0
-              )}
+              ) || 0}
               prefix={<EyeOutlined />}
             />
           </Card>
@@ -380,12 +384,12 @@ const SurveysPage: React.FC<SurveysPageProps> = () => {
             <Statistic
               title="Avg. Completion Rate"
               value={
-                surveys.length > 0
+                (surveys?.length || 0) > 0
                   ? Math.round(
-                      surveys.reduce(
-                        (sum, s) => sum + (s.completion_rate || 0),
+                      surveys?.reduce(
+                        (sum, s) => sum + (0), // completion_rate not available yet
                         0
-                      ) / surveys.length
+                      ) / (surveys?.length || 1)
                     )
                   : 0
               }
@@ -448,7 +452,7 @@ const SurveysPage: React.FC<SurveysPageProps> = () => {
       <Card>
         <Table
           columns={columns}
-          dataSource={surveys}
+          dataSource={surveys || []}
           rowKey="id"
           loading={loading}
           rowSelection={rowSelection}

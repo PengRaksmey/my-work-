@@ -24,8 +24,8 @@ import {
 } from "@ant-design/icons";
 import { useParams } from "react-router-dom";
 import type { ColumnsType } from "antd/es/table";
-import type { Survey, SurveyAnalytics } from "../../../api/formServices";
-import formServices from "../../../api/formServices";
+import type { Survey } from "../../../api/surveyServices";
+import { surveyServices, surveyAnalyticsServices } from "../../../api/surveyServices";
 import { School } from "lucide-react";
 
 const { Title, Text } = Typography;

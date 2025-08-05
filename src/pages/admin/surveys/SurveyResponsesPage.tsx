@@ -33,9 +33,8 @@ import type { ColumnsType } from "antd/es/table";
 import type {
   SurveyResponse,
   Survey,
-  ResponseListParams,
-} from "../../../api/formServices";
-import formServices from "../../../api/formServices";
+} from "../../../api/surveyServices";
+import { surveyResponseServices, surveyServices } from "../../../api/surveyServices";
 
 const { Title, Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -58,6 +57,17 @@ interface ResponseWithScore extends SurveyResponse {
       max_possible: number;
     }>;
   };
+  respondent?: {
+    name: string;
+    email: string;
+  };
+  school?: {
+    id: number;
+    name: string;
+  };
+  response_data?: any[];
+  completed_at?: string;
+  created_at?: string;
 }
 
 const SurveyResponsesPage: React.FC<SurveyResponsesPageProps> = () => {
@@ -73,7 +83,12 @@ const SurveyResponsesPage: React.FC<SurveyResponsesPageProps> = () => {
     pageSize: 10,
     total: 0,
   });
-  const [filters, setFilters] = useState<ResponseListParams>({
+  const [filters, setFilters] = useState<{
+    status?: string;
+    school_id?: number;
+    date_from?: string;
+    date_to?: string;
+  }>({
     status: undefined,
     school_id: undefined,
     date_from: undefined,
@@ -93,12 +108,15 @@ const SurveyResponsesPage: React.FC<SurveyResponsesPageProps> = () => {
         return;
       }
 
-      const surveyData = await formServices.survey.getSurvey(Number(id));
-      const responsesData = await formServices.response.getResponses(Number(id), {
+      const surveyResult = await surveyServices.getSurvey(Number(id));
+      const responsesResult = await surveyResponseServices.getResponses(Number(id), {
         ...filters,
         page: pagination.current,
         per_page: pagination.pageSize,
       });
+
+      const surveyData = surveyResult.data.survey;
+      const responsesData = responsesResult.data;
 
       setSurvey(surveyData);
       setResponses(responsesData.responses as ResponseWithScore[]);
@@ -152,7 +170,7 @@ const SurveyResponsesPage: React.FC<SurveyResponsesPageProps> = () => {
               {record.respondent?.name || "Anonymous"}
             </div>
             <div className="text-sm text-gray-500">
-              ID: {record.respondent_id}
+              {record.respondent_email || "No email"}
             </div>
           </div>
         </div>

@@ -14,8 +14,8 @@ import {
   verticalListSortingStrategy,
   arrayMove,
 } from "@dnd-kit/sortable";
-import { formServices } from "../../api/formServices";
-import type { FormData, QuestionGroup } from "../../api/formServices";
+import { surveyServices } from "../../api/surveyServices";
+import type { Survey, SurveySection } from "../../api/surveyServices";
 import QuestionGroupBuilder from "./QuestionGroupBuilder";
 import FormPreview from "./FormPreview";
 import SidebarToolbar from "./SidebarToolbar";
