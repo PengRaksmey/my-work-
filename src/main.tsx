@@ -4,11 +4,15 @@ import "./index.css";
 import App from "./App.tsx";
 import { AppSettingsProvider } from "./contexts/AppSettingsProvider.tsx";
 import "./i18n/i18n";
+import { ConfigProvider } from 'antd';
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <AppSettingsProvider>
-      <App />
-    </AppSettingsProvider>
+    <ConfigProvider>
+      <AppSettingsProvider>
+        <App />
+
+      </AppSettingsProvider>
+    </ConfigProvider>
   </StrictMode>
 );

@@ -32,6 +32,7 @@ import {
   ShieldCheck,
   MapPin,
   FolderOpen,
+  
 } from "lucide-react";
 import { getPageTitleFromMenu } from "../../utils/pageTitle";
 import { motion } from "framer-motion";
@@ -73,13 +74,22 @@ const getMenuItems = (
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },
+      
         {
+          key:"insert_student",
+          label: t("menu.insert_student"),
+          icon: <GraduationCap size={largeFontSize} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+   {
           key: "student_information",
           label: t("menu.student_information"),
           icon: <GraduationCap size={largeFontSize} />,
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },
+        
         {
           key: "teacher_information",
           label: t("menu.teacher_information"),
