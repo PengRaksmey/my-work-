@@ -8,6 +8,7 @@
     "student_information": "Student Management",
     "teacher_information": "Teacher Management",
     "infrastructure": "Infrastructure",
+    "form_school_infra": "Form School Infrastructure",
     "classroom_management": "Classroom Management",
     "equipment_management": "Equipment Management",
     "library_management": "Library Management",
@@ -32,6 +33,7 @@
     "communes": "Communes",
     "clusters": "Clusters",
     "project_types": "Project Types"
+    
   },
   "common": {
     "create": "Create",
