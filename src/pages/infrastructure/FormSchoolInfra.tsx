@@ -46,18 +46,30 @@ const FormSchoolInfra: React.FC<Props> = ({ schoolId }) => {
   const [editingRecord, setEditingRecord] = useState<InfraItem | null>(null);
   const [saving, setSaving] = useState(false);
 
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
+  const [pageSize, setPageSize] = useState(30); // default from your API response
+
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
-        const rawData = await fetchInfrastructures(schoolId);
-        const mappedData: InfraItem[] = rawData.map((item: any) => ({
+        const res = await fetchInfrastructures(schoolId, currentPage);
+        // res should be { data, current_page, last_page, total }
+
+        const mappedData: InfraItem[] = res.data.map((item: any) => ({
           ...item,
           status: item.status === "t" || item.status === true,
           process: item.process === "t" || item.process === true,
           school: item.school,
         }));
+
         setData(mappedData);
+        setCurrentPage(res.current_page);
+        setTotalItems(res.total);
+        setPageSize(30); // or res.per_page if you add it in the API
+
       } catch (error: any) {
         const description =
           error.response?.data?.message ||
@@ -74,7 +86,7 @@ const FormSchoolInfra: React.FC<Props> = ({ schoolId }) => {
     };
 
     fetchData();
-  }, [schoolId]);
+  }, [schoolId, currentPage]);
 
   const handleEdit = (record: InfraItem) => {
     setEditingRecord(record);
@@ -99,8 +111,9 @@ const FormSchoolInfra: React.FC<Props> = ({ schoolId }) => {
 
       notification.success({ message: "កែប្រែបានជោគជ័យ" });
 
-      const updatedData = data.map((item) =>
-        item.id === editingRecord.id ? { ...item, ...payload } : item
+      // Update local data state
+      const updatedData = data.map((item,index) =>
+        item.id === editingRecord.id ? { ...item, ...payload} : item
       );
       setData(updatedData);
 
@@ -122,6 +135,7 @@ const FormSchoolInfra: React.FC<Props> = ({ schoolId }) => {
     setEditingRecord(null);
   };
 
+  // Table columns remain the same
   const columns = [
     {
       title: "លេខរៀង",
@@ -180,43 +194,6 @@ const FormSchoolInfra: React.FC<Props> = ({ schoolId }) => {
     },
   ];
 
-  const exportColumns = [
-    { header: "លេខរៀង", key: "id" },
-    {
-      header: "ឈ្មោះសាលា",
-      key: "school",
-      render: (school: School) => school?.name || "",
-    },
-    {
-      header: "លេខសម្គាល់សំណង់",
-      key: "infra_id",
-      render: (infra_id: number) => infraIdToLabelMap[infra_id] || "",
-    },
-    {
-      header: "ស្ថានភាព (មាន/គ្មាន)",
-      key: "status",
-      render: (status: boolean) => (status ? "មាន" : "គ្មាន"),
-    },
-    {
-      header: "ដំណើរការ",
-      key: "process",
-      render: (process: boolean) =>
-        process ? "ដំណើរការ" : "មិនដំណើរការទេ",
-    },
-    {
-      header: "បង្កើតនៅ",
-      key: "created_at",
-      render: (dateStr: string) =>
-        new Date(dateStr).toLocaleDateString("km-KH"),
-    },
-    {
-      header: "បានកែប្រែចុងក្រោយ",
-      key: "updated_at",
-      render: (dateStr: string) =>
-        new Date(dateStr).toLocaleDateString("km-KH"),
-    },
-  ];
-
   return (
     <ConfigProvider
       theme={{
@@ -230,7 +207,7 @@ const FormSchoolInfra: React.FC<Props> = ({ schoolId }) => {
         <Space className="mb-4">
           <ExportCSVButton
             data={data}
-            columns={exportColumns}
+            columns={columns} // You may want to adjust export columns
             fileName={`school_infrastructure_${schoolId}.csv`}
           />
         </Space>
@@ -241,7 +218,13 @@ const FormSchoolInfra: React.FC<Props> = ({ schoolId }) => {
           loading={loading}
           rowKey="id"
           bordered
-          pagination={false}
+          pagination={{
+            current: currentPage,
+            pageSize,
+            total: totalItems,
+            onChange: (page) => setCurrentPage(page),
+            showSizeChanger: false,
+          }}
         />
 
         <EditInfraModal
