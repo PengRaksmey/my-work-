@@ -19,11 +19,13 @@ import ProjectTypesPage from "./pages/admin/projectTypes/ProjectTypesPage.tsx";
 import ProfilePage from "./pages/profile/ProfilePage.tsx";
 import SchoolInformation from "./pages/general/SchoolInformation.tsx";
 import TeacherInformation from "./pages/general/TeacherInformation.tsx";
-import SchoolInfrastructure from "./pages/infrastructure/SchoolInfrastructure.tsx";
-import BuildingInformation from "./pages/infrastructure/BuildingInformation.tsx";
-import CreateFormPage from "./pages/admin/form/CreateFormPage.tsx";
+import StudentInformationPage from "./pages/general/studentInfo/StudentInformationPage.tsx";
+// import SchoolInfrastructure from "./pages/infrastructure/SchoolInfrastructure.tsx";
+import BuildingInformation from "./pages/infrastructure/buildingInformation.tsx";
+// import CreateFormPage from "./pages/admin/form/CreateFormPage.tsx";
 import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
 import FormSchoolInfra from "./pages/infrastructure/FormSchoolInfra.tsx";
+import InsertStudentPage from "./pages/general/studentInfo/pages/InsertStudentPage.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -127,11 +129,14 @@ function App() {
                     path="teacher_information"
                     element={<TeacherInformation />}
                   />
+                   <Route
+                    path="insert_student"
+                    element={<InsertStudentPage />}
+                  />
                   <Route
                     path="general/schoolinfo"
                     element={<SchoolInformation />}
                     />
-                 
                   {/* Infrastructure Routes */}
                   <Route
                     path="buildinginfo"
@@ -143,10 +148,9 @@ function App() {
                   />
                   <Route
                     path="form_school_infra"
-                    element={<FormSchoolInfra />}
+                    element={<FormSchoolInfra/>}
                   />
                   
-
                   {/* User Management Routes */}
                   <Route path="user_mgt/users" element={<UsersPage />} />
                   <Route path="user_mgt/roles" element={<RolesPage />} />

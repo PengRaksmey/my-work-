@@ -9,6 +9,12 @@ export const getSchools = async (page: number = 1, perPage: number = 10, search?
   return response.data;
 };
 
+export const getAllSchool = async () => {
+  let url = `/getschool`;
+  const response = await api.get(url);
+  return response.data;
+};
+
 export const storeSchool = async (data: {
   commune_id: number;
   school_id: string;
