@@ -207,6 +207,31 @@ const getMenuItems = (
             },
           ],
         },
+        // Survey Management as group
+        {
+          key: "surveys",
+          label: t("menu.survey_management"),
+          type: "group",
+          style: { fontSize: `${largeFontSize}px` },
+          children: [
+            {
+              key: "surveys",
+              label: t("menu.surveys"),
+              icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+              //permission: "manage-surveys",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+            {
+              key: "surveys/create",
+              label: t("menu.create_survey"),
+              icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+              //permission: "manage-surveys",
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+          ],
+        },
         // User Management as group
         {
           key: "user_mgt",
