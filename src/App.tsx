@@ -19,11 +19,107 @@ import ProjectTypesPage from "./pages/admin/projectTypes/ProjectTypesPage.tsx";
 import ProfilePage from "./pages/profile/ProfilePage.tsx";
 import SchoolInformation from "./pages/general/SchoolInformation.tsx";
 import TeacherInformation from "./pages/general/TeacherInformation.tsx";
+<<<<<<< HEAD
 import BuildingInformation from "./pages/infrastructure/buildingInformation.tsx";
 import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
 import FormSchoolInfra from "./pages/infrastructure/FormSchoolInfra.tsx";
 import StudentInformationPage from "./pages/general/studentInfo/StudentInformationPage.tsx";
 import InsertStudentPage from "./pages/general/studentInfo/InsertStudentPage.tsx";
+=======
+import StudentInformationPage from "./pages/general/studentInfo/StudentInformationPage.tsx";
+// import SchoolInfrastructure from "./pages/infrastructure/SchoolInfrastructure.tsx";
+import BuildingInformation from "./pages/infrastructure/buildingInformation.tsx";
+// import CreateFormPage from "./pages/admin/form/CreateFormPage.tsx";
+import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
+import FormSchoolInfra from "./pages/infrastructure/FormSchoolInfra.tsx";
+import InsertStudentPage from "./pages/general/studentInfo/pages/InsertStudentPage.tsx";
+
+// function App() {
+//   const [currentTheme, setCurrentTheme] = useState<string>(
+//     localStorage.getItem("appThemeMode") || "light"
+//   );
+//   const [currentLang, setCurrentLang] = useState<string>(
+//     localStorage.getItem("appLang") || "kmKH"
+//   );
+
+//   useEffect(() => {
+//     onThemeChange(currentTheme);
+//     onLangChange(currentLang);
+//   }, [currentLang, currentTheme]);
+
+//   const onThemeChange = (theme: string) => {
+//     setCurrentTheme(theme);
+//   };
+//   const onLangChange = (lang: string) => {
+//     setCurrentLang(lang);
+//     dayjs.locale(lang);
+//   };
+
+//   const themeConfig: ThemeConfig = {
+//     algorithm:
+//       currentTheme === "dark" ? theme.darkAlgorithm : theme.defaultAlgorithm,
+//     token: {
+//       colorPrimary: "#1677ff",
+//       fontFamily: "Kantumruy Pro, sans-serif",
+//     },
+//   };
+//   const { themeConfig, antdLocale } = useAppSettings();
+
+//   return (
+//     <>
+//       {/* <ConfigProvider
+//         theme={themeConfig}
+//         locale={currentLang === "kmKH" ? kmKH : enUS}
+//       > */}
+//       <ConfigProvider theme={themeConfig} locale={antdLocale}>
+//         <HappyProvider>
+//           <BrowserRouter>
+//             <Routes>
+//               <Route
+//                 path="/"
+//                 element={
+//                   <MainLayout
+//                   // onThemeChange={onThemeChange}
+//                   // currentTheme={currentTheme}
+//                   // onLangChange={onLangChange}
+//                   // currentLang={currentLang}
+//                   />
+//                 }
+//               >
+//                 <Route index element={<OverviewPage />} />
+//                 {/* User Route */}
+//                 <Route path="user_management/users" element={<UsersPage />} />
+//                 <Route
+//                   path="school_mgt/regions"
+//                   element={<RegionsPage />}
+//                 />
+//                 <Route
+//                   path="school_mgt/provinces"
+//                   element={<ProvincesPage />}
+//                 />
+//                 <Route path="*" element={<div>Not Found 404</div>} />
+//               </Route>
+
+//               {/* Auth */}
+//               <Route
+//                 path="/login"
+//                 element={
+//                   <LoginPage
+//                   // onThemeChange={onThemeChange}
+//                   // currentTheme={currentTheme}
+//                   // onLangChange={onLangChange}
+//                   // currentLang={currentLang}
+//                   />
+//                 }
+//               />
+//             </Routes>
+//           </BrowserRouter>
+//         </HappyProvider>
+//       </ConfigProvider>
+//     </>
+//   );
+// }
+>>>>>>> 89a8788c9950d824739f141d8447a6581abc92d3
 
 function App() {
   const { themeConfig, antdLocale } = useAppSettings();
@@ -41,11 +137,19 @@ function App() {
                     path="teacher_information"
                     element={<TeacherInformation />}
                   />
+                   <Route
+                    path="insert_student"
+                    element={<InsertStudentPage />}
+                  />
                   <Route
                     path="general/schoolinfo"
                     element={<SchoolInformation />}
+<<<<<<< HEAD
                   />
 
+=======
+                    />
+>>>>>>> 89a8788c9950d824739f141d8447a6581abc92d3
                   {/* Infrastructure Routes */}
                   <Route
                     path="buildinginfo"
@@ -61,9 +165,15 @@ function App() {
                   />
                   <Route
                     path="form_school_infra"
+<<<<<<< HEAD
                     element={<FormSchoolInfra schoolId={0} />}
                   />
 
+=======
+                    element={<FormSchoolInfra/>}
+                  />
+                  
+>>>>>>> 89a8788c9950d824739f141d8447a6581abc92d3
                   {/* User Management Routes */}
                   <Route path="user_mgt/users" element={<UsersPage />} />
                   <Route path="user_mgt/roles" element={<RolesPage />} />

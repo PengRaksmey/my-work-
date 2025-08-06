@@ -10,6 +10,7 @@ import {
   Typography,
 } from "antd";
 import { GraduationCap } from "lucide-react";
+import { storeStudent } from "../../../../api/studentService";
 
 const { Title } = Typography;
 
@@ -50,7 +51,7 @@ const InsertStudentPage: React.FC = () => {
     return Promise.resolve();
   };
 
-  const onFinish = (values: any) => {
+ const onFinish = async (values: any) => {
     const payload = grades
       .map((grade) => ({
         grade_id: grade.grade_id,
@@ -72,12 +73,17 @@ const InsertStudentPage: React.FC = () => {
     }
 
     setIsSubmitting(true);
-
-    // Simulate local processing (no API)
-    console.log("Submitted payload:", payload);
-    message.success("បញ្ចូលទិន្នន័យបានជោគជ័យ (Mock)");
-    form.resetFields();
-    setIsSubmitting(false);
+    try {
+      await storeStudent(payload);
+      message.success("បញ្ចូលទិន្នន័យបានជោគជ័យ");
+      form.resetFields();
+    } catch (error: any) {
+      console.error(error);
+      message.error(error?.message || "Unknown error");
+      console.log(payload)
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const togglePreschool = () => {
@@ -94,19 +100,17 @@ const InsertStudentPage: React.FC = () => {
           padding: "12px 20px",
           borderRadius: 8,
           boxShadow: "0 2px 6px rgba(0, 0, 0, 0.05)",
-          border: "1px solid #080707ff",
+          border: "2px solid #007bff",
         }}
       >
-        <div
-          style={{ display: "flex", alignItems: "center", marginBottom: 12 }}
-        >
+        <div className="flex items-center gap-2">
           <GraduationCap size={28} strokeWidth={1.8} />
-          <Title level={3} style={{ margin: 0, marginLeft: 12 }}>
+          <Title level={3} style={{ margin: 0}}>
             បញ្ចូលព័ត៌មានសិស្ស
           </Title>
         </div>
 
-        <Button onClick={togglePreschool} style={{ alignSelf: "flex-start" }}>
+        <Button onClick={togglePreschool} style={{ alignSelf: "flex-start",color: "#fff", backgroundColor: "#007bff", marginTop: 8 }}>
           {hasPreschool ? "លាក់ថ្នាក់មត្តេយ្យ" : "បង្ហាញថ្នាក់មត្តេយ្យ"}
         </Button>
       </div>
@@ -122,7 +126,7 @@ const InsertStudentPage: React.FC = () => {
                   style={{
                     borderRadius: 8,
                     boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-                    border: "1px solid #010102ff",
+                    border: "2px solid #007bff",
                     height: "100%",
                     flex: 1,
                   }}
