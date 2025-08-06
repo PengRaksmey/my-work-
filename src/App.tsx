@@ -17,14 +17,13 @@ import CommunesPage from "./pages/admin/communes/CommunesPage.tsx";
 import SchoolsPage from "./pages/admin/schools/SchoolsPage.tsx";
 import ProjectTypesPage from "./pages/admin/projectTypes/ProjectTypesPage.tsx";
 import ProfilePage from "./pages/profile/ProfilePage.tsx";
-import FormBuilderPage from "./pages/admin/form/FormBuilderPage.tsx";
 import SchoolInformation from "./pages/general/SchoolInformation.tsx";
-import FormListPage from "./pages/admin/form/FormListPage.tsx";
 import TeacherInformation from "./pages/general/TeacherInformation.tsx";
-import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
+import SchoolInfrastructure from "./pages/infrastructure/SchoolInfrastructure.tsx";
+import BuildingInformation from "./pages/infrastructure/BuildingInformation.tsx";
 import CreateFormPage from "./pages/admin/form/CreateFormPage.tsx";
-import InsertStudentPage from "./pages/general/studentInfo/InsertStudentPage.tsx";
-import StudentInformationPage from "./pages/general/studentInfo/StudentInformationPage.tsx";
+import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
+import FormSchoolInfra from "./pages/infrastructure/FormSchoolInfra.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -129,14 +128,25 @@ function App() {
                     element={<TeacherInformation />}
                   />
                   <Route
-                    path="insert_student"
-                    element={<InsertStudentPage />}
+                    path="general/schoolinfo"
+                    element={<SchoolInformation />}
+                    />
+                 
+                  {/* Infrastructure Routes */}
+                  <Route
+                    path="buildinginfo"
+                    element={<BuildingInformation />}
                   />
                   <Route
                     path="student_information"
                     element={<StudentInformationPage />}
                   />
-                
+                  <Route
+                    path="form_school_infra"
+                    element={<FormSchoolInfra />}
+                  />
+                  
+
                   {/* User Management Routes */}
                   <Route path="user_mgt/users" element={<UsersPage />} />
                   <Route path="user_mgt/roles" element={<RolesPage />} />
@@ -168,15 +178,6 @@ function App() {
                     path="school_mgt/project-types"
                     element={<ProjectTypesPage />}
                   />
-
-                  {/* Custom Form Builder Route */}
-                  <Route path="forms/list" element={<FormListPage />} />
-                  <Route
-                    path="forms/list/create"
-                    element={<CreateFormPage />}
-                  />
-                  <Route path="forms/create" element={<FormBuilderPage />} />
-                  <Route path="forms/edit/:id" element={<FormBuilderPage />} />
 
                   {/* Profile Route */}
                   <Route path="profile" element={<ProfilePage />} />
