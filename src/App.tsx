@@ -23,6 +23,8 @@ import FormListPage from "./pages/admin/form/FormListPage.tsx";
 import TeacherInformation from "./pages/general/TeacherInformation.tsx";
 import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
 import CreateFormPage from "./pages/admin/form/CreateFormPage.tsx";
+import InsertStudentPage from "./pages/general/studentInfo/InsertStudentPage.tsx";
+import StudentInformationPage from "./pages/general/studentInfo/StudentInformationPage.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -127,10 +129,14 @@ function App() {
                     element={<TeacherInformation />}
                   />
                   <Route
-                    path="general/schoolinfo"
-                    element={<SchoolInformation />}
+                    path="insert_student"
+                    element={<InsertStudentPage />}
                   />
-
+                  <Route
+                    path="student_information"
+                    element={<StudentInformationPage />}
+                  />
+                
                   {/* User Management Routes */}
                   <Route path="user_mgt/users" element={<UsersPage />} />
                   <Route path="user_mgt/roles" element={<RolesPage />} />
