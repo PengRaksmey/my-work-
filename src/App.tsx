@@ -24,6 +24,8 @@ import BuildingInformation from "./pages/infrastructure/BuildingInformation.tsx"
 import CreateFormPage from "./pages/admin/form/CreateFormPage.tsx";
 import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
 import FormSchoolInfra from "./pages/infrastructure/FormSchoolInfra.tsx";
+import StudentInformationPage from "./pages/general/studentInfo/StudentInformationPage.tsx";
+import InsertStudentPage from "./pages/general/studentInfo/InsertStudentPage.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -137,13 +139,14 @@ function App() {
                     path="buildinginfo"
                     element={<BuildingInformation />}
                   />
+                  <Route path="insert_student" element={<InsertStudentPage />} />
                   <Route
                     path="student_information"
                     element={<StudentInformationPage />}
                   />
                   <Route
                     path="form_school_infra"
-                    element={<FormSchoolInfra />}
+                    element={<FormSchoolInfra schoolId={0} />}
                   />
                   
 
