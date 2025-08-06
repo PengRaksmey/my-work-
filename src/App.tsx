@@ -20,8 +20,10 @@ import ProfilePage from "./pages/profile/ProfilePage.tsx";
 import SchoolInformation from "./pages/general/SchoolInformation.tsx";
 import TeacherInformation from "./pages/general/TeacherInformation.tsx";
 import SchoolInfrastructure from "./pages/infrastructure/SchoolInfrastructure.tsx";
+import BuildingInformation from "./pages/infrastructure/BuildingInformation.tsx";
+import CreateFormPage from "./pages/admin/form/CreateFormPage.tsx";
 import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
-import BuildingInformation from "./pages/infrastructure/buildingInformation.tsx";
+import FormSchoolInfra from "./pages/infrastructure/FormSchoolInfra.tsx";
 
 // function App() {
 //   const [currentTheme, setCurrentTheme] = useState<string>(
@@ -128,21 +130,22 @@ function App() {
                   <Route
                     path="general/schoolinfo"
                     element={<SchoolInformation />}
-                  />
-
+                    />
+                 
                   {/* Infrastructure Routes */}
                   <Route
                     path="buildinginfo"
                     element={<BuildingInformation />}
                   />
                   <Route
-                    path="school_infrastructure"
-                    element={<SchoolInfrastructure />}
+                    path="student_information"
+                    element={<StudentInformationPage />}
                   />
-                  {/* <Route
+                  <Route
                     path="form_school_infra"
                     element={<FormSchoolInfra />}
-                  /> */}
+                  />
+                  
 
                   {/* User Management Routes */}
                   <Route path="user_mgt/users" element={<UsersPage />} />
@@ -178,9 +181,14 @@ function App() {
 
                   {/* Profile Route */}
                   <Route path="profile" element={<ProfilePage />} />
+                  
+                 
 
+
+                  {/* Student Management Route */}
                   <Route path="*" element={<div>Not Found 404</div>} />
                 </Route>
+           
 
                 {/* Auth */}
                 <Route path="/login" element={<LoginPage />} />
