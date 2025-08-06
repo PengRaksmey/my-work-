@@ -32,7 +32,6 @@ import {
   ShieldCheck,
   MapPin,
   FolderOpen,
-  
 } from "lucide-react";
 import { getPageTitleFromMenu } from "../../utils/pageTitle";
 import { motion } from "framer-motion";
@@ -74,22 +73,22 @@ const getMenuItems = (
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },
-      
+
         {
-          key:"insert_student",
+          key: "insert_student",
           label: t("menu.insert_student"),
           icon: <GraduationCap size={largeFontSize} />,
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },
-   {
+        {
           key: "student_information",
           label: t("menu.student_information"),
           icon: <GraduationCap size={largeFontSize} />,
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },
-        
+
         {
           key: "teacher_information",
           label: t("menu.teacher_information"),
@@ -107,34 +106,6 @@ const getMenuItems = (
       style: { fontSize: `${largeFontSize}px` },
       children: [
         {
-          key: "classroom_management",
-          label: t("menu.classroom_management"),
-          icon: <HomeOutlined style={{ fontSize: `${largeFontSize}px` }} />,
-          className: "font-normal",
-          style: { fontSize: `${largeFontSize}px` },
-        },
-        {
-          key: "school_infrastructure",
-          label: t("menu.school_infrastructure"),
-          icon: <BookOpen size={largeFontSize} />,
-          className: "font-normal",
-          style: { fontSize: `${largeFontSize}px` },
-        },
-        {
-          key: "equipment_management",
-          label: t("menu.equipment_management"),
-          icon: <SettingOutlined style={{ fontSize: `${largeFontSize}px` }} />,
-          className: "font-normal",
-          style: { fontSize: `${largeFontSize}px` },
-        },
-        {
-          key: "library_management",
-          label: t("menu.library_management"),
-          icon: <BookOpen size={largeFontSize} />,
-          className: "font-normal",
-          style: { fontSize: `${largeFontSize}px` },
-        },
-        {
           key: "buildinginfo",
           label: t("menu.building_information"),
           icon: <BookOpen size={largeFontSize} />,
@@ -147,7 +118,7 @@ const getMenuItems = (
           icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
-        }
+        },
       ],
     },
     {
