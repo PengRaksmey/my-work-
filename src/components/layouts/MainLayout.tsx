@@ -174,64 +174,6 @@ const getMenuItems = (
       className: "font-bold",
       style: { fontSize: `${largeFontSize}px` },
       children: [
-        //Form Management as group
-        {
-          key: "forms",
-          label: t("menu.form_management"),
-          type: "group",
-          style: { fontSize: `${largeFontSize}px` },
-          children: [
-            {
-              key: "forms/list",
-              label: t("menu.form_list"),
-              icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
-              //permission: "manage-forms",
-              className: "font-normal",
-              style: { fontSize: `${largeFontSize}px` },
-            },
-            {
-              key: "forms/list/create",
-              label: "Create Form",
-              icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
-              //permission: "manage-forms",
-              className: "font-normal",
-              style: { fontSize: `${largeFontSize}px` },
-            },
-            {
-              key: "forms/create",
-              label: t("menu.form_builder"),
-              icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
-              //permission: "manage-forms",
-              className: "font-normal",
-              style: { fontSize: `${largeFontSize}px` },
-            },
-          ],
-        },
-        // Survey Management as group
-        {
-          key: "surveys",
-          label: t("menu.survey_management"),
-          type: "group",
-          style: { fontSize: `${largeFontSize}px` },
-          children: [
-            {
-              key: "surveys",
-              label: t("menu.surveys"),
-              icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
-              //permission: "manage-surveys",
-              className: "font-normal",
-              style: { fontSize: `${largeFontSize}px` },
-            },
-            {
-              key: "surveys/create",
-              label: t("menu.create_survey"),
-              icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
-              //permission: "manage-surveys",
-              className: "font-normal",
-              style: { fontSize: `${largeFontSize}px` },
-            },
-          ],
-        },
         // User Management as group
         {
           key: "user_mgt",

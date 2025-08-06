@@ -21,10 +21,6 @@ import SchoolInformation from "./pages/general/SchoolInformation.tsx";
 import TeacherInformation from "./pages/general/TeacherInformation.tsx";
 import SchoolInfrastructure from "./pages/infrastructure/SchoolInfrastructure.tsx";
 import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
-import SurveysPage from "./pages/admin/surveys/SurveysPage.tsx";
-import SurveyBuilderPage from "./pages/admin/surveys/SurveyBuilderPage.tsx";
-import SurveyResponsesPage from "./pages/admin/surveys/SurveyResponsesPage.tsx";
-import SurveyAnalyticsPage from "./pages/admin/surveys/SurveyAnalyticsPage.tsx";
 import BuildingInformation from "./pages/infrastructure/buildingInformation.tsx";
 
 // function App() {
@@ -178,25 +174,6 @@ function App() {
                   <Route
                     path="school_mgt/project-types"
                     element={<ProjectTypesPage />}
-                  />
-
-                  {/* Survey Management Routes */}
-                  <Route path="surveys" element={<SurveysPage />} />
-                  <Route
-                    path="surveys/create"
-                    element={<SurveyBuilderPage />}
-                  />
-                  <Route
-                    path="surveys/edit/:id"
-                    element={<SurveyBuilderPage />}
-                  />
-                  <Route
-                    path="surveys/:id/responses"
-                    element={<SurveyResponsesPage />}
-                  />
-                  <Route
-                    path="surveys/:id/analytics"
-                    element={<SurveyAnalyticsPage />}
                   />
 
                   {/* Profile Route */}
