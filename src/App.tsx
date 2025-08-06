@@ -19,99 +19,11 @@ import ProjectTypesPage from "./pages/admin/projectTypes/ProjectTypesPage.tsx";
 import ProfilePage from "./pages/profile/ProfilePage.tsx";
 import SchoolInformation from "./pages/general/SchoolInformation.tsx";
 import TeacherInformation from "./pages/general/TeacherInformation.tsx";
-import SchoolInfrastructure from "./pages/infrastructure/SchoolInfrastructure.tsx";
-import BuildingInformation from "./pages/infrastructure/BuildingInformation.tsx";
-import CreateFormPage from "./pages/admin/form/CreateFormPage.tsx";
+import BuildingInformation from "./pages/infrastructure/buildingInformation.tsx";
 import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
 import FormSchoolInfra from "./pages/infrastructure/FormSchoolInfra.tsx";
 import StudentInformationPage from "./pages/general/studentInfo/StudentInformationPage.tsx";
 import InsertStudentPage from "./pages/general/studentInfo/InsertStudentPage.tsx";
-
-// function App() {
-//   const [currentTheme, setCurrentTheme] = useState<string>(
-//     localStorage.getItem("appThemeMode") || "light"
-//   );
-//   const [currentLang, setCurrentLang] = useState<string>(
-//     localStorage.getItem("appLang") || "kmKH"
-//   );
-
-//   useEffect(() => {
-//     onThemeChange(currentTheme);
-//     onLangChange(currentLang);
-//   }, [currentLang, currentTheme]);
-
-//   const onThemeChange = (theme: string) => {
-//     setCurrentTheme(theme);
-//   };
-//   const onLangChange = (lang: string) => {
-//     setCurrentLang(lang);
-//     dayjs.locale(lang);
-//   };
-
-//   const themeConfig: ThemeConfig = {
-//     algorithm:
-//       currentTheme === "dark" ? theme.darkAlgorithm : theme.defaultAlgorithm,
-//     token: {
-//       colorPrimary: "#1677ff",
-//       fontFamily: "Kantumruy Pro, sans-serif",
-//     },
-//   };
-//   const { themeConfig, antdLocale } = useAppSettings();
-
-//   return (
-//     <>
-//       {/* <ConfigProvider
-//         theme={themeConfig}
-//         locale={currentLang === "kmKH" ? kmKH : enUS}
-//       > */}
-//       <ConfigProvider theme={themeConfig} locale={antdLocale}>
-//         <HappyProvider>
-//           <BrowserRouter>
-//             <Routes>
-//               <Route
-//                 path="/"
-//                 element={
-//                   <MainLayout
-//                   // onThemeChange={onThemeChange}
-//                   // currentTheme={currentTheme}
-//                   // onLangChange={onLangChange}
-//                   // currentLang={currentLang}
-//                   />
-//                 }
-//               >
-//                 <Route index element={<OverviewPage />} />
-//                 {/* User Route */}
-//                 <Route path="user_management/users" element={<UsersPage />} />
-//                 <Route
-//                   path="school_mgt/regions"
-//                   element={<RegionsPage />}
-//                 />
-//                 <Route
-//                   path="school_mgt/provinces"
-//                   element={<ProvincesPage />}
-//                 />
-//                 <Route path="*" element={<div>Not Found 404</div>} />
-//               </Route>
-
-//               {/* Auth */}
-//               <Route
-//                 path="/login"
-//                 element={
-//                   <LoginPage
-//                   // onThemeChange={onThemeChange}
-//                   // currentTheme={currentTheme}
-//                   // onLangChange={onLangChange}
-//                   // currentLang={currentLang}
-//                   />
-//                 }
-//               />
-//             </Routes>
-//           </BrowserRouter>
-//         </HappyProvider>
-//       </ConfigProvider>
-//     </>
-//   );
-// }
 
 function App() {
   const { themeConfig, antdLocale } = useAppSettings();
@@ -132,14 +44,17 @@ function App() {
                   <Route
                     path="general/schoolinfo"
                     element={<SchoolInformation />}
-                    />
-                 
+                  />
+
                   {/* Infrastructure Routes */}
                   <Route
                     path="buildinginfo"
                     element={<BuildingInformation />}
                   />
-                  <Route path="insert_student" element={<InsertStudentPage />} />
+                  <Route
+                    path="insert_student"
+                    element={<InsertStudentPage />}
+                  />
                   <Route
                     path="student_information"
                     element={<StudentInformationPage />}
@@ -148,7 +63,6 @@ function App() {
                     path="form_school_infra"
                     element={<FormSchoolInfra schoolId={0} />}
                   />
-                  
 
                   {/* User Management Routes */}
                   <Route path="user_mgt/users" element={<UsersPage />} />
@@ -184,14 +98,10 @@ function App() {
 
                   {/* Profile Route */}
                   <Route path="profile" element={<ProfilePage />} />
-                  
-                 
-
 
                   {/* Student Management Route */}
                   <Route path="*" element={<div>Not Found 404</div>} />
                 </Route>
-           
 
                 {/* Auth */}
                 <Route path="/login" element={<LoginPage />} />
