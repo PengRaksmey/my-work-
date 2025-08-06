@@ -127,22 +127,6 @@ const getMenuItems = (
       icon: <BarChart3 size={xlFontSize} />,
       className: "font-bold",
       style: { fontSize: `${largeFontSize}px` },
-      children: [
-        {
-          key: "evaluation_criteria",
-          label: t("menu.evaluation_criteria"),
-          icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
-          className: "font-normal",
-          style: { fontSize: `${largeFontSize}px` },
-        },
-        {
-          key: "evaluation_results",
-          label: t("menu.evaluation_results"),
-          icon: <BarChart3 size={largeFontSize} />,
-          className: "font-normal",
-          style: { fontSize: `${largeFontSize}px` },
-        },
-      ],
     },
     {
       type: "divider",
