@@ -1,9 +1,25 @@
+
 import api from "./api";
 
 export const getUsers = async () => {
   const response = await api.get("/users");
   return response.data;
 };
+
+
+// Assign user scope/permission
+export const assignUserScope = async ({ user_id, school_id, role_context }: { 
+  user_id: number; 
+  school_id: number; 
+  role_context: string }) => {
+  const response = await api.post(`/userscope`, {
+    user_id,
+    school_id,
+    role_context,
+  });
+  return response.data;
+};
+
 
 // export const storeUser = async (data: {
 //   id: number;

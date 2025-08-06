@@ -1,3 +1,11 @@
+// Handle permission assignment
+const handlePermission = async ({ user_id, school_id, role_context }: { user_id: number; school_id: number; role_context: string }) => {
+  // TODO: Call your backend API here
+  // Example:
+  // await assignUserPermission({ user_id, school_id, role_context });
+  // For now, just log
+  console.log('Assign permission:', { user_id, school_id, role_context });
+};
 // import { useEffect, useState } from "react";
 // import {
 //   Alert,
@@ -772,6 +780,8 @@ const getBase64 = (file: File) =>
   });
 
 import { useEffect, useState } from "react";
+import { getAllSchool, getSchools } from "../../../api/schoolServices";
+import { assignUserScope } from "../../../api/userServices";
 import {
   Alert,
   Avatar,
@@ -882,6 +892,38 @@ const UsersPage = () => {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState("");
+  const [schoolOptions, setSchoolOptions] = useState([]);
+
+  // Fetch schools on mount
+
+  useEffect(() => {
+    const fetchSchools = async () => {
+      try {
+        const response = await getAllSchool();
+        // Use response.data.schools as per backend structure
+        const schoolsArr = Array.isArray(response.data?.schools)
+          ? response.data.schools
+          : [];
+        setSchoolOptions(
+          schoolsArr.map((s: any) => ({ label: s.name, value: s.id }))
+        );
+      } catch (error) {
+        setSchoolOptions([]);
+      }
+    };
+    fetchSchools();
+  }, []);
+
+  const handlePermission = async ({ user_id, school_id, role_context }: 
+    { user_id: number; 
+      school_id: number; 
+      role_context: string 
+    }) => {
+    console.log('Assign permission:', { user_id, school_id, role_context });
+    // Call backend API to assign user scope/permission
+    await assignUserScope({ user_id, school_id, role_context });
+  };
+
   const handlePreviewImage = (file) =>
     __awaiter(void 0, void 0, void 0, function* () {
       if (!file.url && !file.preview) {
@@ -1509,6 +1551,58 @@ const UsersPage = () => {
                           </div>
                         </Form.Item>
                       </Form>
+                    ),
+                  },
+                  {
+                    key: "3",
+                    label: "Add role",
+                    children: (
+                      <div style={{ padding: 10 }}>
+                        <h3 className="pb-5">Assign School and Scope</h3>
+                        <Form
+                          layout="vertical"
+                          form={form}
+                          onFinish={async (values) => {
+                            if (!editingId) {
+                              messageApi.error("No user selected");
+                              return;
+                            }
+                            await handlePermission({
+                              user_id: editingId,
+                              school_id: values.id,
+                              role_context: values.scope,
+                            });
+                            messageApi.success("Sub role updated");
+                            onCloseModal();
+                          }}
+                        >
+                          <Form.Item label="School" name="id" rules={[{ required: true, message: "Please select a school!" }]}> 
+                            <Select
+                              placeholder="Select a school"
+                              options={schoolOptions}
+                              showSearch
+                              filterOption={(input, option) => {
+                                const opt = option as unknown as { label: string; value: number };
+                                return (opt?.label ?? '').toString().toLowerCase().includes(input.toLowerCase());
+                              }}
+                            />
+                          </Form.Item>
+                          <Form.Item label="Scope" name="scope" rules={[{ required: true, message: "Please select a scope!" }]}> 
+                            <Radio.Group
+                              options={[
+                                { label: 'School', value: 'school' },
+                                { label: 'District', value: 'district' },
+                              ]}
+                            />
+                          </Form.Item>
+                          <Form.Item>
+                            <div className="flex justify-end gap-x-2">
+                              <Button type="primary" htmlType="submit">Save</Button>
+                              <Button onClick={onCloseModal}>Cancel</Button>
+                            </div>
+                          </Form.Item>
+                        </Form>
+                      </div>
                     ),
                   },
                 ]

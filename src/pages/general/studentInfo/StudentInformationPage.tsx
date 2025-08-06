@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Table,
   Button,
@@ -9,6 +9,7 @@ import {
   message,
 } from "antd";
 import { GraduationCap } from "lucide-react";
+import { getStudent, updateStudent } from "../../../api/studentService";
 
 const { Title } = Typography;
 
@@ -24,6 +25,13 @@ const gradeLabels: Record<number, string> = {
   9: "ថ្នាក់ទី 6",
 };
 
+interface Pagination {
+  total: number;
+  per_page: number;
+  current_page: number;
+  last_page: number;
+}
+
 interface StudentData {
   id: number;
   school_id: number;
@@ -34,6 +42,10 @@ interface StudentData {
   created_at: string;
   updated_at: string;
   grade_label?: string;
+  school?: {
+    id: number;
+    name: string;
+  };
 }
 
 const formatDate = (dateStr: string) => {
@@ -43,16 +55,51 @@ const formatDate = (dateStr: string) => {
 
 const StudentInformationPage: React.FC = () => {
   const [data, setData] = useState<StudentData[]>([]);
+  const [pagination, setPagination] = useState<Pagination>({
+    total: 0,
+    per_page: 9,
+    current_page: 1,
+    last_page: 1,
+  });
   const [loading, setLoading] = useState(false);
-  const [editingStudent, setEditingStudent] = useState<StudentData | null>(
-    null
-  );
+  const [editingStudent, setEditingStudent] = useState<StudentData | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [form] = Form.useForm();
+
+  // Fetch data with pagination support
+  const fetchStudents = async (page = 1) => {
+    setLoading(true);
+    try {
+      // Call API with page and per_page parameters
+      const response = await getStudent(page, pagination.per_page);
+      const studentsWithLabels = response.data.list.map((student: StudentData) => ({
+        ...student,
+        grade_label: gradeLabels[student.grade_id] || "Unknown",
+      }));
+
+      setData(studentsWithLabels);
+      setPagination(response.data.pagination);
+    } catch (error) {
+      message.error("មិនអាចទាញយកទិន្នន័យសិស្សបាន");
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchStudents(pagination.current_page);
+  }, []);
+
+  // Table pagination change handler
+  const onTableChange = (page: number) => {
+    fetchStudents(page);
+  };
 
   const exportToCSV = () => {
     const csvHeader = [
       "លេខរៀង",
+      "ឈ្មោះសាលា",
       "ឈ្មោះកម្រិតថ្នាក់",
       "ចំនួនថ្នាក់សរុប",
       "ចំនួនសិស្សសរុប",
@@ -63,6 +110,7 @@ const StudentInformationPage: React.FC = () => {
 
     const csvRows = data.map((item, index) => [
       index + 1,
+      item.school?.name || "N/A",
       item.grade_label,
       item.total_classes,
       item.total_students,
@@ -90,10 +138,27 @@ const StudentInformationPage: React.FC = () => {
 
   const onFinish = async (values: any) => {
     if (!editingStudent) return;
-    message.success("បានកែប្រែដោយជោគជ័យ");
-    setModalVisible(false);
-    setEditingStudent(null);
-    form.resetFields();
+    setLoading(true);
+    try {
+      await updateStudent(editingStudent.id, values); // Your API update call
+      message.success("បានកែប្រែដោយជោគជ័យ");
+
+      // Update locally
+      setData((prev) =>
+        prev.map((student) =>
+          student.id === editingStudent.id ? { ...student, ...values } : student
+        )
+      );
+
+      setModalVisible(false);
+      setEditingStudent(null);
+      form.resetFields();
+    } catch (error) {
+      message.error("មានបញ្ហាក្នុងការកែប្រែ");
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const columns = [
@@ -101,6 +166,12 @@ const StudentInformationPage: React.FC = () => {
       title: "លេខរៀង",
       key: "index",
       render: (_: any, __: any, index: number) => index + 1,
+    },
+    {
+      title: "ឈ្មោះសាលា",
+      dataIndex: ["school", "name"],  // nested property access
+      key: "school_name",
+      render: (text: string, record: StudentData) => record.school?.name || "N/A",
     },
     {
       title: "ឈ្មោះកម្រិតថ្នាក់",
@@ -156,23 +227,12 @@ const StudentInformationPage: React.FC = () => {
   };
 
   return (
-    <div style={{ padding: 24 }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "16px 24px",
-          marginBottom: 32,
-          borderRadius: 10,
-          border: "1px solid #010102ff",
-          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.06)",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <GraduationCap size={30} strokeWidth={1.6} />
+    <div>
+      <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center gap-2">
+          <GraduationCap size={30} strokeWidth={1.6} color="#007bff"/>
           <Title level={3} style={{ margin: 0 }}>
-            ព័ត៌មានសិស្ស
+            <span className="text-blue-500">ព័ត៌មានសិស្ស</span>
           </Title>
         </div>
 
@@ -186,15 +246,15 @@ const StudentInformationPage: React.FC = () => {
         columns={columns}
         loading={loading}
         rowKey="id"
-        bordered
-        pagination={false}
-        scroll={{ x: "max-content" }}
-        style={{
-          background: "#fff",
-          borderRadius: 8,
-          boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-          border: "1px solid #010102ff",
+        
+        pagination={{
+          current: pagination.current_page,
+          pageSize: pagination.per_page,
+          total: pagination.total,
+          onChange: onTableChange,
+          showSizeChanger: false,
         }}
+        scroll={{ x: "max-content" }}
       />
 
       <Modal
