@@ -19,13 +19,6 @@ import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -680,7 +673,7 @@ export default function FormBuilder() {
   const [formDescription, setFormDescription] = useState("");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draggedField, setDraggedField] = useState<FormField | null>(null);
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
   const [titleError, setTitleError] = useState("");
   const [formError, setFormError] = useState("");
 
@@ -813,8 +806,7 @@ export default function FormBuilder() {
           ? ["Option 1", "Option 2"]
           : undefined,
       children: type === "section" ? [] : undefined,
-      description:
-        type === "section" ? "Section description" : "Field description",
+      description: "",
       collapsed: false,
       parentId: targetParentId,
     };
@@ -1121,6 +1113,33 @@ export default function FormBuilder() {
     );
   };
 
+  // Preview Mode Render
+  if (previewMode) {
+    return (
+      <div className="min-h-[703px] p-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="flex items-center justify-between mb-6">
+            <h1 className="text-3xl font-bold">Form Preview</h1>
+            <Button
+              onClick={() => setPreviewMode(false)}
+              variant="outline"
+              className="shadow-sm"
+            >
+              <Settings className="w-4 h-4 mr-2" />
+              Edit Form
+            </Button>
+          </div>
+
+          <PreviewForm
+            formTitle={formTitle || "Untitled Form"}
+            formDescription={formDescription}
+            formFields={formFields}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <DndContext
       sensors={sensors}
@@ -1234,51 +1253,32 @@ export default function FormBuilder() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
-                  <DialogTrigger asChild>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={!canSaveForm()}
-                      onClick={() => {
-                        const titleValid = validateTitle(formTitle);
-                        const fieldsValid = validateFormFields();
-                        if (!titleValid || !fieldsValid) {
-                          return;
-                        }
-                        setIsPreviewOpen(true);
-                      }}
-                      className={cn(
-                        !canSaveForm() && "opacity-50 cursor-not-allowed"
-                      )}
-                      title={
-                        !canSaveForm() ? getValidationMessage() : "Preview form"
-                      }
-                    >
-                      <Eye className="w-4 h-4 mr-2" />
-                      Preview
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-                    <DialogHeader>
-                      <DialogTitle className="flex items-center justify-between">
-                        Form Preview
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setIsPreviewOpen(false)}
-                        >
-                          <X className="w-4 h-4" />
-                        </Button>
-                      </DialogTitle>
-                    </DialogHeader>
-                    <PreviewForm
-                      formTitle={formTitle}
-                      formDescription={formDescription}
-                      formFields={formFields}
-                    />
-                  </DialogContent>
-                </Dialog>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={!canSaveForm()}
+                  onClick={() => {
+                    const titleValid = validateTitle(formTitle);
+                    const fieldsValid = validateFormFields();
+                    if (!titleValid || !fieldsValid) {
+                      return;
+                    }
+                    setPreviewMode(true);
+                  }}
+                  // className={cn(
+                  //   "border-2 border-blue-200 hover:border-blue-400 hover:bg-blue-50",
+                  //   !canSaveForm() && "opacity-50 cursor-not-allowed"
+                  // )}
+                  className={cn(
+                    !canSaveForm() && "opacity-50 cursor-not-allowed"
+                  )}
+                  title={
+                    !canSaveForm() ? getValidationMessage() : "Preview form"
+                  }
+                >
+                  <Eye className="w-4 h-4 mr-2" />
+                  Preview
+                </Button>
                 <Button
                   variant="outline"
                   size="sm"
