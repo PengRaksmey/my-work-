@@ -1068,9 +1068,9 @@ export default function FormBuilder() {
           </div>
 
           {/* Form Canvas */}
-          <div className="flex-1 p-8 overflow-auto bg-[#F9FAFB] dark:bg-black">
+          <div className="flex-1 p-8 overflow-auto bg-[#F9FAFB] ">
             <div className="max-w-4xl mx-auto">
-              <Card className="bg-white dark:bg-black">
+              <Card className="bg-white">
                 <CardHeader>
                   <CardTitle>{formTitle}</CardTitle>
                   {formDescription && (
