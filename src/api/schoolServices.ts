@@ -1,6 +1,10 @@
 import api from "./api";
 
-export const getSchools = async (page: number = 1, perPage: number = 10, search?: string) => {
+export const getSchools = async (
+  page: number = 1,
+  perPage: number = 10,
+  search?: string
+) => {
   let url = `/schools?page=${page}&per_page=${perPage}`;
   if (search && search.trim()) {
     url += `&search=${encodeURIComponent(search.trim())}`;
@@ -10,7 +14,7 @@ export const getSchools = async (page: number = 1, perPage: number = 10, search?
 };
 
 export const getAllSchool = async () => {
-  let url = `/getschool`;
+  const url = `/getschool`;
   const response = await api.get(url);
   return response.data;
 };
