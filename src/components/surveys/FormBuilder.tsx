@@ -656,7 +656,6 @@ function PreviewForm({
 }
 
 export default function FormBuilder() {
-  const { resolvedTheme } = useAppSettings();
   const [formFields, setFormFields] = useState<FormField[]>([]);
   const [selectedField, setSelectedField] = useState<FormField | null>(null);
   const [formTitle, setFormTitle] = useState("Untitled Form");
