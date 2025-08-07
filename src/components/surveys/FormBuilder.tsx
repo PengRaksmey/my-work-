@@ -663,6 +663,8 @@ export default function FormBuilder() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draggedField, setDraggedField] = useState<FormField | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [titleError, setTitleError] = useState("");
+  const [formError, setFormError] = useState("");
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -674,6 +676,97 @@ export default function FormBuilder() {
 
   const generateId = () =>
     `field_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+
+  // Validate form title
+  const validateTitle = (title: string) => {
+    if (!title.trim()) {
+      setTitleError("Form title is required");
+      return false;
+    }
+    if (title.trim().length < 3) {
+      setTitleError("Form title must be at least 3 characters long");
+      return false;
+    }
+    setTitleError("");
+    return true;
+  };
+
+  // Count total fields (including fields in sections)
+  const getTotalFieldCount = (fields: FormField[]): number => {
+    let count = 0;
+    fields.forEach((field) => {
+      if (field.type === "section") {
+        // Count fields inside sections
+        count += getTotalFieldCount(field.children || []);
+      } else {
+        // Count regular fields
+        count += 1;
+      }
+    });
+    return count;
+  };
+
+  // Validate form has at least one field
+  const validateFormFields = () => {
+    const fieldCount = getTotalFieldCount(formFields);
+    if (fieldCount === 0) {
+      setFormError("Form must have at least one field");
+      return false;
+    }
+    setFormError("");
+    return true;
+  };
+
+  // Handle title change with validation
+  const handleTitleChange = (value: string) => {
+    setFormTitle(value);
+    if (titleError) {
+      validateTitle(value);
+    }
+  };
+
+  // Check if form can be saved/previewed
+  const canSaveForm = () => {
+    const hasValidTitle = formTitle.trim().length >= 3;
+    const hasFields = getTotalFieldCount(formFields) > 0;
+    return hasValidTitle && hasFields;
+  };
+
+  // Get validation message for disabled state
+  const getValidationMessage = () => {
+    const hasValidTitle = formTitle.trim().length >= 3;
+    const hasFields = getTotalFieldCount(formFields) > 0;
+
+    if (!hasValidTitle && !hasFields) {
+      return "Form title is required and must have at least one field";
+    }
+    if (!hasValidTitle) {
+      return "Form title is required";
+    }
+    if (!hasFields) {
+      return "Form must have at least one field";
+    }
+    return "";
+  };
+
+  // Handle form save
+  const handleSaveForm = () => {
+    const titleValid = validateTitle(formTitle);
+    const fieldsValid = validateFormFields();
+
+    if (!titleValid || !fieldsValid) {
+      return;
+    }
+
+    console.log("Saving form:", {
+      title: formTitle,
+      description: formDescription,
+      fields: formFields,
+      totalFields: getTotalFieldCount(formFields),
+    });
+
+    alert("Form saved successfully!");
+  };
 
   const addField = (type: string, parentId?: string) => {
     // Auto-determine parent section based on current selection if no parentId provided
@@ -1078,24 +1171,71 @@ export default function FormBuilder() {
           <div className="border-b p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="flex flex-col gap-2">
-                  <Input
-                    value={formTitle}
-                    onChange={(e) => setFormTitle(e.target.value)}
-                    placeholder="Form Title"
-                  />
+                <div className="flex flex-col gap-2 min-w-80">
+                  <div className="flex flex-col gap-1">
+                    <Input
+                      value={formTitle}
+                      onChange={(e) => handleTitleChange(e.target.value)}
+                      onBlur={() => validateTitle(formTitle)}
+                      placeholder="Form Title *"
+                      className={cn(
+                        "border-2",
+                        titleError &&
+                          "border-red-500 focus-visible:ring-red-500"
+                      )}
+                      required
+                      aria-invalid={!!titleError}
+                      aria-describedby={titleError ? "title-error" : undefined}
+                    />
+                    {titleError && (
+                      <span
+                        id="title-error"
+                        className="text-sm text-red-600 dark:text-red-400"
+                      >
+                        {titleError}
+                      </span>
+                    )}
+                  </div>
                   <Input
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
                     placeholder="Form description (optional)"
                   />
+                  {formError && (
+                    <span className="text-sm text-red-600 dark:text-red-400">
+                      {formError}
+                    </span>
+                  )}
                 </div>
-                <Badge variant="secondary">Draft</Badge>
+                <div className="flex flex-col gap-2 items-end">
+                  <Badge variant="secondary">Draft</Badge>
+                  <div className="text-xs text-gray-500 dark:text-gray-400">
+                    Fields: {getTotalFieldCount(formFields)}
+                  </div>
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
                   <DialogTrigger asChild>
-                    <Button variant="outline" size="sm">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={!canSaveForm()}
+                      onClick={() => {
+                        const titleValid = validateTitle(formTitle);
+                        const fieldsValid = validateFormFields();
+                        if (!titleValid || !fieldsValid) {
+                          return;
+                        }
+                        setIsPreviewOpen(true);
+                      }}
+                      className={cn(
+                        !canSaveForm() && "opacity-50 cursor-not-allowed"
+                      )}
+                      title={
+                        !canSaveForm() ? getValidationMessage() : "Preview form"
+                      }
+                    >
                       <Eye className="w-4 h-4 mr-2" />
                       Preview
                     </Button>
@@ -1120,7 +1260,16 @@ export default function FormBuilder() {
                     />
                   </DialogContent>
                 </Dialog>
-                <Button variant="outline" size="sm">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleSaveForm}
+                  disabled={!canSaveForm()}
+                  className={cn(
+                    !canSaveForm() && "opacity-50 cursor-not-allowed"
+                  )}
+                  title={!canSaveForm() ? getValidationMessage() : "Save form"}
+                >
                   <Save className="w-4 h-4 mr-2" />
                   Save
                 </Button>
@@ -1133,7 +1282,14 @@ export default function FormBuilder() {
             <div className="max-w-4xl mx-auto">
               <Card>
                 <CardHeader>
-                  <CardTitle>{formTitle}</CardTitle>
+                  <CardTitle
+                    className={cn(
+                      !formTitle.trim() &&
+                        "text-gray-400 dark:text-gray-500 italic"
+                    )}
+                  >
+                    {formTitle.trim() || "Untitled Form"}
+                  </CardTitle>
                   {formDescription && <p className="mt-2">{formDescription}</p>}
                 </CardHeader>
                 <CardContent className="space-y-6">
