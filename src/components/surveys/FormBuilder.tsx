@@ -1056,7 +1056,7 @@ export default function FormBuilder() {
               <div className="flex items-center gap-2">
                 <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
                   <DialogTrigger asChild>
-                    <Button variant="ghost" size="sm">
+                    <Button variant="outline" size="sm">
                       <Eye className="w-4 h-4 mr-2" />
                       Preview
                     </Button>
@@ -1081,7 +1081,7 @@ export default function FormBuilder() {
                     />
                   </DialogContent>
                 </Dialog>
-                <Button variant="ghost" size="sm">
+                <Button variant="outline" size="sm">
                   <Save className="w-4 h-4 mr-2" />
                   Save
                 </Button>
