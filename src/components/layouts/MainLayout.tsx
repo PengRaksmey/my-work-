@@ -113,6 +113,13 @@ const getMenuItems = (
           style: { fontSize: `${largeFontSize}px` },
         },
         {
+          key: "building_condition_insert",
+          label: t("menu.building_condition_insert"),
+          icon: <GraduationCap size={largeFontSize} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+        {
           key: "form_school_infra",
           label: t("menu.form_school_infra"),
           icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
