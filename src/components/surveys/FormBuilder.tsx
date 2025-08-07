@@ -1,6 +1,6 @@
-"use client";
-
 import React, { useState } from "react";
+import { useAppSettings } from "@/contexts/useAppSettings";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -70,6 +70,7 @@ import {
   ChevronRight,
   Layers,
   X,
+  LayoutPanelTop,
 } from "lucide-react";
 
 interface FormField {
@@ -120,6 +121,7 @@ function DraggableField({
   onToggleSection,
   onAddField,
 }: DraggableFieldProps) {
+  const { resolvedTheme } = useAppSettings();
   const {
     attributes,
     listeners,
@@ -144,14 +146,12 @@ function DraggableField({
       case "email":
       case "tel":
       case "number":
-        return (
-          <Input type={field.type} placeholder={field.placeholder} disabled />
-        );
+        return <Input type={field.type} placeholder={field.placeholder} />;
       case "textarea":
-        return <Textarea placeholder={field.placeholder} disabled rows={3} />;
+        return <Textarea placeholder={field.placeholder} rows={3} />;
       case "select":
         return (
-          <Select disabled>
+          <Select>
             <SelectTrigger>
               <SelectValue placeholder="Select an option" />
             </SelectTrigger>
@@ -169,7 +169,7 @@ function DraggableField({
           <div className="space-y-2">
             {field.options?.map((option, index) => (
               <div key={index} className="flex items-center space-x-2">
-                <Checkbox disabled />
+                <Checkbox />
                 <Label>{option}</Label>
               </div>
             ))}
@@ -177,7 +177,7 @@ function DraggableField({
         );
       case "radio":
         return (
-          <RadioGroup disabled>
+          <RadioGroup>
             {field.options?.map((option, index) => (
               <div key={index} className="flex items-center space-x-2">
                 <RadioGroupItem value={option.toLowerCase()} />
@@ -187,11 +187,11 @@ function DraggableField({
           </RadioGroup>
         );
       case "date":
-        return <Input type="date" disabled />;
+        return <Input type="date" />;
       case "switch":
         return (
           <div className="flex items-center space-x-2">
-            <Switch disabled />
+            <Switch />
             <Label>{field.label}</Label>
           </div>
         );
@@ -205,11 +205,14 @@ function DraggableField({
       <div
         ref={setNodeRef}
         style={style}
-        className={`border-2 border-dashed rounded-lg transition-colors ${
+        className={cn(
+          "border-2 border-dashed rounded-lg transition-colors",
           selectedField?.id === field.id
-            ? "border-purple-500 bg-purple-50"
+            ? "border-[#FF9C3F] bg-amber-500/5"
+            : resolvedTheme === "dark"
+            ? "border-gray-600 hover:border-gray-500"
             : "border-gray-300 hover:border-gray-400"
-        }`}
+        )}
         data-field-id={field.id}
       >
         <Collapsible open={!field.collapsed}>
@@ -221,9 +224,14 @@ function DraggableField({
               <div
                 {...attributes}
                 {...listeners}
-                className="cursor-grab active:cursor-grabbing p-1 hover:bg-gray-100 rounded"
+                className={cn(
+                  "cursor-grab active:cursor-grabbing p-1 rounded",
+                  resolvedTheme === "dark"
+                    ? "hover:bg-gray-700"
+                    : "hover:bg-gray-100"
+                )}
               >
-                <GripVertical className="w-4 h-4 text-gray-400" />
+                <GripVertical className="w-4 h-4" />
               </div>
               <CollapsibleTrigger
                 onClick={(e) => {
@@ -232,16 +240,16 @@ function DraggableField({
                 }}
               >
                 {field.collapsed ? (
-                  <ChevronRight className="w-4 h-4 text-gray-400" />
+                  <ChevronRight className="w-4 h-4" />
                 ) : (
-                  <ChevronDown className="w-4 h-4 text-gray-400" />
+                  <ChevronDown className="w-4 h-4" />
                 )}
               </CollapsibleTrigger>
-              <FolderOpen className="w-4 h-4 text-purple-600" />
+              <LayoutPanelTop className="w-4 h-4" />
               <div>
-                <h3 className="font-medium text-purple-900">{field.label}</h3>
+                <h3 className="font-medium">{field.label}</h3>
                 {field.description && (
-                  <p className="text-sm text-gray-600">{field.description}</p>
+                  <p className="text-sm">{field.description}</p>
                 )}
               </div>
             </div>
@@ -292,11 +300,16 @@ function DraggableField({
     <div
       ref={setNodeRef}
       style={style}
-      className={`group relative p-4 border-2 border-dashed rounded-lg transition-colors ${
+      className={cn(
+        "group relative p-4 border-2 border-dashed rounded-lg transition-colors",
         selectedField?.id === field.id
-          ? "border-blue-500 bg-blue-50"
+          ? resolvedTheme === "dark"
+            ? "border-blue-400 bg-blue-950/20"
+            : "border-blue-500 bg-blue-50"
+          : resolvedTheme === "dark"
+          ? "border-gray-600 hover:border-gray-500"
           : "border-gray-200 hover:border-gray-300"
-      }`}
+      )}
       onClick={() => onSelect(field)}
       data-field-id={field.id}
     >
@@ -305,13 +318,18 @@ function DraggableField({
           <div
             {...attributes}
             {...listeners}
-            className="cursor-grab active:cursor-grabbing p-1 hover:bg-gray-100 rounded"
+            className={cn(
+              "cursor-grab active:cursor-grabbing p-1 rounded",
+              resolvedTheme === "dark"
+                ? "hover:bg-gray-700"
+                : "hover:bg-gray-100"
+            )}
           >
-            <GripVertical className="w-4 h-4 text-gray-400" />
+            <GripVertical className="w-4 h-4" />
           </div>
           <Label className="text-sm font-medium">
             {field.label}
-            {field.required && <span className="text-red-500 ml-1">*</span>}
+            {field.required && <span className="text-destructive ml-1">*</span>}
           </Label>
         </div>
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -365,6 +383,7 @@ function SectionDropZone({
   onToggleSection,
   onAddField,
 }: SectionDropZoneProps) {
+  const { resolvedTheme } = useAppSettings();
   const fieldIds = fields.map((field) => field.id);
 
   return (
@@ -388,7 +407,14 @@ function SectionDropZone({
             />
           ))
         ) : (
-          <div className="text-center py-8 text-gray-400 border-2 border-dashed border-gray-200 rounded-lg hover:border-gray-300 transition-colors">
+          <div
+            className={cn(
+              "text-center py-8 border-2 border-dashed rounded-lg transition-colors",
+              resolvedTheme === "dark"
+                ? "border-gray-600 hover:border-gray-500"
+                : "border-gray-200 hover:border-gray-300"
+            )}
+          >
             <Plus className="w-8 h-8 mx-auto mb-2 opacity-50" />
             <p className="text-sm">Drop fields here or click to add</p>
             <div className="mt-4 flex flex-wrap gap-2 justify-center">
@@ -424,6 +450,7 @@ function PreviewForm({
   formDescription: string;
   formFields: FormField[];
 }) {
+  const { resolvedTheme } = useAppSettings();
   const [formData, setFormData] = useState<Record<string, unknown>>({});
 
   const handleInputChange = (fieldId: string, value: unknown) => {
@@ -564,16 +591,17 @@ function PreviewForm({
         return (
           <div
             key={field.id}
-            className="space-y-4 p-4 border border-gray-200 rounded-lg bg-gray-50"
+            className={cn(
+              "space-y-4 p-4 border rounded-lg",
+              resolvedTheme === "dark"
+                ? "border-gray-700 bg-gray-800/50"
+                : "border-gray-200 bg-gray-50"
+            )}
           >
             <div>
-              <h3 className="text-lg font-semibold text-purple-900">
-                {field.label}
-              </h3>
+              <h3 className="text-lg font-semibold">{field.label}</h3>
               {field.description && (
-                <p className="text-sm text-gray-600 mt-1">
-                  {field.description}
-                </p>
+                <p className="text-sm mt-1">{field.description}</p>
               )}
             </div>
             <div className="space-y-4">
@@ -587,7 +615,7 @@ function PreviewForm({
         <div key={field.id} className="space-y-2">
           <Label className="text-sm font-medium">
             {field.label}
-            {field.required && <span className="text-red-500 ml-1">*</span>}
+            {field.required && <span className="text-destructive ml-1">*</span>}
           </Label>
           {renderPreviewField(field)}
         </div>
@@ -600,14 +628,12 @@ function PreviewForm({
       <Card>
         <CardHeader>
           <CardTitle>{formTitle}</CardTitle>
-          {formDescription && (
-            <p className="text-gray-600 mt-2">{formDescription}</p>
-          )}
+          {formDescription && <p className="mt-2">{formDescription}</p>}
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
             {formFields.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8">
                 <FileText className="w-12 h-12 mx-auto mb-4 opacity-50" />
                 <p>No form fields to preview</p>
               </div>
@@ -630,6 +656,7 @@ function PreviewForm({
 }
 
 export default function FormBuilder() {
+  const { resolvedTheme } = useAppSettings();
   const [formFields, setFormFields] = useState<FormField[]>([]);
   const [selectedField, setSelectedField] = useState<FormField | null>(null);
   const [formTitle, setFormTitle] = useState("Untitled Form");
@@ -647,7 +674,7 @@ export default function FormBuilder() {
   );
 
   const generateId = () =>
-    `field_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    `field_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
   const addField = (type: string, parentId?: string) => {
     const newField: FormField = {
@@ -977,9 +1004,9 @@ export default function FormBuilder() {
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex h-[720px] border-1 border-gray-200">
+      <div className="flex h-[730px] border-1">
         {/* Left Sidebar - Components */}
-        <div className="w-64 border-r border-gray-200 p-4">
+        <div className={cn("w-64 border-r p-4")}>
           <div className="mb-6">
             <h2 className="text-lg font-semibold mb-4">Form Elements</h2>
             <div className="grid gap-2">
@@ -989,18 +1016,14 @@ export default function FormBuilder() {
                   <Button
                     key={element.type}
                     variant="ghost"
-                    className={`justify-start h-auto p-3 text-left ${
-                      element.type === "section"
-                        ? "bg-purple-50 border border-purple-200"
-                        : ""
-                    }`}
+                    className={cn(
+                      "justify-start h-auto p-3 text-left",
+                      element.type === "section" &&
+                        "border-dashed border-2 border-[#FF9C3F]"
+                    )}
                     onClick={() => addField(element.type)}
                   >
-                    <Icon
-                      className={`w-4 h-4 mr-2 ${
-                        element.type === "section" ? "text-purple-600" : ""
-                      }`}
-                    />
+                    <Icon className="w-4 h-4 mr-2" />
                     <span className="text-sm">{element.label}</span>
                   </Button>
                 );
@@ -1012,7 +1035,7 @@ export default function FormBuilder() {
         {/* Main Content - Form Builder */}
         <div className="flex-1 flex flex-col">
           {/* Top Toolbar */}
-          <div className="border-b border-gray-200 p-4">
+          <div className="border-b p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="flex flex-col gap-2">
@@ -1025,7 +1048,7 @@ export default function FormBuilder() {
                   <Input
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
-                    className="text-sm text-gray-600 border-none p-0 h-auto focus-visible:ring-0"
+                    className="text-sm border-none p-0 h-auto focus-visible:ring-0 bg-transparent"
                     placeholder="Form description (optional)"
                   />
                 </div>
@@ -1068,18 +1091,16 @@ export default function FormBuilder() {
           </div>
 
           {/* Form Canvas */}
-          <div className="flex-1 p-8 overflow-auto bg-[#F9FAFB] ">
+          <div className="flex-1 p-8 overflow-auto bg-[#F9FAFB] dark:bg-gray-500/10">
             <div className="max-w-4xl mx-auto">
-              <Card className="bg-white">
+              <Card>
                 <CardHeader>
                   <CardTitle>{formTitle}</CardTitle>
-                  {formDescription && (
-                    <p className="text-gray-600 mt-2">{formDescription}</p>
-                  )}
+                  {formDescription && <p className="mt-2">{formDescription}</p>}
                 </CardHeader>
                 <CardContent className="space-y-6">
                   {formFields.length === 0 ? (
-                    <div className="text-center py-12 text-gray-500">
+                    <div className="text-center py-12">
                       <FileText className="w-12 h-12 mx-auto mb-4 opacity-50" />
                       <p className="text-lg mb-2">Start building your form</p>
                       <p className="text-sm">
@@ -1102,7 +1123,7 @@ export default function FormBuilder() {
         </div>
 
         {/* Right Sidebar - Properties */}
-        <div className="w-80 border-l border-gray-200 p-4">
+        <div className="w-80 border-l p-4">
           <div className="flex items-center gap-2 mb-4">
             <Settings className="w-4 h-4" />
             <h2 className="text-lg font-semibold">Properties</h2>
@@ -1268,7 +1289,7 @@ export default function FormBuilder() {
               </div>
             </div>
           ) : (
-            <div className="text-center py-8 text-gray-500">
+            <div className="text-center py-8">
               <Settings className="w-8 h-8 mx-auto mb-2 opacity-50" />
               <p className="text-sm">
                 Select a form element to edit its properties
@@ -1280,11 +1301,18 @@ export default function FormBuilder() {
         {/* Drag Overlay */}
         <DragOverlay>
           {activeId && draggedField ? (
-            <div className="p-4 bg-white border-2 border-blue-500 rounded-lg shadow-lg opacity-90">
+            <div
+              className={cn(
+                "p-4 border-2 border-dashed rounded-lg shadow-lg opacity-90",
+                draggedField.type === "section"
+                  ? "border-[#FF9C3F]"
+                  : "border-blue-500"
+              )}
+            >
               <div className="flex items-center gap-2">
-                <GripVertical className="w-4 h-4 text-gray-400" />
+                <GripVertical className="w-4 h-4" />
                 {draggedField.type === "section" ? (
-                  <FolderOpen className="w-4 h-4 text-purple-600" />
+                  <FolderOpen className="w-4 h-4" />
                 ) : null}
                 <Label className="text-sm font-medium">
                   {draggedField.label}
