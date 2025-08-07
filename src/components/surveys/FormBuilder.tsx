@@ -658,7 +658,7 @@ function PreviewForm({
 export default function FormBuilder() {
   const [formFields, setFormFields] = useState<FormField[]>([]);
   const [selectedField, setSelectedField] = useState<FormField | null>(null);
-  const [formTitle, setFormTitle] = useState("Untitled Form");
+  const [formTitle, setFormTitle] = useState("");
   const [formDescription, setFormDescription] = useState("");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draggedField, setDraggedField] = useState<FormField | null>(null);
@@ -676,6 +676,18 @@ export default function FormBuilder() {
     `field_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
   const addField = (type: string, parentId?: string) => {
+    // Auto-determine parent section based on current selection if no parentId provided
+    let targetParentId = parentId;
+    if (!targetParentId && selectedField) {
+      if (selectedField.type === "section") {
+        // If a section is selected, add to that section
+        targetParentId = selectedField.id;
+      } else if (selectedField.parentId) {
+        // If a field within a section is selected, add to the same section
+        targetParentId = selectedField.parentId;
+      }
+    }
+
     const newField: FormField = {
       id: generateId(),
       type,
@@ -692,11 +704,13 @@ export default function FormBuilder() {
       children: type === "section" ? [] : undefined,
       description: type === "section" ? "Section description" : undefined,
       collapsed: false,
-      parentId,
+      parentId: targetParentId,
     };
 
-    if (parentId) {
-      setFormFields((fields) => addFieldToParent(fields, parentId, newField));
+    if (targetParentId) {
+      setFormFields((fields) =>
+        addFieldToParent(fields, targetParentId, newField)
+      );
     } else {
       setFormFields([...formFields, newField]);
     }
@@ -1008,6 +1022,33 @@ export default function FormBuilder() {
         <div className={cn("w-64 border-r p-4")}>
           <div className="mb-6">
             <h2 className="text-lg font-semibold mb-4">Form Elements</h2>
+            {selectedField && (
+              <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                <div className="flex items-center justify-between mb-1">
+                  <div className="text-xs font-medium text-blue-700 dark:text-blue-300">
+                    Adding to:
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setSelectedField(null)}
+                    className="h-5 w-5 p-0 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200"
+                  >
+                    <X className="h-3 w-3" />
+                  </Button>
+                </div>
+                <div className="text-sm text-blue-600 dark:text-blue-400">
+                  {selectedField.type === "section"
+                    ? `Section: "${selectedField.label}"`
+                    : selectedField.parentId
+                    ? `Section: "${
+                        findFieldById(formFields, selectedField.parentId)
+                          ?.label || "Unknown"
+                      }"`
+                    : "Main Form"}
+                </div>
+              </div>
+            )}
             <div className="grid gap-2">
               {fieldTypes.map((element) => {
                 const Icon = element.icon;
@@ -1041,13 +1082,11 @@ export default function FormBuilder() {
                   <Input
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
-                    className="text-lg font-semibold border-none p-0 h-auto focus-visible:ring-0"
                     placeholder="Form Title"
                   />
                   <Input
                     value={formDescription}
                     onChange={(e) => setFormDescription(e.target.value)}
-                    className="text-sm border-none p-0 h-auto focus-visible:ring-0 bg-transparent"
                     placeholder="Form description (optional)"
                   />
                 </div>
