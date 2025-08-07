@@ -424,9 +424,9 @@ function PreviewForm({
   formDescription: string;
   formFields: FormField[];
 }) {
-  const [formData, setFormData] = useState<Record<string, any>>({});
+  const [formData, setFormData] = useState<Record<string, unknown>>({});
 
-  const handleInputChange = (fieldId: string, value: any) => {
+  const handleInputChange = (fieldId: string, value: unknown) => {
     setFormData((prev) => ({ ...prev, [fieldId]: value }));
   };
 
@@ -437,7 +437,7 @@ function PreviewForm({
   };
 
   const renderPreviewField = (field: FormField): React.ReactNode => {
-    const value = formData[field.id] || "";
+    const value = (formData[field.id] as string) || "";
 
     switch (field.type) {
       case "text":
@@ -545,7 +545,7 @@ function PreviewForm({
         return (
           <div className="flex items-center space-x-2">
             <Switch
-              checked={value}
+              checked={Boolean(formData[field.id])}
               onCheckedChange={(checked) =>
                 handleInputChange(field.id, checked)
               }
@@ -977,9 +977,9 @@ export default function FormBuilder() {
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex h-[720px] bg-gray-50">
+      <div className="flex h-[720px] border-1 border-gray-200">
         {/* Left Sidebar - Components */}
-        <div className="w-64 bg-white border-r border-gray-200 p-4">
+        <div className="w-64 border-r border-gray-200 p-4">
           <div className="mb-6">
             <h2 className="text-lg font-semibold mb-4">Form Elements</h2>
             <div className="grid gap-2">
@@ -1012,7 +1012,7 @@ export default function FormBuilder() {
         {/* Main Content - Form Builder */}
         <div className="flex-1 flex flex-col">
           {/* Top Toolbar */}
-          <div className="bg-white border-b border-gray-200 p-4">
+          <div className="border-b border-gray-200 p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="flex flex-col gap-2">
@@ -1068,9 +1068,9 @@ export default function FormBuilder() {
           </div>
 
           {/* Form Canvas */}
-          <div className="flex-1 p-8 overflow-auto">
+          <div className="flex-1 p-8 overflow-auto bg-[#F9FAFB] dark:bg-black">
             <div className="max-w-4xl mx-auto">
-              <Card>
+              <Card className="bg-white dark:bg-black">
                 <CardHeader>
                   <CardTitle>{formTitle}</CardTitle>
                   {formDescription && (
@@ -1102,7 +1102,7 @@ export default function FormBuilder() {
         </div>
 
         {/* Right Sidebar - Properties */}
-        <div className="w-80 bg-white border-l border-gray-200 p-4">
+        <div className="w-80 border-l border-gray-200 p-4">
           <div className="flex items-center gap-2 mb-4">
             <Settings className="w-4 h-4" />
             <h2 className="text-lg font-semibold">Properties</h2>
