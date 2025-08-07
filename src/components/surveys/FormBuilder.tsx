@@ -327,10 +327,19 @@ function DraggableField({
           >
             <GripVertical className="w-4 h-4" />
           </div>
-          <Label className="text-sm font-medium">
-            {field.label}
-            {field.required && <span className="text-destructive ml-1">*</span>}
-          </Label>
+          <div>
+            <Label className="text-sm font-medium">
+              {field.label}
+              {field.required && (
+                <span className="text-destructive ml-1">*</span>
+              )}
+            </Label>
+            {field.description && (
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                {field.description}
+              </p>
+            )}
+          </div>
         </div>
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           <Button
@@ -613,10 +622,19 @@ function PreviewForm({
 
       return (
         <div key={field.id} className="space-y-2">
-          <Label className="text-sm font-medium">
-            {field.label}
-            {field.required && <span className="text-destructive ml-1">*</span>}
-          </Label>
+          <div className="space-y-1">
+            <Label className="text-sm font-medium">
+              {field.label}
+              {field.required && (
+                <span className="text-destructive ml-1">*</span>
+              )}
+            </Label>
+            {field.description && (
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                {field.description}
+              </p>
+            )}
+          </div>
           {renderPreviewField(field)}
         </div>
       );
@@ -795,7 +813,8 @@ export default function FormBuilder() {
           ? ["Option 1", "Option 2"]
           : undefined,
       children: type === "section" ? [] : undefined,
-      description: type === "section" ? "Section description" : undefined,
+      description:
+        type === "section" ? "Section description" : "Field description",
       collapsed: false,
       parentId: targetParentId,
     };
@@ -1110,7 +1129,7 @@ export default function FormBuilder() {
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex h-[730px] border-1">
+      <div className="flex max-h-[703px] border-1">
         {/* Left Sidebar - Components */}
         <div className={cn("w-64 border-r p-4")}>
           <div className="mb-6">
@@ -1171,7 +1190,7 @@ export default function FormBuilder() {
           <div className="border-b p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="flex flex-col gap-2 min-w-80">
+                <div className="flex flex-col gap-2 min-w-90">
                   <div className="flex flex-col gap-1">
                     <Input
                       value={formTitle}
@@ -1339,27 +1358,30 @@ export default function FormBuilder() {
                 />
               </div>
 
-              {selectedField.type === "section" && (
-                <div>
-                  <Label
-                    htmlFor="field-description"
-                    className="text-sm font-medium"
-                  >
-                    Description
-                  </Label>
-                  <Textarea
-                    id="field-description"
-                    value={selectedField.description || ""}
-                    onChange={(e) =>
-                      updateField(selectedField.id, {
-                        description: e.target.value,
-                      })
-                    }
-                    className="mt-1"
-                    rows={2}
-                  />
-                </div>
-              )}
+              <div>
+                <Label
+                  htmlFor="field-description"
+                  className="text-sm font-medium"
+                >
+                  Description
+                </Label>
+                <Textarea
+                  id="field-description"
+                  value={selectedField.description || ""}
+                  onChange={(e) =>
+                    updateField(selectedField.id, {
+                      description: e.target.value,
+                    })
+                  }
+                  className="mt-1"
+                  rows={2}
+                  placeholder={
+                    selectedField.type === "section"
+                      ? "Section description"
+                      : "Field description"
+                  }
+                />
+              </div>
 
               {selectedField.type !== "checkbox" &&
                 selectedField.type !== "switch" &&
