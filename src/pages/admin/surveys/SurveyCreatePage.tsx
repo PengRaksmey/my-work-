@@ -1,7 +1,11 @@
-import React from "react";
+import FormBuilder from "@/components/surveys/FormBuilder";
 
 const SurveyCreatePage = () => {
-  return <div>SurveyCreatePage</div>;
+  return (
+    <div>
+      <FormBuilder />
+    </div>
+  );
 };
 
 export default SurveyCreatePage;
