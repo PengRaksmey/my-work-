@@ -19,13 +19,6 @@ import ProjectTypesPage from "./pages/admin/projectTypes/ProjectTypesPage.tsx";
 import ProfilePage from "./pages/profile/ProfilePage.tsx";
 import SchoolInformation from "./pages/general/SchoolInformation.tsx";
 import TeacherInformation from "./pages/general/TeacherInformation.tsx";
-<<<<<<< HEAD
-import BuildingInformation from "./pages/infrastructure/buildingInformation.tsx";
-import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
-import FormSchoolInfra from "./pages/infrastructure/FormSchoolInfra.tsx";
-import StudentInformationPage from "./pages/general/studentInfo/StudentInformationPage.tsx";
-import InsertStudentPage from "./pages/general/studentInfo/InsertStudentPage.tsx";
-=======
 import StudentInformationPage from "./pages/general/studentInfo/StudentInformationPage.tsx";
 // import SchoolInfrastructure from "./pages/infrastructure/SchoolInfrastructure.tsx";
 import BuildingInformation from "./pages/infrastructure/buildingInformation.tsx";
@@ -119,7 +112,6 @@ import InsertStudentPage from "./pages/general/studentInfo/pages/InsertStudentPa
 //     </>
 //   );
 // }
->>>>>>> 89a8788c9950d824739f141d8447a6581abc92d3
 
 function App() {
   const { themeConfig, antdLocale } = useAppSettings();
@@ -144,12 +136,7 @@ function App() {
                   <Route
                     path="general/schoolinfo"
                     element={<SchoolInformation />}
-<<<<<<< HEAD
-                  />
-
-=======
                     />
->>>>>>> 89a8788c9950d824739f141d8447a6581abc92d3
                   {/* Infrastructure Routes */}
                   <Route
                     path="buildinginfo"
@@ -165,15 +152,9 @@ function App() {
                   />
                   <Route
                     path="form_school_infra"
-<<<<<<< HEAD
-                    element={<FormSchoolInfra schoolId={0} />}
-                  />
-
-=======
-                    element={<FormSchoolInfra/>}
+                    element={<FormSchoolInfra schoolId={0}/>}
                   />
                   
->>>>>>> 89a8788c9950d824739f141d8447a6581abc92d3
                   {/* User Management Routes */}
                   <Route path="user_mgt/users" element={<UsersPage />} />
                   <Route path="user_mgt/roles" element={<RolesPage />} />
