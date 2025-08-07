@@ -1,22 +1,22 @@
 import React, { useEffect, useState } from "react";
 import { Form, InputNumber, Typography, Radio, Button, message } from "antd";
 import BuildingInformationTable from "../components/BuildingInformationTable";
+import { storeBuilding } from "../../../api/buildingService";
 
 const { Title } = Typography;
 
+interface BuildingData {
+  building_type_id: string;
+  floor_type: string; // store string (e.g., "ground", "one", etc.)
+  number_of_building: number;
+  number_of_class: number;
+  total_room: number;
+}
+
 const buildingTypes = [
-  {
-    key: "concrete",
-    label: "បេតុង ប្រក់ក្បឿង/សង្កសី (ចំនួនអគារ និងបន្ទប់)",
-  },
-  {
-    key: "wood",
-    label: "ឈើ ប្រក់ក្បឿង/សង្កសី (ចំនួនអគារ និងបន្ទប់)",
-  },
-  {
-    key: "workshop",
-    label: "រោងដោល (ចំនួនអគារ និងបន្ទប់)",
-  },
+  { key: "1", label: "បេតុង ប្រក់ក្បឿង/សង្កសី (ចំនួនអគារ និងបន្ទប់)" },
+  { key: "2", label: "ឈើ ប្រក់ក្បឿង/សង្កសី (ចំនួនអាគារ និងបន្ទប់)" },
+  { key: "3", label: "រោងដោល (ចំនួនអគារ និងបន្ទប់)" },
 ];
 
 const floorTypes = [
@@ -26,8 +26,7 @@ const floorTypes = [
   { value: "more", label: "លើស ២ ជាន់" },
 ];
 
-// FloorTypeCheckboxGroup is only used in BuildingInsert, defined here:
-const FloorTypeCheckboxGroup = ({ namePath }: { namePath: any[] }) => (
+const FloorTypeRadioGroup = ({ namePath }: { namePath: any[] }) => (
   <Form.Item
     name={namePath}
     rules={[{ required: true, message: "សូមជ្រើសរើសប្រភេទជាន់" }]}
@@ -77,23 +76,44 @@ const BuildingInsert: React.FC = () => {
     }
   }, [buildingInfo]);
 
-  const onFinish = (values: any) => {
+  const onFinish = async (values: any) => {
     const allZero = values.buildingInfo.every(
-      (b: any) => b.totalRoomCount === 0
+        (b: any) => b.totalRoomCount === 0
     );
 
     if (allZero) {
-      message.warning("សូមបញ្ចូលទិន្នន័យយ៉ាងតិចមួយសម្រាប់ព័ត៌មានអាគារ។");
-      return;
+        message.warning("សូមបញ្ចូលទិន្នន័យយ៉ាងតិចមួយសម្រាប់ព័ត៌មានអាគារ។");
+        return;
     }
+    
+    const mappedData: BuildingData[] = values.buildingInfo.map(
+    (item: any, index: number) => {
+        const building_type_id = buildingTypes[index].key;
+        return {
+        building_type_id,
+        floor_type: item.floorType ?? "ground",
+        number_of_building: Number(item.buildingCount || 0),
+        number_of_class: Number(item.classroomCount || 0),
+        total_room: Number(item.totalRoomCount || 0),
+        };
+    }
+    );
 
-    if (!isSubmitted) {
-      setIsSubmitted(true);
-      message.success("បញ្ជូនព័ត៌មានអាគារបានជោគជ័យ");
-    } else {
-      message.success("ធ្វើបច្ចុប្បន្នភាពព័ត៌មានអាគារបានជោគជ័យ");
+    console.log("Mapped Data:", mappedData);
+    try {
+        await storeBuilding(mappedData);
+
+        if (!isSubmitted) {
+        setIsSubmitted(true);
+        message.success("បញ្ជូនព័ត៌មានអាគារបានជោគជ័យ");
+        } else {
+        message.success("ធ្វើបច្ចុប្បន្នភាពព័ត៌មានអាគារបានជោគជ័យ");
+        }
+    } catch (error) {
+        console.error("Store building error:", error);
+        message.error("មានបញ្ហាក្នុងការបញ្ជូនទិន្នន័យ!");
     }
-  };
+    };
 
   return (
     <>
@@ -101,13 +121,18 @@ const BuildingInsert: React.FC = () => {
         ព័ត៌មានអាគារ
       </Title>
 
-      <Form form={form} layout="vertical" autoComplete="off" onFinish={onFinish}>
+      <Form
+        form={form}
+        layout="vertical"
+        autoComplete="off"
+        onFinish={onFinish}
+      >
         <table className="w-full border-collapse mb-6" border={1}>
           <thead style={{ backgroundColor: "#e5e8f3ff", textAlign: "center" }}>
             <tr>
               <th style={{ padding: 8 }}>ប្រភេទអាគារសិក្សា</th>
               <th style={{ padding: 8 }}>ប្រភេទជាន់នៃអគារ</th>
-              <th style={{ padding: 8 }}>ចំនួនអគារ</th>
+              <th style={{ padding: 8 }}>ចំនួនអាគារ</th>
               <th style={{ padding: 8 }}>ចំនួនបន្ទប់រៀន</th>
               <th style={{ padding: 8 }}>ចំនួនបន្ទប់សរុប</th>
             </tr>
@@ -117,8 +142,8 @@ const BuildingInsert: React.FC = () => {
               <tr key={type.key} style={{ textAlign: "center" }}>
                 <td style={{ padding: 8, textAlign: "left" }}>{type.label}</td>
                 <td style={{ padding: 8, textAlign: "left" }}>
-                  {idx === 0 && (
-                    <FloorTypeCheckboxGroup
+                  {type.key === "1" && (
+                    <FloorTypeRadioGroup
                       namePath={["buildingInfo", idx, "floorTypes"]}
                     />
                   )}
@@ -126,22 +151,28 @@ const BuildingInsert: React.FC = () => {
                 <td style={{ padding: 8 }}>
                   <Form.Item
                     name={["buildingInfo", idx, "buildingCount"]}
-                    rules={[{ required: true, message: "សូមបញ្ចូលចំនួនអគារ" }]}
+                    rules={[
+                      { required: true, message: "សូមបញ្ចូលចំនួនអាគារ" },
+                    ]}
                     style={{ margin: 0 }}
                   >
                     <InputNumber
-                      placeholder="បញ្ចូលចំនួនអគារ"
+                      placeholder="បញ្ចូលចំនួនអាគារ"
                       min={0}
                       max={200}
                       style={{ width: "100%" }}
-                      required
                     />
                   </Form.Item>
                 </td>
                 <td style={{ padding: 8 }}>
                   <Form.Item
                     name={["buildingInfo", idx, "classroomCount"]}
-                    rules={[{ required: true, message: "សូមបញ្ចូលចំនួនបន្ទប់រៀន" }]}
+                    rules={[
+                      {
+                        required: true,
+                        message: "សូមបញ្ចូលចំនួនបន្ទប់រៀន",
+                      },
+                    ]}
                     style={{ margin: 0 }}
                   >
                     <InputNumber
@@ -155,7 +186,12 @@ const BuildingInsert: React.FC = () => {
                 <td style={{ padding: 8 }}>
                   <Form.Item
                     name={["buildingInfo", idx, "totalRoomCount"]}
-                    rules={[{ required: true, message: "សូមបញ្ចូលចំនួនបន្ទប់សរុប" }]}
+                    rules={[
+                      {
+                        required: true,
+                        message: "សូមបញ្ចូលចំនួនបន្ទប់សរុប",
+                      },
+                    ]}
                     style={{ margin: 0 }}
                   >
                     <InputNumber
@@ -175,7 +211,9 @@ const BuildingInsert: React.FC = () => {
                 textAlign: "center",
               }}
             >
-              <td style={{ padding: 8, textAlign: "right" }}>ចំនួនអគារសរុប</td>
+              <td style={{ padding: 8, textAlign: "right" }}>
+                ចំនួនអាគារសរុប
+              </td>
               <td />
               <td style={{ padding: 8 }}>{totals.buildingCount}</td>
               <td style={{ padding: 8 }}>{totals.classroomCount}</td>
@@ -195,7 +233,8 @@ const BuildingInsert: React.FC = () => {
           </Button>
         </Form.Item>
       </Form>
-      <BuildingInformationTable/>
+
+      <BuildingInformationTable />
     </>
   );
 };
