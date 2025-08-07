@@ -154,14 +154,14 @@ const getMenuItems = (
           style: { fontSize: `${largeFontSize}px` },
           children: [
             {
-              key: "survey_mgt/surveys",
+              key: "admin/surveys",
               label: t("menu.surveys"),
               icon: <Edit style={{ fontSize: `${largeFontSize}px` }} />,
               className: "font-normal",
               style: { fontSize: `${largeFontSize}px` },
             },
             {
-              key: "survey_mgt/create",
+              key: "admin/surveys/create",
               label: t("menu.create_survey"),
               icon: <FormInput style={{ fontSize: `${largeFontSize}px` }} />,
               className: "font-normal",

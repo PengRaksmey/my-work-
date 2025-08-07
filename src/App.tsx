@@ -58,10 +58,7 @@ function App() {
                     element={<StudentInformationPage />}
                   />
                   {/* Infrastructure Routes */}
-                  <Route
-                    path="buildinginfo"
-                    element={<BuildingInsert />}
-                  />
+                  <Route path="buildinginfo" element={<BuildingInsert />} />
                   <Route
                     path="building_condition_insert"
                     element={<BuildingConditionInsert />}
@@ -73,12 +70,9 @@ function App() {
                   <Route path="evaluation" element={<EvaluationPage />} />
 
                   {/* Survey Management Routes */}
+                  <Route path="admin/surveys" element={<SurveysListPage />} />
                   <Route
-                    path="survey_mgt/surveys"
-                    element={<SurveysListPage />}
-                  />
-                  <Route
-                    path="survey_mgt/create"
+                    path="admin/surveys/create"
                     element={<SurveyCreatePage />}
                   />
 
