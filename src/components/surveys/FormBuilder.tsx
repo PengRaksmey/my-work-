@@ -1007,31 +1007,6 @@ export default function FormBuilder() {
               })}
             </div>
           </div>
-
-          {selectedField?.type === "section" && (
-            <div className="mt-6 p-3 bg-purple-50 border border-purple-200 rounded-lg">
-              <h3 className="text-sm font-medium text-purple-900 mb-2">
-                Add to Section
-              </h3>
-              <div className="grid gap-1">
-                {fieldTypes.slice(1).map((element) => {
-                  const Icon = element.icon;
-                  return (
-                    <Button
-                      key={element.type}
-                      variant="ghost"
-                      size="sm"
-                      className="justify-start text-xs"
-                      onClick={() => addField(element.type, selectedField.id)}
-                    >
-                      <Icon className="w-3 h-3 mr-1" />
-                      {element.label}
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Main Content - Form Builder */}
