@@ -146,7 +146,9 @@ function DraggableField({
         return (
           <Select>
             <SelectTrigger>
-              <SelectValue placeholder="Select an option" />
+              <SelectValue
+                placeholder={field.placeholder || "Select an option"}
+              />
             </SelectTrigger>
             <SelectContent>
               {field.options?.map((option, index) => (
@@ -500,7 +502,9 @@ function PreviewForm({
             required={field.required}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select an option" />
+              <SelectValue
+                placeholder={field.placeholder || "Select an option"}
+              />
             </SelectTrigger>
             <SelectContent>
               {field.options?.map((option, index) => (
@@ -614,7 +618,10 @@ function PreviewForm({
       }
 
       return (
-        <div key={field.id} className="space-y-2">
+        <div
+          key={field.id}
+          className="space-y-4 group relative p-4 border-2 border-dotted rounded-lg transition-colors"
+        >
           <div className="space-y-1">
             <Label className="text-sm font-medium">
               {field.label}
@@ -799,7 +806,12 @@ export default function FormBuilder() {
         type === "section"
           ? "New Section"
           : `${type.charAt(0).toUpperCase() + type.slice(1)} Field`,
-      placeholder: type !== "section" ? `Enter ${type}...` : undefined,
+      placeholder:
+        type === "section"
+          ? undefined
+          : type === "select" || type === "radio" || type === "checkbox"
+          ? "Select an option"
+          : `Enter ${type}...`,
       required: false,
       options:
         type === "select" || type === "radio" || type === "checkbox"
@@ -1148,9 +1160,9 @@ export default function FormBuilder() {
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <div className="flex max-h-[703px] border-1">
+      <div className="flex max-h-[703px] border rounded-lg">
         {/* Left Sidebar - Components */}
-        <div className={cn("w-64 border-r p-4")}>
+        <div className="w-64 border-r p-4 overflow-auto">
           <div className="mb-6">
             <h2 className="text-lg font-semibold mb-4">Form Elements</h2>
             {selectedField && (
@@ -1336,7 +1348,7 @@ export default function FormBuilder() {
         </div>
 
         {/* Right Sidebar - Properties */}
-        <div className="w-80 border-l p-4">
+        <div className="w-80 border-l p-4 overflow-auto">
           <div className="flex items-center gap-2 mb-4">
             <Settings className="w-4 h-4" />
             <h2 className="text-lg font-semibold">Properties</h2>
