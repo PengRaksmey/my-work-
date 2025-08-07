@@ -15,12 +15,9 @@
     "building_information": "Building Information",
     "school_infrastructure": "School Infrastructure",
     "evaluation": "Evaluation",
-    "evaluation_criteria": "Evaluation Criteria",
     "evaluation_results": "Evaluation Results",
     "admin_panel": "Admin Panel",
-    "form_management": "Form Management",
-    "form_list": "Form List",
-    "form_builder": "Form Builder",
+
     "survey_management": "Survey Management",
     "surveys": "Surveys",
     "create_survey": "Create Survey",
@@ -39,7 +36,6 @@
     "communes": "Communes",
     "clusters": "Clusters",
     "project_types": "Project Types"
-    
   },
   "common": {
     "create": "Create",

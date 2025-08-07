@@ -1,8 +1,6 @@
 import { Breadcrumb, Layout, Menu, type MenuProps } from "antd";
 import {
   FormOutlined,
-  HomeOutlined,
-  SettingOutlined,
   UserOutlined,
   SafetyOutlined,
   BankOutlined,
@@ -32,6 +30,8 @@ import {
   ShieldCheck,
   MapPin,
   FolderOpen,
+  FormInput,
+  Edit,
 } from "lucide-react";
 import { getPageTitleFromMenu } from "../../utils/pageTitle";
 import { motion } from "framer-motion";
@@ -139,6 +139,29 @@ const getMenuItems = (
       className: "font-bold",
       style: { fontSize: `${largeFontSize}px` },
       children: [
+        // Survey Management
+        {
+          key: "survey_mgt",
+          label: t("menu.survey_management"),
+          type: "group",
+          style: { fontSize: `${largeFontSize}px` },
+          children: [
+            {
+              key: "survey_mgt/surveys",
+              label: t("menu.surveys"),
+              icon: <Edit style={{ fontSize: `${largeFontSize}px` }} />,
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+            {
+              key: "survey_mgt/create",
+              label: t("menu.create_survey"),
+              icon: <FormInput style={{ fontSize: `${largeFontSize}px` }} />,
+              className: "font-normal",
+              style: { fontSize: `${largeFontSize}px` },
+            },
+          ],
+        },
         // User Management as group
         {
           key: "user_mgt",
