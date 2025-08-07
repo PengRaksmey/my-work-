@@ -21,13 +21,14 @@ import SchoolInformation from "./pages/general/SchoolInformation.tsx";
 import TeacherInformation from "./pages/general/TeacherInformation.tsx";
 import StudentInformationPage from "./pages/general/studentInfo/StudentInformationPage.tsx";
 import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
-import FormSchoolInfra from "./pages/infrastructure/FormSchoolInfra.tsx";
+import FormSchoolInfra from "./pages/infrastructure/pages/FormSchoolInfra.tsx";
 import InsertStudentPage from "./pages/general/studentInfo/pages/InsertStudentPage.tsx";
 import EvaluationPage from "./pages/evaluation/EvaluationPage.tsx";
 import SurveysListPage from "./pages/admin/surveys/SurveysListPage.tsx";
 import SurveyCreatePage from "./pages/admin/surveys/SurveyCreatePage.tsx";
 import BuildingInsert from "./pages/infrastructure/pages/BuildingInsert.tsx";
 import BuildingConditionInsert from "./pages/infrastructure/pages/BuidingConditionInsert.tsx";
+import SchoolInfrastructure from "./pages/infrastructure/pages/SchoolInfrastructure.tsx";
 
 function App() {
   const { themeConfig, antdLocale } = useAppSettings();
@@ -64,8 +65,12 @@ function App() {
                     element={<BuildingConditionInsert />}
                   />
                   <Route
+                    path="SchoolInfrastructure"
+                    element={<SchoolInfrastructure />}
+                  />
+                  <Route
                     path="form_school_infra"
-                    element={<FormSchoolInfra schoolId={0} />}
+                    element={<FormSchoolInfra  />}
                   />
                   <Route path="evaluation" element={<EvaluationPage />} />
 
