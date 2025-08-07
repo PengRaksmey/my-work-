@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Form, InputNumber, Typography, Button, message } from "antd";
 import BuildingConditionTable from "../components/BuildingConditionTable";
+import { storeBuildingCondition } from "../../../api/buildingcondition";
 
 const { Title } = Typography;
 
 const studyStatusTypes = [
-  { key: "concrete", label: "បេតុង ប្រក់ក្បឿង/សង្កសី" },
-  { key: "wood", label: "ឈើ ប្រក់ក្បឿង/សង្កសី" },
-  { key: "workshop", label: "រោងដោល" },
+  { key: "1", label: "បេតុង ប្រក់ក្បឿង/សង្កសី" },
+  { key: "2", label: "ឈើ ប្រក់ក្បឿង/សង្កសី" },
+  { key: "3", label: "រោងដោល" },
 ];
 
 const BuildingConditionInsert: React.FC = () => {
@@ -38,9 +39,32 @@ const BuildingConditionInsert: React.FC = () => {
     }
   }, [studyStatus]);
 
-  const onFinish = (values: any) => {
+//   const onFinish = (values: any) => {
+//     const allZero = values.studyStatus.every(
+//       (status: any) =>
+//         status.good === 0 &&
+//         status.average === 0 &&
+//         status.poor === 0 &&
+//         status.damaged === 0
+//     );
+
+//     if (allZero) {
+//       message.warning(
+//         "សូមបញ្ចូលទិន្នន័យយ៉ាងតិចមួយសម្រាប់ស្ថានភាពអាគារសិក្សា។"
+//       );
+//       return;
+//     }
+
+//     if (!isSubmitted) {
+//       setIsSubmitted(true);
+//       message.success("បញ្ជូនស្ថានភាពអាគារសិក្សាបានជោគជ័យ");
+//     } else {
+//       message.success("ធ្វើបច្ចុប្បន្នភាពស្ថានភាពអាគារសិក្សាបានជោគជ័យ");
+//     }
+//   };
+    const onFinish = async (values: any) => {
     const allZero = values.studyStatus.every(
-      (status: any) =>
+        (status: any) =>
         status.good === 0 &&
         status.average === 0 &&
         status.poor === 0 &&
@@ -48,19 +72,38 @@ const BuildingConditionInsert: React.FC = () => {
     );
 
     if (allZero) {
-      message.warning(
+        message.warning(
         "សូមបញ្ចូលទិន្នន័យយ៉ាងតិចមួយសម្រាប់ស្ថានភាពអាគារសិក្សា។"
-      );
-      return;
+        );
+        return;
     }
 
-    if (!isSubmitted) {
-      setIsSubmitted(true);
-      message.success("បញ្ជូនស្ថានភាពអាគារសិក្សាបានជោគជ័យ");
-    } else {
-      message.success("ធ្វើបច្ចុប្បន្នភាពស្ថានភាពអាគារសិក្សាបានជោគជ័យ");
+    // Map form data to API format
+    const payload = values.studyStatus.map((status: any, index: number) => ({
+        building_type_id: studyStatusTypes[index].key,
+        good: Number(status.good || 0),
+        normal: Number(status.average || 0),
+        bad: Number(status.poor || 0),
+        broken: Number(status.damaged || 0),
+    }));
+
+    console.log("Payload:", payload);
+
+    try {
+        await storeBuildingCondition(payload);
+
+        if (!isSubmitted) {
+        setIsSubmitted(true);
+        message.success("បញ្ជូនស្ថានភាពអាគារសិក្សាបានជោគជ័យ");
+        } else {
+        message.success("ធ្វើបច្ចុប្បន្នភាពស្ថានភាពអាគារសិក្សាបានជោគជ័យ");
+        }
+    } catch (error) {
+        console.error("Store building condition error:", error);
+        message.error("មានបញ្ហាក្នុងការបញ្ជូនទិន្នន័យ!");
     }
-  };
+    };
+
 
   return (
     <>
