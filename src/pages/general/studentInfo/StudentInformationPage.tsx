@@ -11,20 +11,6 @@ import {
 import { GraduationCap } from "lucide-react";
 import { getStudent, updateStudent } from "../../../api/studentService";
 
-const { Title } = Typography;
-
-const gradeLabels: Record<number, string> = {
-  1: "មត្តេយ្យកម្រិតទាប",
-  2: "មត្តេយ្យកម្រិតមធ្យម",
-  3: "មត្តេយ្យកម្រិតខ្ពស់",
-  4: "ថ្នាក់ទី 1",
-  5: "ថ្នាក់ទី 2",
-  6: "ថ្នាក់ទី 3",
-  7: "ថ្នាក់ទី 4",
-  8: "ថ្នាក់ទី 5",
-  9: "ថ្នាក់ទី 6",
-};
-
 interface Pagination {
   total: number;
   per_page: number;
@@ -47,6 +33,19 @@ interface StudentData {
     name: string;
   };
 }
+
+const { Title } = Typography;
+const gradeLabels: Record<number, string> = {
+  1: "មត្តេយ្យកម្រិតទាប",
+  2: "មត្តេយ្យកម្រិតមធ្យម",
+  3: "មត្តេយ្យកម្រិតខ្ពស់",
+  4: "ថ្នាក់ទី 1",
+  5: "ថ្នាក់ទី 2",
+  6: "ថ្នាក់ទី 3",
+  7: "ថ្នាក់ទី 4",
+  8: "ថ្នាក់ទី 5",
+  9: "ថ្នាក់ទី 6",
+};
 
 const formatDate = (dateStr: string) => {
   const date = new Date(dateStr);

@@ -20,10 +20,11 @@ import ProfilePage from "./pages/profile/ProfilePage.tsx";
 import SchoolInformation from "./pages/general/SchoolInformation.tsx";
 import TeacherInformation from "./pages/general/TeacherInformation.tsx";
 import StudentInformationPage from "./pages/general/studentInfo/StudentInformationPage.tsx";
-import BuildingInformation from "./pages/infrastructure/buildingInformation.tsx";
 import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
 import FormSchoolInfra from "./pages/infrastructure/FormSchoolInfra.tsx";
 import InsertStudentPage from "./pages/general/studentInfo/pages/InsertStudentPage.tsx";
+import BuildingInsert from "./pages/infrastructure/pages/BuildingInsert.tsx";
+import BuildingConditionInsert from "./pages/infrastructure/pages/BuidingConditionInsert.tsx";
 
 function App() {
   const { themeConfig, antdLocale } = useAppSettings();
@@ -49,18 +50,18 @@ function App() {
                     path="general/schoolinfo"
                     element={<SchoolInformation />}
                   />
-                  {/* Infrastructure Routes */}
-                  <Route
-                    path="buildinginfo"
-                    element={<BuildingInformation />}
-                  />
-                  <Route
-                    path="insert_student"
-                    element={<InsertStudentPage />}
-                  />
                   <Route
                     path="student_information"
                     element={<StudentInformationPage />}
+                  />
+                  {/* Infrastructure Routes */}
+                  <Route
+                    path="buildinginfo"
+                    element={<BuildingInsert />}
+                  />
+                  <Route
+                    path="building_condition_insert"
+                    element={<BuildingConditionInsert />}
                   />
                   <Route
                     path="form_school_infra"
