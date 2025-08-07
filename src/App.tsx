@@ -23,14 +23,11 @@ import StudentInformationPage from "./pages/general/studentInfo/StudentInformati
 import SortableFormList from "./pages/admin/provinces/SortableFormList.tsx";
 import FormSchoolInfra from "./pages/infrastructure/FormSchoolInfra.tsx";
 import InsertStudentPage from "./pages/general/studentInfo/pages/InsertStudentPage.tsx";
-<<<<<<< HEAD
-import BuildingInsert from "./pages/infrastructure/pages/BuildingInsert.tsx";
-import BuildingConditionInsert from "./pages/infrastructure/pages/BuidingConditionInsert.tsx";
-=======
 import EvaluationPage from "./pages/evaluation/EvaluationPage.tsx";
 import SurveysListPage from "./pages/admin/surveys/SurveysListPage.tsx";
 import SurveyCreatePage from "./pages/admin/surveys/SurveyCreatePage.tsx";
->>>>>>> 6967a90e543979996ea0a2c31d099ab8922bc625
+import BuildingInsert from "./pages/infrastructure/pages/BuildingInsert.tsx";
+import BuildingConditionInsert from "./pages/infrastructure/pages/BuidingConditionInsert.tsx";
 
 function App() {
   const { themeConfig, antdLocale } = useAppSettings();
