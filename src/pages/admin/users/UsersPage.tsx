@@ -1,11 +1,4 @@
 // Handle permission assignment
-const handlePermission = async ({ user_id, school_id, role_context }: { user_id: number; school_id: number; role_context: string }) => {
-  // TODO: Call your backend API here
-  // Example:
-  // await assignUserPermission({ user_id, school_id, role_context });
-  // For now, just log
-  console.log('Assign permission:', { user_id, school_id, role_context });
-};
 // import { useEffect, useState } from "react";
 // import {
 //   Alert,

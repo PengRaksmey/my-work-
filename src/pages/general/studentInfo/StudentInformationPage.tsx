@@ -138,6 +138,8 @@ const StudentInformationPage: React.FC = () => {
 
   const onFinish = async (values: any) => {
     if (!editingStudent) return;
+    console.log("Form Values:", values);
+
     setLoading(true);
     try {
       await updateStudent(editingStudent.id, values); // Your API update call
@@ -219,6 +221,7 @@ const StudentInformationPage: React.FC = () => {
   const onEdit = (record: StudentData) => {
     setEditingStudent(record);
     form.setFieldsValue({
+      grade_id: record.grade_id,
       total_classes: record.total_classes,
       total_students: record.total_students,
       total_girls: record.total_girls,
