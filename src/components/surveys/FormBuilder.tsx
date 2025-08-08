@@ -31,6 +31,12 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuCheckboxItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   DndContext,
   type DragEndEvent,
   type DragStartEvent,
@@ -89,6 +95,7 @@ interface FormField {
   collapsed?: boolean;
   parentId?: string;
   layout?: "horizontal" | "vertical";
+  responseValidation?: boolean;
 }
 
 const fieldTypes = [
@@ -590,9 +597,23 @@ function DraggableField({
               onUpdate(field.id, { required: checked as boolean })
             }
           />
-          <Button variant="ghost" size="lg">
-            <EllipsisVertical className="w-3 h-3" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="lg">
+                <EllipsisVertical className="w-3 h-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuCheckboxItem
+                checked={!!field.responseValidation}
+                onCheckedChange={(checked) =>
+                  onUpdate(field.id, { responseValidation: checked })
+                }
+              >
+                Response Validation
+              </DropdownMenuCheckboxItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </div>
@@ -1067,6 +1088,7 @@ export default function FormBuilder() {
       description: "",
       collapsed: false,
       parentId: targetParentId,
+      responseValidation: false,
     };
 
     if (targetParentId) {
