@@ -19,6 +19,13 @@ import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -64,6 +71,8 @@ import {
   Layers,
   X,
   LayoutPanelTop,
+  AlignJustify,
+  AlignCenter,
 } from "lucide-react";
 
 interface FormField {
@@ -77,6 +86,7 @@ interface FormField {
   description?: string;
   collapsed?: boolean;
   parentId?: string;
+  layout?: "horizontal" | "vertical";
 }
 
 const fieldTypes = [
@@ -161,22 +171,33 @@ function DraggableField({
         );
       case "checkbox":
         return (
-          <div className="space-y-2">
+          <div
+            className={
+              field.layout === "vertical" ? "" : "flex flex-wrap gap-4"
+            }
+          >
             {field.options?.map((option, index) => (
               <div key={index} className="flex items-center space-x-2">
-                <Checkbox />
-                <Label>{option}</Label>
+                <Checkbox id={`${field.id}_option_${index}`} />
+                <Label htmlFor={`${field.id}_option_${index}`}>{option}</Label>
               </div>
             ))}
           </div>
         );
       case "radio":
         return (
-          <RadioGroup>
+          <RadioGroup
+            className={
+              field.layout === "vertical" ? "" : "flex flex-wrap gap-4"
+            }
+          >
             {field.options?.map((option, index) => (
               <div key={index} className="flex items-center space-x-2">
-                <RadioGroupItem value={option.toLowerCase()} />
-                <Label>{option}</Label>
+                <RadioGroupItem
+                  value={option.toLowerCase()}
+                  id={`${field.id}_option_${index}`}
+                />
+                <Label htmlFor={`${field.id}_option_${index}`}>{option}</Label>
               </div>
             ))}
           </RadioGroup>
@@ -201,9 +222,9 @@ function DraggableField({
         ref={setNodeRef}
         style={style}
         className={cn(
-          "border-2 border-dashed rounded-lg transition-colors",
+          "border border-l-8 rounded-lg transition-colors",
           selectedField?.id === field.id
-            ? "border-[#FF9C3F] bg-amber-500/5"
+            ? "border-[#FF9C3F]"
             : resolvedTheme === "dark"
             ? "border-gray-600 hover:border-gray-500"
             : "border-gray-300 hover:border-gray-400"
@@ -296,11 +317,9 @@ function DraggableField({
       ref={setNodeRef}
       style={style}
       className={cn(
-        "group relative p-4 border-2 border-dashed rounded-lg transition-colors",
+        "group relative p-4 border border-l-8 rounded-lg transition-colors",
         selectedField?.id === field.id
-          ? resolvedTheme === "dark"
-            ? "border-blue-400 bg-blue-950/20"
-            : "border-blue-500 bg-blue-50"
+          ? "border-blue-500"
           : resolvedTheme === "dark"
           ? "border-gray-600 hover:border-gray-500"
           : "border-gray-200 hover:border-gray-300"
@@ -313,12 +332,7 @@ function DraggableField({
           <div
             {...attributes}
             {...listeners}
-            className={cn(
-              "cursor-grab active:cursor-grabbing p-1 rounded",
-              resolvedTheme === "dark"
-                ? "hover:bg-gray-700"
-                : "hover:bg-gray-100"
-            )}
+            className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
           >
             <GripVertical className="w-4 h-4" />
           </div>
@@ -337,6 +351,100 @@ function DraggableField({
           </div>
         </div>
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          {(field.type === "radio" || field.type === "checkbox") && (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="ghost" size="sm">
+                  <Settings className="w-3 h-3" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                      {field.type === "radio" ? (
+                        <Circle className="h-5 w-5 text-primary" />
+                      ) : (
+                        <CheckSquare className="h-5 w-5 text-primary" />
+                      )}
+                    </div>
+                    <div>
+                      <DialogTitle className="text-lg font-semibold">
+                        {field.type === "radio"
+                          ? "Radio Group"
+                          : "Checkbox Group"}{" "}
+                        Settings
+                      </DialogTitle>
+                      <p className="text-sm text-muted-foreground">
+                        Configure the display options for this field
+                      </p>
+                    </div>
+                  </div>
+                </DialogHeader>
+
+                <div className="space-y-6 py-4">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">
+                        Layout Direction
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Choose how the options should be displayed
+                      </p>
+                    </div>
+
+                    <RadioGroup
+                      value={field.layout || "horizontal"}
+                      onValueChange={(value) =>
+                        onUpdate(field.id, {
+                          layout: value as "horizontal" | "vertical",
+                        })
+                      }
+                      className="grid grid-cols-2 gap-3"
+                    >
+                      <div className="relative">
+                        <RadioGroupItem
+                          value="horizontal"
+                          id={`${field.id}_layout_horizontal`}
+                          className="peer sr-only"
+                        />
+                        <Label
+                          htmlFor={`${field.id}_layout_horizontal`}
+                          className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-muted bg-background p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                        >
+                          <AlignJustify className="h-5 w-5 mb-2" />
+                          <span className="text-sm font-medium">
+                            Horizontal
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            Single row
+                          </span>
+                        </Label>
+                      </div>
+
+                      <div className="relative">
+                        <RadioGroupItem
+                          value="vertical"
+                          id={`${field.id}_layout_vertical`}
+                          className="peer sr-only"
+                        />
+                        <Label
+                          htmlFor={`${field.id}_layout_vertical`}
+                          className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-muted bg-background p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                        >
+                          <AlignCenter className="h-5 w-5 mb-2" />
+                          <span className="text-sm font-medium">Vertical</span>
+                          <span className="text-xs text-muted-foreground">
+                            Stacked
+                          </span>
+                        </Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          )}
           <Button
             variant="ghost"
             size="sm"
@@ -454,7 +562,6 @@ function PreviewForm({
   formDescription: string;
   formFields: FormField[];
 }) {
-  const { resolvedTheme } = useAppSettings();
   const [formData, setFormData] = useState<Record<string, unknown>>({});
 
   const handleInputChange = (fieldId: string, value: unknown) => {
@@ -517,7 +624,13 @@ function PreviewForm({
         );
       case "checkbox":
         return (
-          <div className="space-y-2">
+          <div
+            className={
+              field.layout === "vertical"
+                ? ""
+                : "flex flex-wrap gap-4 justify-center"
+            }
+          >
             {field.options?.map((option, index) => {
               const isChecked = Array.isArray(value)
                 ? value.includes(option.toLowerCase())
@@ -526,6 +639,7 @@ function PreviewForm({
               return (
                 <div key={index} className="flex items-center space-x-2">
                   <Checkbox
+                    id={`${field.id}_option_${index}`}
                     checked={isChecked}
                     onCheckedChange={(checked) => {
                       const currentValues = Array.isArray(value) ? value : [];
@@ -544,7 +658,9 @@ function PreviewForm({
                       }
                     }}
                   />
-                  <Label>{option}</Label>
+                  <Label htmlFor={`${field.id}_option_${index}`}>
+                    {option}
+                  </Label>
                 </div>
               );
             })}
@@ -556,11 +672,17 @@ function PreviewForm({
             value={value}
             onValueChange={(val) => handleInputChange(field.id, val)}
             required={field.required}
+            className={
+              field.layout === "vertical" ? "" : "flex flex-wrap gap-4"
+            }
           >
             {field.options?.map((option, index) => (
               <div key={index} className="flex items-center space-x-2">
-                <RadioGroupItem value={option.toLowerCase()} />
-                <Label>{option}</Label>
+                <RadioGroupItem
+                  value={option.toLowerCase()}
+                  id={`${field.id}_option_${index}`}
+                />
+                <Label htmlFor={`${field.id}_option_${index}`}>{option}</Label>
               </div>
             ))}
           </RadioGroup>
@@ -597,12 +719,7 @@ function PreviewForm({
         return (
           <div
             key={field.id}
-            className={cn(
-              "space-y-4 p-4 border rounded-lg",
-              resolvedTheme === "dark"
-                ? "border-gray-700 bg-gray-800/50"
-                : "border-gray-200 bg-gray-50"
-            )}
+            className="space-y-4 p-4 border rounded-lg border-amber-400"
           >
             <div>
               <h3 className="text-lg font-semibold">{field.label}</h3>
@@ -620,7 +737,7 @@ function PreviewForm({
       return (
         <div
           key={field.id}
-          className="space-y-4 group relative p-4 border-2 border-dotted rounded-lg transition-colors"
+          className="space-y-4 group relative p-4 border border-dashed border-black dark:border-white rounded-lg transition-colors"
         >
           <div className="space-y-1">
             <Label className="text-sm font-medium">
@@ -676,7 +793,7 @@ function PreviewForm({
 export default function FormBuilder() {
   const [formFields, setFormFields] = useState<FormField[]>([]);
   const [selectedField, setSelectedField] = useState<FormField | null>(null);
-  const [formTitle, setFormTitle] = useState("");
+  const [formTitle, setFormTitle] = useState("Untitled Form");
   const [formDescription, setFormDescription] = useState("");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [draggedField, setDraggedField] = useState<FormField | null>(null);
@@ -1141,7 +1258,6 @@ export default function FormBuilder() {
               Edit Form
             </Button>
           </div>
-
           <PreviewForm
             formTitle={formTitle || "Untitled Form"}
             formDescription={formDescription}
