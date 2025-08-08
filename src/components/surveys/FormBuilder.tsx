@@ -73,6 +73,8 @@ import {
   LayoutPanelTop,
   AlignJustify,
   AlignCenter,
+  EllipsisVertical,
+  Square,
 } from "lucide-react";
 
 interface FormField {
@@ -154,53 +156,155 @@ function DraggableField({
         return <Textarea placeholder={field.placeholder} rows={3} />;
       case "select":
         return (
-          <Select>
-            <SelectTrigger>
-              <SelectValue
-                placeholder={field.placeholder || "Select an option"}
-              />
-            </SelectTrigger>
-            <SelectContent>
+          <div className="space-y-3">
+            {/* Select Options Management */}
+            <div className="space-y-3">
               {field.options?.map((option, index) => (
-                <SelectItem key={index} value={option.toLowerCase()}>
-                  {option}
-                </SelectItem>
+                <div key={index} className="flex items-center gap-2">
+                  <Input
+                    value={option}
+                    onChange={(e) => {
+                      const newOptions = [...(field.options || [])];
+                      newOptions[index] = e.target.value;
+                      onUpdate(field.id, { options: newOptions });
+                    }}
+                    className="flex-1 h-8 text-xs"
+                    placeholder="Option text"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="lg"
+                    onClick={() => {
+                      const newOptions = field.options?.filter(
+                        (_, i) => i !== index
+                      );
+                      onUpdate(field.id, { options: newOptions });
+                    }}
+                    className="h-6 w-6 p-0"
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
               ))}
-            </SelectContent>
-          </Select>
+              <Button
+                variant="ghost"
+                size="lg"
+                onClick={() => {
+                  const newOptions = [
+                    ...(field.options || []),
+                    `Option ${(field.options?.length || 0) + 1}`,
+                  ];
+                  onUpdate(field.id, { options: newOptions });
+                }}
+                className="h-8 text-sm w-full"
+              >
+                <Plus className="w-6 h-6" />
+                Add Option
+              </Button>
+            </div>
+          </div>
         );
       case "checkbox":
         return (
-          <div
-            className={
-              field.layout === "vertical" ? "space-y-2" : "flex flex-wrap gap-4"
-            }
-          >
-            {field.options?.map((option, index) => (
-              <div key={index} className="flex items-center space-x-2">
-                <Checkbox id={`${field.id}_option_${index}`} />
-                <Label htmlFor={`${field.id}_option_${index}`}>{option}</Label>
-              </div>
-            ))}
+          <div className="space-y-3">
+            {/* Checkbox Options Management */}
+            <div className="space-y-3">
+              {field.options?.map((option, index) => (
+                <div key={index} className="flex items-center gap-2">
+                  <Square className="text-primary/30" />
+                  <Input
+                    value={option}
+                    onChange={(e) => {
+                      const newOptions = [...(field.options || [])];
+                      newOptions[index] = e.target.value;
+                      onUpdate(field.id, { options: newOptions });
+                    }}
+                    className="flex-1 h-8 text-xs"
+                    placeholder="Option text"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="lg"
+                    onClick={() => {
+                      const newOptions = field.options?.filter(
+                        (_, i) => i !== index
+                      );
+                      onUpdate(field.id, { options: newOptions });
+                    }}
+                    className="h-6 w-6 p-0"
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
+              ))}
+              <Button
+                variant="ghost"
+                size="lg"
+                onClick={() => {
+                  const newOptions = [
+                    ...(field.options || []),
+                    `Option ${(field.options?.length || 0) + 1}`,
+                  ];
+                  onUpdate(field.id, { options: newOptions });
+                }}
+                className="h-8 text-sm w-full"
+              >
+                <Plus className="w-6 h-6" />
+                Add Option
+              </Button>
+            </div>
           </div>
         );
       case "radio":
         return (
-          <RadioGroup
-            className={
-              field.layout === "vertical" ? "" : "flex flex-wrap gap-4"
-            }
-          >
-            {field.options?.map((option, index) => (
-              <div key={index} className="flex items-center space-x-2">
-                <RadioGroupItem
-                  value={option.toLowerCase()}
-                  id={`${field.id}_option_${index}`}
-                />
-                <Label htmlFor={`${field.id}_option_${index}`}>{option}</Label>
-              </div>
-            ))}
-          </RadioGroup>
+          <div className="space-y-3">
+            {/* Radio Options Management */}
+            <div className="space-y-3">
+              {field.options?.map((option, index) => (
+                <div key={index} className="flex items-center gap-2">
+                  <Circle className="text-primary/30" />
+                  <Input
+                    value={option}
+                    onChange={(e) => {
+                      const newOptions = [...(field.options || [])];
+                      newOptions[index] = e.target.value;
+                      onUpdate(field.id, { options: newOptions });
+                    }}
+                    className="flex-1 h-8 text-xs"
+                    placeholder="Option text"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      const newOptions = field.options?.filter(
+                        (_, i) => i !== index
+                      );
+                      onUpdate(field.id, { options: newOptions });
+                    }}
+                    className="h-6 w-6 p-0"
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+            <Button
+              variant="ghost"
+              size="lg"
+              onClick={() => {
+                const newOptions = [
+                  ...(field.options || []),
+                  `Option ${(field.options?.length || 0) + 1}`,
+                ];
+                onUpdate(field.id, { options: newOptions });
+              }}
+              className="h-8 text-sm w-full"
+            >
+              <Plus className="w-6 h-6" />
+              Add Option
+            </Button>
+          </div>
         );
       case "date":
         return <Input type="date" />;
@@ -337,14 +441,14 @@ function DraggableField({
             <GripVertical className="w-4 h-4" />
           </div>
           <div>
-            <Label className="text-sm font-medium">
+            <Label className="text-base font-medium">
               {field.label}
               {field.required && (
                 <span className="text-destructive ml-1">*</span>
               )}
             </Label>
             {field.description && (
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
                 {field.description}
               </p>
             )}
@@ -372,7 +476,7 @@ function DraggableField({
                       <DialogTitle className="text-lg font-semibold">
                         {field.type === "radio"
                           ? "Radio Group"
-                          : "Checkbox Group"}{" "}
+                          : "Checkbox Group "}
                         Settings
                       </DialogTitle>
                       <p className="text-sm text-muted-foreground">
@@ -447,7 +551,7 @@ function DraggableField({
           )}
           <Button
             variant="ghost"
-            size="sm"
+            size="lg"
             onClick={(e) => {
               e.stopPropagation();
               onDuplicate(field);
@@ -457,7 +561,7 @@ function DraggableField({
           </Button>
           <Button
             variant="ghost"
-            size="sm"
+            size="lg"
             onClick={(e) => {
               e.stopPropagation();
               onDelete(field.id);
@@ -467,7 +571,28 @@ function DraggableField({
           </Button>
         </div>
       </div>
-      {renderField()}
+
+      {/* {renderField()} */}
+      <div className="space-y-3">
+        <Separator />
+        {renderField()}
+        <Separator />
+        <div className="flex items-center justify-end gap-2">
+          <Label htmlFor={`${field.id}_required`} className="text-sm">
+            Required
+          </Label>
+          <Switch
+            id={`${field.id}_required`}
+            checked={!!field.required}
+            onCheckedChange={(checked) =>
+              onUpdate(field.id, { required: checked as boolean })
+            }
+          />
+          <Button variant="ghost" size="lg">
+            <EllipsisVertical className="w-3 h-3" />
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -758,9 +883,9 @@ function PreviewForm({
 
   return (
     <div className="w-full max-w-none p-6">
-      <Card>
+      <Card className="py-2">
         <CardHeader className="border-b-4 border-b-blue-500 rounded-b-lg p-6">
-          <CardTitle className="text-2xl font-bold mb-2">{formTitle}</CardTitle>
+          <CardTitle className="text-2xl font-bold mb-1">{formTitle}</CardTitle>
           {formDescription && (
             <p className="text-gray-600 dark:text-gray-300 text-base leading-relaxed">
               {formDescription}
@@ -779,7 +904,7 @@ function PreviewForm({
             )}
 
             {formFields.length > 0 && (
-              <div className="pt-4">
+              <div className="pb-4">
                 <Button type="submit" className="w-full">
                   Submit Form
                 </Button>
@@ -1353,7 +1478,9 @@ export default function FormBuilder() {
                     )}
                     onClick={() => addField(element.type)}
                   >
-                    <Icon className="w-4 h-4 mr-2" />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                      <Icon className="h-5 w-5 text-primary" />
+                    </div>
                     <span className="text-sm">{element.label}</span>
                   </Button>
                 );
@@ -1458,11 +1585,11 @@ export default function FormBuilder() {
           {/* Form Canvas */}
           <div className="flex-1 p-8 overflow-auto bg-[#F9FAFB] dark:bg-gray-500/10">
             <div className="max-w-4xl mx-auto">
-              <Card>
+              <Card className="py-2">
                 <CardHeader className="border-b-4 border-b-blue-500 rounded-b-lg p-6">
                   <CardTitle
                     className={cn(
-                      "text-2xl font-bold mb-2",
+                      "text-2xl font-bold mb-1",
                       !formTitle.trim() &&
                         "text-gray-400 dark:text-gray-500 italic"
                     )}
@@ -1489,7 +1616,7 @@ export default function FormBuilder() {
                   )}
 
                   {formFields.length > 0 && (
-                    <div className="pt-4">
+                    <div className="pb-4">
                       <Button className="w-full">Submit Form</Button>
                     </div>
                   )}
@@ -1570,103 +1697,7 @@ export default function FormBuilder() {
                   </div>
                 )}
 
-              {selectedField.type !== "section" && (
-                <div className="flex items-center space-x-2">
-                  <Checkbox
-                    id="field-required"
-                    checked={selectedField.required}
-                    onCheckedChange={(checked) =>
-                      updateField(selectedField.id, {
-                        required: checked as boolean,
-                      })
-                    }
-                  />
-                  <Label htmlFor="field-required" className="text-sm">
-                    Required field
-                  </Label>
-                </div>
-              )}
-
-              {(selectedField.type === "select" ||
-                selectedField.type === "radio" ||
-                selectedField.type === "checkbox") && (
-                <div>
-                  <Label className="text-sm font-medium">Options</Label>
-                  <div className="mt-2 space-y-2">
-                    {selectedField.options?.map((option, index) => (
-                      <div key={index} className="flex items-center gap-2">
-                        <Input
-                          value={option}
-                          onChange={(e) => {
-                            const newOptions = [
-                              ...(selectedField.options || []),
-                            ];
-                            newOptions[index] = e.target.value;
-                            updateField(selectedField.id, {
-                              options: newOptions,
-                            });
-                          }}
-                          className="flex-1"
-                        />
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            const newOptions = selectedField.options?.filter(
-                              (_, i) => i !== index
-                            );
-                            updateField(selectedField.id, {
-                              options: newOptions,
-                            });
-                          }}
-                        >
-                          <Trash2 className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    ))}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        const newOptions = [
-                          ...(selectedField.options || []),
-                          `Option ${(selectedField.options?.length || 0) + 1}`,
-                        ];
-                        updateField(selectedField.id, { options: newOptions });
-                      }}
-                      className="w-full"
-                    >
-                      <Plus className="w-3 h-3 mr-1" />
-                      Add Option
-                    </Button>
-                  </div>
-                </div>
-              )}
-
               <Separator />
-
-              <div className="space-y-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => duplicateField(selectedField)}
-                  className="w-full"
-                >
-                  <Copy className="w-3 h-3 mr-2" />
-                  Duplicate{" "}
-                  {selectedField.type === "section" ? "Section" : "Field"}
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => deleteField(selectedField.id)}
-                  className="w-full"
-                >
-                  <Trash2 className="w-3 h-3 mr-2" />
-                  Delete{" "}
-                  {selectedField.type === "section" ? "Section" : "Field"}
-                </Button>
-              </div>
             </div>
           ) : (
             <div className="text-center py-8">
