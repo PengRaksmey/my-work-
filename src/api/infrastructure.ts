@@ -1,7 +1,5 @@
 import api from "./api";
 
-
-
 interface InfrastructureData {
   infra_id: number;
   school_id: number;

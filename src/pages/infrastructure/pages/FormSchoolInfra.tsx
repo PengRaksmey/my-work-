@@ -159,9 +159,10 @@ const FormSchoolInfra: React.FC = () => {
       const values = await form.validateFields();
       if (currentRecord) {
         const payload = {
+          infra_id: currentRecord.infra_id,
+          school_id: currentRecord.school_id,
           status: values.status,
-          process:
-            currentRecord.infra_id === 10 ? values.status : values.process,
+          process: currentRecord.infra_id === 10 ? values.status : values.process,
         };
         await updateInfrastructure(currentRecord.id, payload);
         message.success("កែប្រែបានជោគជ័យ");
@@ -172,6 +173,7 @@ const FormSchoolInfra: React.FC = () => {
       message.error("សូមបំពេញព័ត៌មានគ្រប់ចំនួន");
     }
   };
+
 
   const columns = [
     {
@@ -278,7 +280,6 @@ const FormSchoolInfra: React.FC = () => {
         open={isModalOpen}
         onCancel={() => setIsModalOpen(false)}
         onOk={handleModalOk}
-        destroyOnClose
       >
         <Form form={form} layout="vertical">
           <Form.Item
