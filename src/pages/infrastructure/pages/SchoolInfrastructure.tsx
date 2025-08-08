@@ -171,8 +171,8 @@ const SchoolInfrastructure: React.FC = () => {
        
          
       </Header>
-      <Content style={{ padding: "2rem", fontFamily: "'Kantumruy Pro', sans-serif" }}>
-        <div className="max-w-5xl mx-auto">
+      <Content style={{ fontFamily: "'Kantumruy Pro', sans-serif" }}>
+        <div className=" mx-auto">
           <Card bordered style={{ background: darkMode ? "#1e293b" : "#fff" }}>
           
 

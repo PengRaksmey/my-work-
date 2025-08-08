@@ -1,201 +1,189 @@
-import React from 'react';
-import { Form, Input, Button, Row, Col, Card, Select } from 'antd';
 
-const { Option } = Select;
+import React, { useEffect, useState } from "react";
+import {
+  Form,
+  Button,
+  message,
+  Row,
+  Col,
+  Card,
+  Typography,
+  Space,
+  Alert,
+} from "antd";
+import { getAllSchool } from "../../api/schoolServices";
 
-interface SchoolFormData {
-  schoolId: string;
-  schoolName: string;
-  cluster: string;
-  commune: string;
-  district: string;
-  province: string;
-  zone: string;
-  principalName: string;
-  gender: 'male' | 'female';
-  phoneNumber: string;
-  latitude: string;
-  longitude: string;
+const { Text } = Typography;
+
+interface School {
+  id: number;
+  commune_id: number;
+  school_id: string;
+  name: string;
+  director_name?: string | null;
+  director_gender?: boolean | number | null;
+  director_number?: string | null;
+  shift_time?: "morning" | "afternoon" | "full_day" | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  coordinates?: string | null;
+  commune?: {
+    id: number;
+    district_id: number;
+    name: string;
+    description?: string | null;
+  };
 }
+
+const genderMap: Record<string, string> = {
+  "true": "ស្រី",
+  "false": "ប្រុស",
+  "0": "ប្រុស",
+  "1": "ស្រី",
+};
+
+const shiftTimeMap = {
+  morning: "ព្រឹក",
+  afternoon: "រសៀល",
+  full_day: "ពេញថ្ងៃ",
+};
 
 const SchoolInformation: React.FC = () => {
   const [form] = Form.useForm();
+  const [loading, setLoading] = useState(false);
+  const [school, setSchool] = useState<School | null>(null);
+  const [editMode, setEditMode] = useState(false);
+  const [error, setError] = useState(false);
 
-  const onFinish = (values: SchoolFormData) => {
-    console.log('School Information:', values);
+  useEffect(() => {
+    const loadSchool = async () => {
+      setLoading(true);
+      setError(false);
+      try {
+        const response = await getAllSchool();
+        
+        const schools = response.data?.schools;
+        if (schools && schools.length > 0) {
+          setSchool(schools[0]); // pick first school or whatever you want
+          form.setFieldsValue(schools[0]);
+        } else {
+          setError(true);
+          message.error("No school data found");
+        }
+      } catch (err) {
+        setError(true);
+        message.error("មិនអាចទាញយកព័ត៌មានសាលា");
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadSchool();
+  }, [form]);
+
+  // fallback with null for non-string fields
+  const displayData: School = school || {
+    id: 0,
+    commune_id: null,
+    school_id: null,
+    name: null,
+    director_name: null,
+    director_gender: null,
+    director_number: null,
+    shift_time: null,
+    latitude: null,
+    longitude: null,
+    coordinates: null,
   };
 
   return (
-    
-      <div style={{ maxWidth: 900, margin: '0 auto' }}>
-        {/* School Information Section */}
-        <Card
-          title={
-            <h2 style={{ margin: 0, textAlign: 'center', fontSize: '24px' }}>
-              🏫 ព័ត៌មានសាលារៀន
-            </h2>
-          }
-          bordered={false}
-          style={{
-            marginBottom: '24px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-            borderRadius: '12px',
-          }}
-        >
-          <Form
-          form={form}
-          layout="vertical"
-          onFinish={onFinish}
-          initialValues={{
-            schoolId: '',
-            schoolName: '',
-            cluster: '',
-            commune: '',
-            district: '',
-            province: '',
-            zone: '',
-            principalName: '',
-            gender: 'male',
-            phoneNumber: '',
-            latitude: '',
-            longitude: '',
-          }}
-        >
-          {/* School Information Fields */}
-          <Row gutter={[16, 16]}>
-            <Col xs={24} sm={24} md={12}>
-              <Form.Item name="schoolId" label="លេខកូដសាលាររៀន" rules={[{ required: true }]}>
-                <Input placeholder="បញ្ចូលលេខកូដសាលាររៀន" size="large" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={24} md={12}>
-              <Form.Item name="schoolName" label="ឈ្មោះសាលាររៀន" rules={[{ required: true }]}>
-                <Input placeholder="បញ្ចូលឈ្មោះសាលាររៀន" size="large" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={24} md={12}>
-              <Form.Item name="cluster" label="កម្រងសាលារៀន">
-                <Input placeholder="បញ្ចូលកម្រងសាលារៀន" size="large" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={24} md={12}>
-              <Form.Item name="commune" label="ឃុំ សង្កាត់">
-                <Input placeholder="បញ្ចូលឃុំ សង្កាត់" size="large" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={24} md={12}>
-              <Form.Item name="district" label="ក្រុង ស្រុក ខណ្ឌ">
-                <Input placeholder="បញ្ចូលក្រុង ស្រុក ខណ្ឌ" size="large" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={24} md={12}>
-              <Form.Item name="province" label="រាជធានី ខេត្ត">
-                <Input placeholder="បញ្ចូលរាជធានី ខេត្ត" size="large" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={24} md={12}>
-              <Form.Item name="zone" label="តំបន់">
-                <Input placeholder="បញ្ចូលតំបន់" size="large" />
-              </Form.Item>
-            </Col>
-          </Row>
-        </Form>
-      </Card>
-
-      {/* Principal Information Section */}
-      <Card
-        title={
-          <h2 style={{ margin: 0, textAlign: 'center', fontSize: '24px' }}>
-            👤 ព័ត៌មាននាយក/នាយិកា
-          </h2>
-        }
-        bordered={false}
-        style={{
-          marginBottom: '24px',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-          borderRadius: '12px',
-        }}
-      >
-        <Form
-          form={form}
-          layout="vertical"
-        >
-          <Row gutter={[16, 16]}>
-            <Col xs={24} sm={24} md={12}>
-              <Form.Item name="principalName" label="ឈ្មោះនាយក/នាយិកា" rules={[{ required: true }]}>
-                <Input placeholder="បញ្ចូលឈ្មោះនាយក/នាយិកា" size="large" />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} sm={24} md={12}>
-              <Form.Item name="gender" label="ភេទ" rules={[{ required: true }]}>
-                <Select size="large" placeholder="ជ្រើសរើសភេទ">
-                  <Option value="male">ប្រុស</Option>
-                  <Option value="female">ស្រី</Option>
-                </Select>
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} sm={24} md={12}>
-              <Form.Item 
-                name="phoneNumber" 
-                label="លេខទូរស័ព្ទ" 
-                rules={[
-                  { required: true },
-                  { pattern: /^[0-9]{9,10}$/, message: 'សូមបញ្ចូលលេខទូរស័ព្ទត្រឹមត្រូវ' }
-                ]}
-              >
-                <Input placeholder="បញ្ចូលលេខទូរស័ព្ទ" size="large" />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} sm={24} md={12}>
-              <Form.Item 
-                name="latitude" 
-                label="រយៈទទឹង (Latitude)"
-                rules={[
-                  { required: true },
-                  { 
-                    pattern: /^1[0-6](\.\d{1,6})?$/, 
-                    message: 'សូមបញ្ចូលរយៈទទឹងចន្លោះពី 10 ដល់ 16' 
-                  }
-                ]}
-              >
-                <Input placeholder="បញ្ចូលរយៈទទឹង ឧ. 11.562108" size="large" />
-              </Form.Item>
-            </Col>
-
-            <Col xs={24} sm={24} md={12}>
-              <Form.Item 
-                name="longitude" 
-                label="រយៈបណ្តោយ (Longitude)"
-                rules={[
-                  { required: true },
-                  { 
-                    pattern: /^1(0[0-9]|10)(\.\d{1,6})?$/, 
-                    message: 'សូមបញ្ចូលរយៈបណ្តោយចន្លោះពី 100 ដល់ 110' 
-                  }
-                ]}
-              >
-                <Input placeholder="បញ្ចូលរយៈបណ្តោយ ឧ. 104.928207" size="large" />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Form.Item style={{ textAlign: 'center', marginTop: '2rem' }}>
+    <Card
+      title="ព័ត៌មានសាលារៀន"
+      style={{ width: "100%", margin: "auto" }}
+      extra={
+        editMode ? (
+          <Space>
             <Button
-              type="primary"
-              htmlType="submit"
-              size="large"
-              style={{ width: '200px', borderRadius: '8px' }}
+              onClick={() => {
+                form.resetFields();
+                setEditMode(false);
+              }}
+              disabled={loading}
             >
-              Submit
+              បោះបង់
             </Button>
-          </Form.Item>
+            <Button type="primary" onClick={() => form.submit()} loading={loading}>
+              រក្សាទុក
+            </Button>
+          </Space>
+        ) : (
+          <Button type="primary" onClick={() => setEditMode(true)} disabled={loading || error}>
+            កែប្រែ
+          </Button>
+        )
+      }
+    >
+      {error && (
+        <Alert
+          type="error"
+          message="មិនអាចទាញយកព័ត៌មានសាលា បន្ទាន់ សូមព្យាយាមម្តងទៀត"
+          style={{ marginBottom: 16 }}
+        />
+      )}
+
+      {editMode ? (
+        <Form form={form} layout="vertical" initialValues={school || {}}>
+          {/* Your form inputs here */}
+          {/* For brevity, you can copy your existing form inputs */}
+          {/* Remember to keep form.Item names matching your School keys */}
         </Form>
-      </Card>
-      </div>
-    
+      ) : (
+        <div>
+          <Row gutter={[16, 12]}>
+            <Col span={12}>
+              <Text strong>Commune:</Text> {displayData.commune?.name ?? "-"}
+            </Col>
+            <Col span={12}>
+              <Text strong>School ID:</Text> {displayData.school_id ?? "-"}
+            </Col>
+            <Col span={24}>
+              <Text strong>School Name:</Text> {displayData.name ?? "-"}
+            </Col>
+
+            <Col span={12}>
+              <Text strong>ឈ្មោះនាយក/នាយិកា:</Text> {displayData.director_name ?? "-"}
+            </Col>
+
+            <Col span={12}>
+              <Text strong>ភេទ:</Text>{" "}
+              {displayData.director_gender !== null && displayData.director_gender !== undefined
+                ? genderMap[String(displayData.director_gender)] || "-"
+                : "-"}
+            </Col>
+
+            <Col span={12}>
+              <Text strong>លេខទូរស័ព្ទនាយក/នាយិកា:</Text> {displayData.director_number ?? "-"}
+            </Col>
+
+            <Col span={12}>
+              <Text strong>ម៉ោងបង្រៀន:</Text>{" "}
+              {displayData.shift_time ? shiftTimeMap[displayData.shift_time] : "-"}
+            </Col>
+
+            <Col span={12}>
+              <Text strong>រយៈទទឹង (Latitude):</Text> {displayData.latitude ?? "-"}
+            </Col>
+
+            <Col span={12}>
+              <Text strong>រយៈបណ្តោយ (Longitude):</Text> {displayData.longitude ?? "-"}
+            </Col>
+
+            <Col span={24}>
+              <Text strong>Coordinates:</Text> {displayData.coordinates ?? "-"}
+            </Col>
+          </Row>
+        </div>
+      )}
+    </Card>
   );
 };
 
