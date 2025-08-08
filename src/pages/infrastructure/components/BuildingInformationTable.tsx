@@ -13,6 +13,7 @@ import { getBuilding, updateBuilding } from "../../../api/buildingService";
 
 const { Title } = Typography;
 const { Option } = Select;
+const { Search } = Input;
 
 interface BuildingData {
   building_type_id: string;
@@ -23,7 +24,6 @@ interface BuildingData {
   building_id: number;
   school_name: string;
 
-  // UI Aliases
   buildingCount?: number;
   classroomCount?: number;
   totalRoomCount?: number;
@@ -42,6 +42,7 @@ const floorTypeMap: Record<string, string> = {
 const BuildingInformationTable: React.FC = () => {
   const [dataSource, setDataSource] = useState<BuildingData[]>([]);
   const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState("");
   const [pagination, setPagination] = useState({
     current: 1,
     pageSize: 3,
@@ -52,10 +53,15 @@ const BuildingInformationTable: React.FC = () => {
   const [currentRecord, setCurrentRecord] = useState<BuildingData | null>(null);
   const [form] = Form.useForm();
 
-  const fetchData = async (page = 1, per_page = pagination.pageSize) => {
+  const fetchData = async (
+    page = 1,
+    per_page = pagination.pageSize,
+    searchQuery = search
+  ) => {
     setLoading(true);
     try {
-      const response = await getBuilding(page, per_page);
+      const response = await getBuilding(page, per_page, searchQuery);
+
       const list = response.data.list || [];
       const total = response.data.pagination.total || 0;
       const current_page = response.data.pagination.current_page || 1;
@@ -96,7 +102,7 @@ const BuildingInformationTable: React.FC = () => {
   }, []);
 
   const handleTableChange = (paginationInfo: any) => {
-    fetchData(paginationInfo.current, paginationInfo.pageSize);
+    fetchData(paginationInfo.current, paginationInfo.pageSize, search);
   };
 
   const columns = [
@@ -120,7 +126,7 @@ const BuildingInformationTable: React.FC = () => {
       align: "center" as const,
     },
     {
-      title: "ចំនួនអគារ",
+      title: "ចំនួនអាគារ",
       dataIndex: "buildingCount",
       key: "buildingCount",
       align: "center" as const,
@@ -169,6 +175,19 @@ const BuildingInformationTable: React.FC = () => {
       >
         តារាងព័ត៌មានអាគារ
       </Title>
+
+      {/* Search box */}
+      <Search
+        placeholder="ស្វែងរកសាលា..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        onSearch={(value) => {
+          setSearch(value);
+          fetchData(1, pagination.pageSize, value);
+        }}
+        style={{ width: 300, marginBottom: 16 }}
+        enterButton
+      />
 
       <Table
         columns={columns}
@@ -225,7 +244,6 @@ const BuildingInformationTable: React.FC = () => {
         onOk={async () => {
           try {
             const values = await form.validateFields();
-
             if (!currentRecord) return;
 
             await updateBuilding(currentRecord.building_id, {
@@ -235,8 +253,8 @@ const BuildingInformationTable: React.FC = () => {
 
             message.success("កែប្រែព័ត៌មានដោយជោគជ័យ");
             setIsModalOpen(false);
-            fetchData(pagination.current, pagination.pageSize); // Refresh table
-          } catch (err) {
+            fetchData(pagination.current, pagination.pageSize, search);
+          } catch {
             message.error("មានបញ្ហាក្នុងការកែប្រែព័ត៌មាន");
           }
         }}

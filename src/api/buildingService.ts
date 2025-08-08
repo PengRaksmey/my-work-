@@ -15,10 +15,19 @@ export const storeBuilding = async (data: BuildingData[]) => {
     return response.data;
 };
 
-export const getBuilding = async (page: number = 1, per_page: number = 90) => {
-    const response = await api.get(`/building?page=${page}&per_page=${per_page}`);
-    return response.data;
+export const getBuilding = async (
+  page: number = 1,
+  per_page: number = 90,
+  search?: string
+) => {
+  let url = `/building?page=${page}&per_page=${per_page}`;
+  if (search && search.trim()) {
+    url += `&search=${encodeURIComponent(search.trim())}`;
+  }
+  const response = await api.get(url);
+  return response.data;
 };
+
 
 export const updateBuilding = async (id: number, data: BuildingData) => {
     const response = await api.patch(`/building/${id}`, data);
