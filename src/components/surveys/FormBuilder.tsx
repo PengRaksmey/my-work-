@@ -161,7 +161,9 @@ function DraggableField({
             <div className="space-y-3">
               {field.options?.map((option, index) => (
                 <div key={index} className="flex items-center gap-2">
+                  {index}.
                   <Input
+                    variant="underline"
                     value={option}
                     onChange={(e) => {
                       const newOptions = [...(field.options || [])];
