@@ -173,7 +173,7 @@ function DraggableField({
         return (
           <div
             className={
-              field.layout === "vertical" ? "" : "flex flex-wrap gap-4"
+              field.layout === "vertical" ? "space-y-2" : "flex flex-wrap gap-4"
             }
           >
             {field.options?.map((option, index) => (
@@ -626,9 +626,7 @@ function PreviewForm({
         return (
           <div
             className={
-              field.layout === "vertical"
-                ? ""
-                : "flex flex-wrap gap-4 justify-center"
+              field.layout === "vertical" ? "space-y-2" : "flex flex-wrap gap-4"
             }
           >
             {field.options?.map((option, index) => {
@@ -759,11 +757,15 @@ function PreviewForm({
   };
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
+    <div className="w-full max-w-none p-6">
       <Card>
-        <CardHeader>
-          <CardTitle>{formTitle}</CardTitle>
-          {formDescription && <p className="mt-2">{formDescription}</p>}
+        <CardHeader className="border-b-4 border-b-amber-500 rounded-b-lg p-6">
+          <CardTitle className="text-2xl font-bold mb-2">{formTitle}</CardTitle>
+          {formDescription && (
+            <p className="text-gray-600 dark:text-gray-300 text-base leading-relaxed">
+              {formDescription}
+            </p>
+          )}
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -1245,24 +1247,53 @@ export default function FormBuilder() {
   // Preview Mode Render
   if (previewMode) {
     return (
-      <div className="min-h-[703px] p-4">
-        <div className="max-w-2xl mx-auto">
-          <div className="flex items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold">Form Preview</h1>
-            <Button
-              onClick={() => setPreviewMode(false)}
-              variant="outline"
-              className="shadow-sm"
-            >
-              <Settings className="w-4 h-4 mr-2" />
-              Edit Form
-            </Button>
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50 dark:from-[#141414] dark:via-[#141414] dark:to-[#141414]">
+        <div className="container mx-auto px-4 py-4">
+          {/* Header */}
+          <div className="max-w-4xl mx-auto mb-6">
+            <div className="flex items-center justify-between bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-200 dark:border-gray-700">
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 dark:bg-blue-900/30">
+                  <Eye className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                    Form Preview
+                  </h1>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    Preview how your form will look to users
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <Badge
+                  variant="secondary"
+                  className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                >
+                  Live Preview
+                </Badge>
+                <Button
+                  onClick={() => setPreviewMode(false)}
+                  variant="outline"
+                  className="shadow-sm border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
+                >
+                  <Settings className="w-4 h-4 mr-2" />
+                  Back to Editor
+                </Button>
+              </div>
+            </div>
           </div>
-          <PreviewForm
-            formTitle={formTitle || "Untitled Form"}
-            formDescription={formDescription}
-            formFields={formFields}
-          />
+
+          {/* Form Preview */}
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+              <PreviewForm
+                formTitle={formTitle || "Untitled Form"}
+                formDescription={formDescription}
+                formFields={formFields}
+              />
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -1428,16 +1459,21 @@ export default function FormBuilder() {
           <div className="flex-1 p-8 overflow-auto bg-[#F9FAFB] dark:bg-gray-500/10">
             <div className="max-w-4xl mx-auto">
               <Card>
-                <CardHeader>
+                <CardHeader className="border-b-4 border-b-amber-500 rounded-b-lg p-6">
                   <CardTitle
                     className={cn(
+                      "text-2xl font-bold mb-2",
                       !formTitle.trim() &&
                         "text-gray-400 dark:text-gray-500 italic"
                     )}
                   >
                     {formTitle.trim() || "Untitled Form"}
                   </CardTitle>
-                  {formDescription && <p className="mt-2">{formDescription}</p>}
+                  {formDescription && (
+                    <p className="text-gray-600 dark:text-gray-300 text-base leading-relaxed">
+                      {formDescription}
+                    </p>
+                  )}
                 </CardHeader>
                 <CardContent className="space-y-6">
                   {formFields.length === 0 ? (
