@@ -759,7 +759,7 @@ function PreviewForm({
   return (
     <div className="w-full max-w-none p-6">
       <Card>
-        <CardHeader className="border-b-4 border-b-amber-500 rounded-b-lg p-6">
+        <CardHeader className="border-b-4 border-b-blue-500 rounded-b-lg p-6">
           <CardTitle className="text-2xl font-bold mb-2">{formTitle}</CardTitle>
           {formDescription && (
             <p className="text-gray-600 dark:text-gray-300 text-base leading-relaxed">
@@ -1459,7 +1459,7 @@ export default function FormBuilder() {
           <div className="flex-1 p-8 overflow-auto bg-[#F9FAFB] dark:bg-gray-500/10">
             <div className="max-w-4xl mx-auto">
               <Card>
-                <CardHeader className="border-b-4 border-b-amber-500 rounded-b-lg p-6">
+                <CardHeader className="border-b-4 border-b-blue-500 rounded-b-lg p-6">
                   <CardTitle
                     className={cn(
                       "text-2xl font-bold mb-2",
