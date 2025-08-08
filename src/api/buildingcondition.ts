@@ -1,4 +1,4 @@
-import type { n } from "node_modules/framer-motion/dist/types.d-Bq-Qm38R";
+
 import api from "./api";
 
 interface BuildingConditionData {
@@ -14,10 +14,19 @@ export const storeBuildingCondition = async (data: BuildingConditionData[]) => {
   return response.data;
 };
 
-export const getBuildingCondition = async (page: number = 1, per_page: number = 90) => {
-  const response = await api.get(`/buildingcon?page=${page}&per_page=${per_page}`);
+export const getBuildingCondition = async (
+  page: number = 1,
+  per_page: number = 90,
+  search?: string
+) => {
+  let url = `/buildingcon?page=${page}&per_page=${per_page}`;
+  if (search && search.trim()) {
+    url += `&search=${encodeURIComponent(search.trim())}`;
+  }
+  const response = await api.get(url);
   return response.data;
-}
+};
+
 
 export const updateBuildingCondition = async (id: number, data: BuildingConditionData) => {
   const response = await api.patch(`/buildingcon/${id}`, data);

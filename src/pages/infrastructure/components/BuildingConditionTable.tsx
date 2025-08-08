@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Table, Typography, Button, message, Modal, Form, InputNumber } from "antd";
+import { Table, Typography, Button, message, Modal, Form, InputNumber, Input, Space } from "antd";
 import { getBuildingCondition, updateBuildingCondition } from "../../../api/buildingcondition";
 
 const { Title } = Typography;
+const { Search } = Input;
 
 interface BuildingCondition {
   id: number;
@@ -23,14 +24,23 @@ const BuildingConditionTable: React.FC = () => {
     pageSize: 3,
     total: 0,
   });
+  const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [form] = Form.useForm();
   const [currentRecord, setCurrentRecord] = useState<BuildingCondition | null>(null);
 
-  const fetchData = async (page = 1, per_page = pagination.pageSize) => {
+  const fetchData = async (page = 1, per_page = pagination.pageSize, search = "") => {
     setLoading(true);
     try {
-      const response = await getBuildingCondition(page, per_page);
+      // If API supports search:
+      const response = await getBuildingCondition(page, per_page, search);
+
+      // If API does NOT support search, you can instead filter locally:
+      // const filtered = response.data.list.filter((item: any) =>
+      //   item.school?.name?.toLowerCase().includes(search.toLowerCase()) ||
+      //   item.type?.name?.toLowerCase().includes(search.toLowerCase())
+      // );
+
       const list = response.data.list || [];
       const total = response.data.pagination?.total || 0;
       const current_page = response.data.pagination?.current_page || page;
@@ -65,46 +75,21 @@ const BuildingConditionTable: React.FC = () => {
   }, []);
 
   const handleTableChange = (pag: any) => {
-    fetchData(pag.current, pag.pageSize);
+    fetchData(pag.current, pag.pageSize, searchTerm);
+  };
+
+  const handleSearch = (value: string) => {
+    setSearchTerm(value);
+    fetchData(1, pagination.pageSize, value); // Reset to page 1 when searching
   };
 
   const columns = [
-    {
-      title: "ឈ្មោះសាលា",
-      dataIndex: "school_name",
-      key: "school_name",
-      align: "left" as const,
-    },
-    {
-      title: "ប្រភេទអាគារ",
-      dataIndex: "building_type_name",
-      key: "building_type_name",
-      align: "left" as const,
-    },
-    {
-      title: "ល្អ",
-      dataIndex: "good",
-      key: "good",
-      align: "center" as const,
-    },
-    {
-      title: "ធម្មតា",
-      dataIndex: "normal",
-      key: "normal",
-      align: "center" as const,
-    },
-    {
-      title: "អាក្រក់",
-      dataIndex: "bad",
-      key: "bad",
-      align: "center" as const,
-    },
-    {
-      title: "ខូច",
-      dataIndex: "broken",
-      key: "broken",
-      align: "center" as const,
-    },
+    { title: "ឈ្មោះសាលា", dataIndex: "school_name", key: "school_name", align: "left" as const },
+    { title: "ប្រភេទអាគារ", dataIndex: "building_type_name", key: "building_type_name", align: "left" as const },
+    { title: "ល្អ", dataIndex: "good", key: "good", align: "center" as const },
+    { title: "ធម្មតា", dataIndex: "normal", key: "normal", align: "center" as const },
+    { title: "អាក្រក់", dataIndex: "bad", key: "bad", align: "center" as const },
+    { title: "ខូច", dataIndex: "broken", key: "broken", align: "center" as const },
     {
       title: "សកម្មភាព",
       key: "action",
@@ -128,15 +113,12 @@ const BuildingConditionTable: React.FC = () => {
     try {
       const values = await form.validateFields();
       if (currentRecord) {
-        await updateBuildingCondition(currentRecord.id, {
-          ...currentRecord,
-          ...values,
-        });
+        await updateBuildingCondition(currentRecord.id, { ...currentRecord, ...values });
         message.success("កែប្រែព័ត៌មានដោយជោគជ័យ");
         setIsModalOpen(false);
-        fetchData(pagination.current, pagination.pageSize); // Refresh current page data
+        fetchData(pagination.current, pagination.pageSize, searchTerm);
       }
-    } catch (error) {
+    } catch {
       message.error("បំពេញព័ត៌មានមិនគ្រប់គ្រាន់");
     }
   };
@@ -146,6 +128,16 @@ const BuildingConditionTable: React.FC = () => {
       <Title level={4} style={{ textAlign: "center", color: "#096dd9", marginTop: 20 }}>
         តារាងព័ត៌មានស្ថានភាពអាគារ
       </Title>
+
+      <Space style={{ marginBottom: 16 }}>
+        <Search
+          placeholder="ស្វែងរកតាមឈ្មោះសាលា ឬ ប្រភេទអាគារ"
+          allowClear
+          enterButton="ស្វែងរក"
+          onSearch={handleSearch}
+          style={{ width: 300 }}
+        />
+      </Space>
 
       <Table
         dataSource={data}
