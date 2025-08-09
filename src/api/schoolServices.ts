@@ -33,15 +33,20 @@ export const showSchool = async (id: number) => {
   return response.data;
 };
 
-export const updateSchool = async (
-  id: number,
-  data: {
-    commune_id: number;
-    school_id: string;
-    name: string;
-  }
-) => {
-  const response = await api.put(`/schools/${id}`, data);
+// export const updateSchool = async (
+//   id: number,
+//   data: {
+//     commune_id: number;
+//     school_id: string;
+//     name: string;
+//   }
+// ) => {
+//   const response = await api.put(`/schools/${id}`, data);
+//   return response.data;
+// };
+
+export const updateSchool = async (id: number, data: any) => {
+  const response = await api.patch(`/schools/${id}`, data); // adjust backend endpoint
   return response.data;
 };
 
