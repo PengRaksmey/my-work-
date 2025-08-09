@@ -1461,24 +1461,22 @@ export default function FormBuilder() {
         <div className="w-64 border-r p-4 overflow-auto">
           <div className="mb-6">
             <h2 className="text-lg font-semibold mb-4">Form Elements</h2>
-            <div className="grid gap-2">
+            <div className="grid gap-3">
               {fieldTypes.map((element) => {
                 const Icon = element.icon;
                 return (
                   <Button
                     key={element.type}
                     variant="ghost"
-                    className={cn(
-                      "justify-start h-auto p-3 text-left",
-                      element.type === "section" &&
-                        "border-dashed border-2 border-[#FF9C3F]"
-                    )}
+                    className="group justify-start h-14 px-3 py-2 text-left gap-3 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800/40"
                     onClick={() => addField(element.type)}
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#2C6BEE]">
-                      <Icon className="h-5 w-5 text-white" />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 border border-blue-200 dark:border-blue-800">
+                      <Icon className="h-5 w-5 text-blue-600 dark:text-blue-400 transition-transform group-hover:scale-105" />
                     </div>
-                    <span className="text-sm">{element.label}</span>
+                    <span className="text-[15px] font-medium text-gray-800 dark:text-gray-100">
+                      {element.label}
+                    </span>
                   </Button>
                 );
               })}
