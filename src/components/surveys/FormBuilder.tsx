@@ -907,7 +907,7 @@ function PreviewForm({
   return (
     <div className="w-full max-w-none p-6">
       <Card className="py-2">
-        <CardHeader className="border-b-4 border-b-blue-500 rounded-b-lg p-6">
+        <CardHeader className="border-b-6 border-b-blue-500 rounded-b-lg p-6">
           <CardTitle className="text-2xl font-bold mb-1">{formTitle}</CardTitle>
           {formDescription && (
             <p className="text-gray-600 dark:text-gray-300 text-base leading-relaxed">
@@ -1461,33 +1461,6 @@ export default function FormBuilder() {
         <div className="w-64 border-r p-4 overflow-auto">
           <div className="mb-6">
             <h2 className="text-lg font-semibold mb-4">Form Elements</h2>
-            {selectedField && (
-              <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                <div className="flex items-center justify-between mb-1">
-                  <div className="text-xs font-medium text-blue-700 dark:text-blue-300">
-                    Adding to:
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setSelectedField(null)}
-                    className="h-5 w-5 p-0 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200"
-                  >
-                    <X className="h-3 w-3" />
-                  </Button>
-                </div>
-                <div className="text-sm text-blue-600 dark:text-blue-400">
-                  {selectedField.type === "section"
-                    ? `Section: "${selectedField.label}"`
-                    : selectedField.parentId
-                    ? `Section: "${
-                        findFieldById(formFields, selectedField.parentId)
-                          ?.label || "Unknown"
-                      }"`
-                    : "Main Form"}
-                </div>
-              </div>
-            )}
             <div className="grid gap-2">
               {fieldTypes.map((element) => {
                 const Icon = element.icon;
@@ -1502,8 +1475,8 @@ export default function FormBuilder() {
                     )}
                     onClick={() => addField(element.type)}
                   >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                      <Icon className="h-5 w-5 text-primary" />
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#2C6BEE]">
+                      <Icon className="h-5 w-5 text-white" />
                     </div>
                     <span className="text-sm">{element.label}</span>
                   </Button>
@@ -1610,7 +1583,7 @@ export default function FormBuilder() {
           <div className="flex-1 p-8 overflow-auto bg-[#F9FAFB] dark:bg-gray-500/10">
             <div className="max-w-4xl mx-auto">
               <Card className="py-2">
-                <CardHeader className="border-b-4 border-b-blue-500 rounded-b-lg p-6">
+                <CardHeader className="border-b-6 border-b-blue-500 rounded-b-lg p-6">
                   <CardTitle
                     className={cn(
                       "text-2xl font-bold mb-1",
@@ -1722,6 +1695,34 @@ export default function FormBuilder() {
                 )}
 
               <Separator />
+
+              {selectedField && (
+                <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                  <div className="flex items-center justify-between mb-1">
+                    <div className="text-xs font-medium text-blue-700 dark:text-blue-300">
+                      Adding to:
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setSelectedField(null)}
+                      className="h-5 w-5 p-0 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200"
+                    >
+                      <X className="h-3 w-3" />
+                    </Button>
+                  </div>
+                  <div className="text-sm text-blue-600 dark:text-blue-400">
+                    {selectedField.type === "section"
+                      ? `Section: "${selectedField.label}"`
+                      : selectedField.parentId
+                      ? `Section: "${
+                          findFieldById(formFields, selectedField.parentId)
+                            ?.label || "Unknown"
+                        }"`
+                      : "Main Form"}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="text-center py-8">
