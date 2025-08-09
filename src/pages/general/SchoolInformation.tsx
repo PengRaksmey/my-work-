@@ -56,6 +56,16 @@ const SchoolInformation: React.FC = () => {
   const [school, setSchool] = useState<School | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [error, setError] = useState(false);
+  const [mapUrl, setMapUrl] = useState("");
+
+  useEffect(() => {
+    const lat = form.getFieldValue("latitude");
+    const lng = form.getFieldValue("longitude");
+    const coords = form.getFieldValue("coordinates") || (lat && lng ? `${lat},${lng}` : "");
+    if (coords) {
+      setMapUrl(`https://www.google.com/maps?q=${coords}&z=15&output=embed`);
+    }
+  }, [form.getFieldValue("latitude"), form.getFieldValue("longitude"), form.getFieldValue("coordinates")]);
 
   useEffect(() => {
     loadSchool();
@@ -248,8 +258,20 @@ const SchoolInformation: React.FC = () => {
                 <Input placeholder="Ex: 11.562108, 104.888535" />
               </Form.Item>
             </Col>
-          </Row>
-</Form>
+            <Col span={24}>
+            <iframe
+              id="mapPreview"
+              width="100%"
+              height="300"
+              style={{ border: 0 }}
+              loading="lazy"
+              allowFullScreen
+              referrerPolicy="no-referrer-when-downgrade"
+              src={mapUrl}
+            ></iframe>
+        </Col>
+        </Row>
+      </Form>
 
       ) : (
         <div>
@@ -291,6 +313,18 @@ const SchoolInformation: React.FC = () => {
 
             <Col span={24}>
               <Text strong>Coordinates:</Text> {displayData.coordinates ?? "-"}
+            </Col>
+            <Col span={24}>
+              <iframe
+                id="mapPreview"
+                width="100%"
+                height="500"
+                style={{ border: 0 }}
+                loading="lazy"
+                allowFullScreen
+                referrerPolicy="no-referrer-when-downgrade"
+                src={mapUrl}
+              ></iframe>
             </Col>
           </Row>
         </div>
