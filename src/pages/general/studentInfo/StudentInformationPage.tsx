@@ -7,6 +7,7 @@ import {
   Form,
   InputNumber,
   message,
+  Input,
 } from "antd";
 import { GraduationCap } from "lucide-react";
 import { getStudent, updateStudent } from "../../../api/studentService";
@@ -35,6 +36,8 @@ interface StudentData {
 }
 
 const { Title } = Typography;
+const { Search } = Input;
+
 const gradeLabels: Record<number, string> = {
   1: "មត្តេយ្យកម្រិតទាប",
   2: "មត្តេយ្យកម្រិតមធ្យម",
@@ -61,39 +64,54 @@ const StudentInformationPage: React.FC = () => {
     last_page: 1,
   });
   const [loading, setLoading] = useState(false);
-  const [editingStudent, setEditingStudent] = useState<StudentData | null>(null);
+  const [editingStudent, setEditingStudent] = useState<StudentData | null>(
+    null
+  );
   const [modalVisible, setModalVisible] = useState(false);
   const [form] = Form.useForm();
+  const [searchTerm, setSearchTerm] = useState("");
 
   // Fetch data with pagination support
-  const fetchStudents = async (page = 1) => {
+  const fetchStudents = async (page = 1, search: string = "") => {
     setLoading(true);
     try {
       // Call API with page and per_page parameters
-      const response = await getStudent(page, pagination.per_page);
-      const studentsWithLabels = response.data.list.map((student: StudentData) => ({
-        ...student,
-        grade_label: gradeLabels[student.grade_id] || "Unknown",
-      }));
+      const response = await getStudent(page, pagination.per_page, search);
+      const studentsWithLabels = response.data.list.map(
+        (student: StudentData) => ({
+          ...student,
+          grade_label: gradeLabels[student.grade_id] || "Unknown",
+        })
+      );
 
       setData(studentsWithLabels);
       setPagination(response.data.pagination);
     } catch (error) {
       message.error("មិនអាចទាញយកទិន្នន័យសិស្សបាន");
       console.error(error);
+      console.log("Error fetching student data:", error);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchStudents(pagination.current_page);
+    fetchStudents(pagination.current_page, searchTerm);
   }, []);
 
   // Table pagination change handler
-  const onTableChange = (page: number) => {
-    fetchStudents(page);
+    const onTableChange = (page: number) => {
+    setPagination((prev) => ({ ...prev, current_page: page }));
+    fetchStudents(page, searchTerm);
   };
+
+   // Handle search input submit
+  const handleSearch = (value: string) => {
+    setSearchTerm(value);
+    setPagination((prev) => ({ ...prev, current_page: 1 }));
+    fetchStudents(1, value);
+  };
+
 
   const exportToCSV = () => {
     const csvHeader = [
@@ -170,9 +188,10 @@ const StudentInformationPage: React.FC = () => {
     },
     {
       title: "ឈ្មោះសាលា",
-      dataIndex: ["school", "name"],  // nested property access
+      dataIndex: ["school", "name"], // nested property access
       key: "school_name",
-      render: (text: string, record: StudentData) => record.school?.name || "N/A",
+      render: (text: string, record: StudentData) =>
+        record.school?.name || "N/A",
     },
     {
       title: "ឈ្មោះកម្រិតថ្នាក់",
@@ -230,25 +249,44 @@ const StudentInformationPage: React.FC = () => {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
-        <div className="flex items-center gap-2">
-          <GraduationCap size={30} strokeWidth={1.6} color="#007bff"/>
-          <Title level={3} style={{ margin: 0 }}>
-            <span className="text-blue-500">ព័ត៌មានសិស្ស</span>
-          </Title>
-        </div>
+     <div>
+  {/* Title at the top */}
+  <div className="flex justify-center mb-4">
+    <div className="flex items-center gap-2">
+      <GraduationCap size={30} strokeWidth={1.6} color="#007bff" />
+      <Title level={3} style={{ margin: 0 }}>
+        <span className="text-blue-500">ព័ត៌មានសិស្ស</span>
+      </Title>
+    </div>
+  </div>
 
-        <Button type="primary" onClick={exportToCSV} size="middle">
-          ទាញុយក CSV
-        </Button>
-      </div>
+  {/* Header Row with Search and CSV button */}
+  <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-300">
+    {/* Search Bar */}
+    <Search
+            placeholder="ស្វែងរកសាលា..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onSearch={handleSearch}
+            enterButton
+            style={{ width: 300 , marginBottom: 16 }}
+            loading={loading}
+          />
 
+    {/* Empty placeholder to keep spacing if needed */}
+    <div style={{ width: 100 }}></div>
+
+    {/* CSV Button */}
+    <Button type="primary" onClick={exportToCSV} size="middle">
+      ទាញយក CSV
+    </Button>
+  </div>
+</div>
       <Table
         dataSource={data}
         columns={columns}
         loading={loading}
         rowKey="id"
-        
         pagination={{
           current: pagination.current_page,
           pageSize: pagination.per_page,
@@ -301,9 +339,7 @@ const StudentInformationPage: React.FC = () => {
                     return Promise.resolve();
                   }
                   return Promise.reject(
-                    new Error(
-                      "ចំនួនសិស្សស្រីមិនអាចធំជាងចំនួនសិស្សសរុបបានទេ"
-                    )
+                    new Error("ចំនួនសិស្សស្រីមិនអាចធំជាងចំនួនសិស្សសរុបបានទេ")
                   );
                 },
               }),
@@ -318,3 +354,6 @@ const StudentInformationPage: React.FC = () => {
 };
 
 export default StudentInformationPage;
+
+
+
