@@ -34,8 +34,22 @@ interface School {
     district_id: number;
     name: string;
     description?: string | null;
+    district?: {
+      id: number;
+      province_id: number;
+      name: string;
+      province?: {
+        id: number;
+        name: string;
+        region?: {
+          id: number;
+          name: string;
+        };
+      };
+    };
   };
 }
+
 
 const genderMap: Record<string, string> = {
   "true": "ស្រី",
@@ -169,6 +183,7 @@ const SchoolInformation: React.FC = () => {
           onFinish={handleSave}
         >
           <Row gutter={16}>
+  
             <Col span={12}>
               <Form.Item name="school_id" label="School ID">
                 <Input disabled />
@@ -276,6 +291,16 @@ const SchoolInformation: React.FC = () => {
       ) : (
         <div>
           <Row gutter={[16, 12]}>
+            <Col span={12}>
+          <Text strong>Region:</Text> {displayData.commune?.district?.province?.region?.name ?? "-"}
+            </Col>
+            <Col span={12}>
+              <Text strong>Province:</Text> {displayData.commune?.district?.province?.name ?? "-"}
+            </Col>
+            <Col span={12}>
+              <Text strong>District:</Text> {displayData.commune?.district?.name ?? "-"}
+            </Col>
+
             <Col span={12}>
               <Text strong>Commune:</Text> {displayData.commune?.name ?? "-"}
             </Col>
