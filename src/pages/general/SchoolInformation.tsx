@@ -183,7 +183,6 @@ const SchoolInformation: React.FC = () => {
           onFinish={handleSave}
         >
           <Row gutter={16}>
-  
             <Col span={12}>
               <Form.Item name="school_id" label="School ID">
                 <Input disabled />
@@ -265,9 +264,6 @@ const SchoolInformation: React.FC = () => {
                 <Input type="number" placeholder="Ex: 104.888535" />
               </Form.Item>
             </Col>
-
-          
-
             <Col span={24}>
               <Form.Item name="coordinates" label="Coordinates">
                 <Input placeholder="Ex: 11.562108, 104.888535" />
@@ -292,7 +288,7 @@ const SchoolInformation: React.FC = () => {
         <div>
           <Row gutter={[16, 12]}>
             <Col span={12}>
-          <Text strong>Region:</Text> {displayData.commune?.district?.province?.region?.name ?? "-"}
+              <Text strong>Region:</Text> {displayData.commune?.district?.province?.region?.name ?? "-"}
             </Col>
             <Col span={12}>
               <Text strong>Province:</Text> {displayData.commune?.district?.province?.name ?? "-"}
@@ -307,7 +303,7 @@ const SchoolInformation: React.FC = () => {
             <Col span={12}>
               <Text strong>School ID:</Text> {displayData.school_id ?? "-"}
             </Col>
-            <Col span={24}>
+            <Col span={12}>
               <Text strong>School Name:</Text> {displayData.name ?? "-"}
             </Col>
 
