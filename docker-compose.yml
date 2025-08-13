@@ -1,0 +1,22 @@
+## ✅ docker-compose.yml (Development Only)
+
+services:
+  frontend-dev:
+    build:
+      context: .
+    container_name: ms-frontend-dev
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - VITE_API_URL=http://localhost:8000/api/
+    networks:
+      - modelschool
+
+networks:
+  modelschool:
+    driver: bridge
