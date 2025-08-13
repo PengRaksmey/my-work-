@@ -1571,7 +1571,7 @@ export default function FormBuilder() {
                     !canSaveForm() ? getValidationMessage() : "Preview form"
                   }
                 >
-                  <Eye className="w-4 h-4 mr-2 hover:scale-110 transition-transform" />
+                  <Eye className="w-4 h-4 mr-2" />
                   Preview
                 </Button>
                 <Button
