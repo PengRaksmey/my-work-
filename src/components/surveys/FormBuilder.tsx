@@ -83,6 +83,26 @@ import {
   Square,
 } from "lucide-react";
 
+// Response Validation interfaces
+interface ValidationRule {
+  id: string;
+  type:
+    | "text_length"
+    | "number_range"
+    | "email_format"
+    | "url_format"
+    | "regex_pattern"
+    | "contains_text"
+    | "not_contains_text"
+    | "is_number"
+    | "date_range";
+  min?: number;
+  max?: number;
+  pattern?: string;
+  message?: string;
+  value?: string;
+}
+
 interface FormField {
   id: string;
   type: string;
@@ -96,6 +116,8 @@ interface FormField {
   parentId?: string;
   layout?: "horizontal" | "vertical";
   responseValidation?: boolean;
+  validationRules?: ValidationRule[];
+  validationMessage?: string;
 }
 
 const fieldTypes = [
@@ -615,6 +637,491 @@ function DraggableField({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+
+        {/* Inline Response Validation UI */}
+        {field.responseValidation && (
+          <div className="mt-4 p-4 border rounded-lg">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Label className="text-sm font-medium">
+                    Response Validation Rules
+                  </Label>
+                </div>
+                <Badge variant="secondary" className="h-5 px-2 text-xs">
+                  {field.validationRules?.length || 0} rules
+                </Badge>
+              </div>
+
+              <div className="space-y-3">
+                {(field.validationRules || []).map((rule) => {
+                  const getValidationTypesForFieldType = (
+                    fieldType: string
+                  ) => {
+                    switch (fieldType) {
+                      case "text":
+                      case "textarea":
+                        return [
+                          { value: "text_length", label: "Text Length" },
+                          { value: "contains_text", label: "Contains Text" },
+                          {
+                            value: "not_contains_text",
+                            label: "Doesn't contain text",
+                          },
+                          {
+                            value: "regex_pattern",
+                            label: "Regular Expression",
+                          },
+                        ];
+                      case "email":
+                        return [
+                          { value: "email_format", label: "Email Format" },
+                          { value: "text_length", label: "Text Length" },
+                        ];
+                      case "number":
+                        return [
+                          { value: "number_range", label: "Number Range" },
+                          { value: "is_number", label: "Number Only" },
+                        ];
+                      case "tel":
+                        return [
+                          { value: "text_length", label: "Phone Length" },
+                          { value: "regex_pattern", label: "Phone Pattern" },
+                        ];
+                      case "date":
+                        return [{ value: "date_range", label: "Date Range" }];
+                      case "select":
+                      case "radio":
+                      case "checkbox":
+                        return [
+                          {
+                            value: "contains_text",
+                            label: "Must select option containing",
+                          },
+                        ];
+                      default:
+                        return [];
+                    }
+                  };
+
+                  const availableTypes = getValidationTypesForFieldType(
+                    field.type
+                  );
+                  const ruleType = availableTypes.find(
+                    (t) => t.value === rule.type
+                  );
+
+                  return (
+                    <div key={rule.id} className="p-3 border rounded-lg">
+                      <div className="flex items-center justify-between mb-2">
+                        <Badge variant="outline">
+                          {ruleType?.label || rule.type}
+                        </Badge>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            const updatedRules =
+                              field.validationRules?.filter(
+                                (r) => r.id !== rule.id
+                              ) || [];
+                            onUpdate(field.id, {
+                              validationRules: updatedRules,
+                            });
+                          }}
+                          className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+
+                      {/* Rule Configuration */}
+                      {rule.type === "text_length" && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <Label className="text-xs">Min Length</Label>
+                            <Input
+                              type="number"
+                              value={rule.min || 0}
+                              onChange={(e) => {
+                                const updatedRules =
+                                  field.validationRules?.map((r) =>
+                                    r.id === rule.id
+                                      ? {
+                                          ...r,
+                                          min: parseInt(e.target.value) || 0,
+                                        }
+                                      : r
+                                  ) || [];
+                                onUpdate(field.id, {
+                                  validationRules: updatedRules,
+                                });
+                              }}
+                              className="h-7 text-xs"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs">Max Length</Label>
+                            <Input
+                              type="number"
+                              value={rule.max || 100}
+                              onChange={(e) => {
+                                const updatedRules =
+                                  field.validationRules?.map((r) =>
+                                    r.id === rule.id
+                                      ? {
+                                          ...r,
+                                          max: parseInt(e.target.value) || 100,
+                                        }
+                                      : r
+                                  ) || [];
+                                onUpdate(field.id, {
+                                  validationRules: updatedRules,
+                                });
+                              }}
+                              className="h-7 text-xs"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {rule.type === "number_range" && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <Label className="text-xs">Minimum</Label>
+                            <Input
+                              type="number"
+                              value={rule.min || 0}
+                              onChange={(e) => {
+                                const updatedRules =
+                                  field.validationRules?.map((r) =>
+                                    r.id === rule.id
+                                      ? {
+                                          ...r,
+                                          min: parseFloat(e.target.value) || 0,
+                                        }
+                                      : r
+                                  ) || [];
+                                onUpdate(field.id, {
+                                  validationRules: updatedRules,
+                                });
+                              }}
+                              className="h-7 text-xs"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs">Maximum</Label>
+                            <Input
+                              type="number"
+                              value={rule.max || 100}
+                              onChange={(e) => {
+                                const updatedRules =
+                                  field.validationRules?.map((r) =>
+                                    r.id === rule.id
+                                      ? {
+                                          ...r,
+                                          max:
+                                            parseFloat(e.target.value) || 100,
+                                        }
+                                      : r
+                                  ) || [];
+                                onUpdate(field.id, {
+                                  validationRules: updatedRules,
+                                });
+                              }}
+                              className="h-7 text-xs"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {(rule.type === "contains_text" ||
+                        rule.type === "not_contains_text") && (
+                        <div>
+                          <Label className="text-xs">
+                            Text to{" "}
+                            {rule.type === "contains_text"
+                              ? "contain"
+                              : "avoid"}
+                          </Label>
+                          <Input
+                            value={rule.value || ""}
+                            onChange={(e) => {
+                              const updatedRules =
+                                field.validationRules?.map((r) =>
+                                  r.id === rule.id
+                                    ? { ...r, value: e.target.value }
+                                    : r
+                                ) || [];
+                              onUpdate(field.id, {
+                                validationRules: updatedRules,
+                              });
+                            }}
+                            placeholder="Enter text..."
+                            className="h-7 text-xs"
+                          />
+                        </div>
+                      )}
+
+                      {rule.type === "regex_pattern" && (
+                        <div>
+                          <Label className="text-xs">
+                            Regular Expression Pattern
+                          </Label>
+                          <Input
+                            value={rule.pattern || ""}
+                            onChange={(e) => {
+                              const updatedRules =
+                                field.validationRules?.map((r) =>
+                                  r.id === rule.id
+                                    ? { ...r, pattern: e.target.value }
+                                    : r
+                                ) || [];
+                              onUpdate(field.id, {
+                                validationRules: updatedRules,
+                              });
+                            }}
+                            placeholder="^[A-Za-z0-9]+$"
+                            className="h-7 text-xs font-mono"
+                          />
+                        </div>
+                      )}
+
+                      {rule.type === "date_range" && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <Label className="text-xs">From Year</Label>
+                            <Input
+                              type="number"
+                              value={rule.min || new Date().getFullYear()}
+                              onChange={(e) => {
+                                const updatedRules =
+                                  field.validationRules?.map((r) =>
+                                    r.id === rule.id
+                                      ? {
+                                          ...r,
+                                          min:
+                                            parseInt(e.target.value) ||
+                                            new Date().getFullYear(),
+                                        }
+                                      : r
+                                  ) || [];
+                                onUpdate(field.id, {
+                                  validationRules: updatedRules,
+                                });
+                              }}
+                              className="h-7 text-xs"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs">To Year</Label>
+                            <Input
+                              type="number"
+                              value={rule.max || new Date().getFullYear() + 10}
+                              onChange={(e) => {
+                                const updatedRules =
+                                  field.validationRules?.map((r) =>
+                                    r.id === rule.id
+                                      ? {
+                                          ...r,
+                                          max:
+                                            parseInt(e.target.value) ||
+                                            new Date().getFullYear() + 10,
+                                        }
+                                      : r
+                                  ) || [];
+                                onUpdate(field.id, {
+                                  validationRules: updatedRules,
+                                });
+                              }}
+                              className="h-7 text-xs"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Custom Error Message */}
+                      <div className="mt-2">
+                        <Label className="text-xs">Custom Error Message</Label>
+                        <Input
+                          value={rule.message || ""}
+                          onChange={(e) => {
+                            const updatedRules =
+                              field.validationRules?.map((r) =>
+                                r.id === rule.id
+                                  ? { ...r, message: e.target.value }
+                                  : r
+                              ) || [];
+                            onUpdate(field.id, {
+                              validationRules: updatedRules,
+                            });
+                          }}
+                          placeholder="Enter custom error message..."
+                          className="h-7 text-xs"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* Add New Rule Buttons */}
+                <div className="pt-2">
+                  <Label className="text-xs font-medium">
+                    Add Validation Rule
+                  </Label>
+                  <div className="grid gap-2 mt-2">
+                    {(() => {
+                      const getValidationTypesForFieldType = (
+                        fieldType: string
+                      ) => {
+                        switch (fieldType) {
+                          case "text":
+                          case "textarea":
+                            return [
+                              {
+                                value: "text_length",
+                                label: "Text Length",
+                                description: "Set min/max character length",
+                              },
+                              {
+                                value: "contains_text",
+                                label: "Contains Text",
+                                description: "Must contain specific text",
+                              },
+                              {
+                                value: "not_contains_text",
+                                label: "Doesn't contain text",
+                                description: "Must not contain specific text",
+                              },
+                              {
+                                value: "regex_pattern",
+                                label: "Regular Expression",
+                                description: "Match a custom pattern",
+                              },
+                            ];
+                          case "email":
+                            return [
+                              {
+                                value: "email_format",
+                                label: "Email Format",
+                                description: "Valid email address format",
+                              },
+                              {
+                                value: "text_length",
+                                label: "Text Length",
+                                description: "Set min/max character length",
+                              },
+                            ];
+                          case "number":
+                            return [
+                              {
+                                value: "number_range",
+                                label: "Number Range",
+                                description: "Set minimum and maximum values",
+                              },
+                              {
+                                value: "is_number",
+                                label: "Number Only",
+                                description: "Must be a valid number",
+                              },
+                            ];
+                          case "tel":
+                            return [
+                              {
+                                value: "text_length",
+                                label: "Phone Length",
+                                description: "Set min/max digit length",
+                              },
+                              {
+                                value: "regex_pattern",
+                                label: "Phone Pattern",
+                                description: "Match phone number pattern",
+                              },
+                            ];
+                          case "date":
+                            return [
+                              {
+                                value: "date_range",
+                                label: "Date Range",
+                                description: "Set allowed date range",
+                              },
+                            ];
+                          case "select":
+                          case "radio":
+                          case "checkbox":
+                            return [
+                              {
+                                value: "contains_text",
+                                label: "Must select option containing",
+                                description:
+                                  "Selected option must contain specific text",
+                              },
+                            ];
+                          default:
+                            return [];
+                        }
+                      };
+
+                      const availableTypes = getValidationTypesForFieldType(
+                        field.type
+                      );
+
+                      return availableTypes.map((type) => (
+                        <Button
+                          key={type.value}
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            const newRule: ValidationRule = {
+                              id: `validation_${Date.now()}`,
+                              type: type.value as ValidationRule["type"],
+                              message: `Please enter a valid ${field.type}`,
+                            };
+
+                            // Set default values based on type
+                            switch (type.value) {
+                              case "text_length":
+                                newRule.min = 1;
+                                newRule.max = 100;
+                                break;
+                              case "number_range":
+                                newRule.min = 0;
+                                newRule.max = 100;
+                                break;
+                              case "date_range":
+                                newRule.min = new Date().getFullYear();
+                                newRule.max = new Date().getFullYear() + 10;
+                                break;
+                            }
+
+                            const updatedRules = [
+                              ...(field.validationRules || []),
+                              newRule,
+                            ];
+                            onUpdate(field.id, {
+                              validationRules: updatedRules,
+                            });
+                          }}
+                          className="justify-start h-auto p-2 text-xs"
+                          disabled={field.validationRules?.some(
+                            (rule) => rule.type === type.value
+                          )}
+                        >
+                          <div className="text-left">
+                            <div className="font-medium">{type.label}</div>
+                            <div className="text-xs text-muted-foreground">
+                              {type.description}
+                            </div>
+                          </div>
+                        </Button>
+                      ));
+                    })()}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -711,19 +1218,214 @@ function PreviewForm({
   formFields: FormField[];
 }) {
   const [formData, setFormData] = useState<Record<string, unknown>>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const handleInputChange = (fieldId: string, value: unknown) => {
     setFormData((prev) => ({ ...prev, [fieldId]: value }));
+
+    // Real-time validation
+    const field = findFieldInArray(formFields, fieldId);
+    if (field) {
+      const error = validateField(field, value);
+      setFieldErrors((prev) => ({ ...prev, [fieldId]: error }));
+    }
+  };
+
+  // Helper function to find field by ID
+  const findFieldInArray = (
+    fields: FormField[],
+    targetId: string
+  ): FormField | null => {
+    for (const field of fields) {
+      if (field.id === targetId) {
+        return field;
+      }
+      if (field.children) {
+        const found = findFieldInArray(field.children, targetId);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+
+  // Validation evaluation function
+  const validateField = (field: FormField, value: unknown): string => {
+    if (!field.responseValidation || !field.validationRules) {
+      return "";
+    }
+
+    for (const rule of field.validationRules) {
+      const error = validateRule(rule, value);
+      if (error) {
+        return error;
+      }
+    }
+
+    return "";
+  };
+
+  // Individual rule validation
+  const validateRule = (rule: ValidationRule, value: unknown): string => {
+    const stringValue = String(value || "");
+    const numValue = parseFloat(stringValue);
+
+    switch (rule.type) {
+      case "text_length": {
+        if (rule.min !== undefined && stringValue.length < rule.min) {
+          return rule.message || `Minimum ${rule.min} characters required`;
+        }
+        if (rule.max !== undefined && stringValue.length > rule.max) {
+          return rule.message || `Maximum ${rule.max} characters allowed`;
+        }
+        break;
+      }
+      case "number_range": {
+        if (isNaN(numValue)) {
+          return rule.message || "Please enter a valid number";
+        }
+        if (rule.min !== undefined && numValue < rule.min) {
+          return rule.message || `Minimum value is ${rule.min}`;
+        }
+        if (rule.max !== undefined && numValue > rule.max) {
+          return rule.message || `Maximum value is ${rule.max}`;
+        }
+        break;
+      }
+      case "email_format": {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (stringValue && !emailRegex.test(stringValue)) {
+          return rule.message || "Please enter a valid email address";
+        }
+        break;
+      }
+      case "contains_text": {
+        if (
+          rule.value &&
+          stringValue &&
+          !stringValue.toLowerCase().includes(rule.value.toLowerCase())
+        ) {
+          return rule.message || `Must contain "${rule.value}"`;
+        }
+        break;
+      }
+      case "not_contains_text": {
+        if (
+          rule.value &&
+          stringValue &&
+          stringValue.toLowerCase().includes(rule.value.toLowerCase())
+        ) {
+          return rule.message || `Must not contain "${rule.value}"`;
+        }
+        break;
+      }
+      case "regex_pattern": {
+        if (rule.pattern && stringValue) {
+          try {
+            const regex = new RegExp(rule.pattern);
+            if (!regex.test(stringValue)) {
+              return rule.message || "Invalid format";
+            }
+          } catch {
+            return "Invalid pattern";
+          }
+        }
+        break;
+      }
+      case "date_range": {
+        if (stringValue) {
+          const date = new Date(stringValue);
+          const year = date.getFullYear();
+          if (rule.min !== undefined && year < rule.min) {
+            return rule.message || `Year must be ${rule.min} or later`;
+          }
+          if (rule.max !== undefined && year > rule.max) {
+            return rule.message || `Year must be ${rule.max} or earlier`;
+          }
+        }
+        break;
+      }
+      case "is_number": {
+        if (stringValue && isNaN(numValue)) {
+          return rule.message || "Please enter a valid number";
+        }
+        break;
+      }
+    }
+
+    return "";
+  };
+
+  // Validate all fields and collect errors
+  const validateAllFields = (fields: FormField[]): Record<string, string> => {
+    const errors: Record<string, string> = {};
+
+    const validateFieldsRecursive = (fieldsToValidate: FormField[]) => {
+      fieldsToValidate.forEach((field) => {
+        if (field.type === "section") {
+          if (field.children) {
+            validateFieldsRecursive(field.children);
+          }
+        } else {
+          const fieldValue = formData[field.id];
+          const error = validateField(field, fieldValue);
+          if (error) {
+            errors[field.id] = error;
+          }
+
+          // Check required fields
+          if (
+            field.required &&
+            (!fieldValue ||
+              (Array.isArray(fieldValue) && fieldValue.length === 0))
+          ) {
+            errors[field.id] = `${field.label} is required`;
+          }
+        }
+      });
+    };
+
+    validateFieldsRecursive(fields);
+    return errors;
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    alert("Form submitted! Check console for data.");
+
+    // Validate all fields
+    const errors = validateAllFields(formFields);
+    setFieldErrors(errors);
+
+    if (Object.keys(errors).length === 0) {
+      console.log("Form submitted:", formData);
+      alert("Form submitted successfully! Check console for data.");
+    } else {
+      alert(
+        `Please fix ${
+          Object.keys(errors).length
+        } validation error(s) before submitting.`
+      );
+    }
+  };
+
+  const handleBlur = (fieldId: string, value: unknown) => {
+    const field = findFieldInArray(formFields, fieldId);
+    if (field) {
+      // Check required validation on blur
+      let error = validateField(field, value);
+      if (
+        !error &&
+        field.required &&
+        (!value || (Array.isArray(value) && value.length === 0))
+      ) {
+        error = `${field.label} is required`;
+      }
+      setFieldErrors((prev) => ({ ...prev, [fieldId]: error }));
+    }
   };
 
   const renderPreviewField = (field: FormField): React.ReactNode => {
     const value = (formData[field.id] as string) || "";
+    const hasError = !!fieldErrors[field.id];
 
     switch (field.type) {
       case "text":
@@ -736,7 +1438,11 @@ function PreviewForm({
             placeholder={field.placeholder}
             value={value}
             onChange={(e) => handleInputChange(field.id, e.target.value)}
+            onBlur={(e) => handleBlur(field.id, e.target.value)}
             required={field.required}
+            className={
+              hasError ? "border-red-500 focus-visible:ring-red-500" : ""
+            }
           />
         );
       case "textarea":
@@ -745,18 +1451,27 @@ function PreviewForm({
             placeholder={field.placeholder}
             value={value}
             onChange={(e) => handleInputChange(field.id, e.target.value)}
+            onBlur={(e) => handleBlur(field.id, e.target.value)}
             required={field.required}
             rows={3}
+            className={
+              hasError ? "border-red-500 focus-visible:ring-red-500" : ""
+            }
           />
         );
       case "select":
         return (
           <Select
             value={value}
-            onValueChange={(val) => handleInputChange(field.id, val)}
+            onValueChange={(val) => {
+              handleInputChange(field.id, val);
+              handleBlur(field.id, val);
+            }}
             required={field.required}
           >
-            <SelectTrigger>
+            <SelectTrigger
+              className={hasError ? "border-red-500 focus:ring-red-500" : ""}
+            >
               <SelectValue
                 placeholder={field.placeholder || "Select an option"}
               />
@@ -790,18 +1505,18 @@ function PreviewForm({
                     onCheckedChange={(checked) => {
                       const currentValues = Array.isArray(value) ? value : [];
                       const optionVal = option.toLowerCase();
+                      let newValues;
 
                       if (checked) {
-                        handleInputChange(field.id, [
-                          ...currentValues,
-                          optionVal,
-                        ]);
+                        newValues = [...currentValues, optionVal];
                       } else {
-                        handleInputChange(
-                          field.id,
-                          currentValues.filter((v) => v !== optionVal)
+                        newValues = currentValues.filter(
+                          (v) => v !== optionVal
                         );
                       }
+
+                      handleInputChange(field.id, newValues);
+                      handleBlur(field.id, newValues);
                     }}
                   />
                   <Label htmlFor={`${field.id}_option_${index}`}>
@@ -816,7 +1531,10 @@ function PreviewForm({
         return (
           <RadioGroup
             value={value}
-            onValueChange={(val) => handleInputChange(field.id, val)}
+            onValueChange={(val) => {
+              handleInputChange(field.id, val);
+              handleBlur(field.id, val);
+            }}
             required={field.required}
             className={
               field.layout === "vertical" ? "" : "flex flex-wrap gap-4"
@@ -839,7 +1557,11 @@ function PreviewForm({
             type="date"
             value={value}
             onChange={(e) => handleInputChange(field.id, e.target.value)}
+            onBlur={(e) => handleBlur(field.id, e.target.value)}
             required={field.required}
+            className={
+              hasError ? "border-red-500 focus-visible:ring-red-500" : ""
+            }
           />
         );
       case "switch":
@@ -847,9 +1569,10 @@ function PreviewForm({
           <div className="flex items-center space-x-2">
             <Switch
               checked={Boolean(formData[field.id])}
-              onCheckedChange={(checked) =>
-                handleInputChange(field.id, checked)
-              }
+              onCheckedChange={(checked) => {
+                handleInputChange(field.id, checked);
+                handleBlur(field.id, checked);
+              }}
             />
             <Label>{field.label}</Label>
           </div>
@@ -899,6 +1622,13 @@ function PreviewForm({
             )}
           </div>
           {renderPreviewField(field)}
+          {/* Display validation errors */}
+          {fieldErrors[field.id] && (
+            <div className="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-1">
+              <X className="w-4 h-4" />
+              {fieldErrors[field.id]}
+            </div>
+          )}
         </div>
       );
     });
