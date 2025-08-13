@@ -608,36 +608,6 @@ function DraggableField({
         <Separator />
         {renderField()}
         <Separator />
-        <div className="flex items-center justify-end gap-2">
-          <Label htmlFor={`${field.id}_required`} className="text-sm">
-            Required
-          </Label>
-          <Switch
-            id={`${field.id}_required`}
-            checked={!!field.required}
-            onCheckedChange={(checked) =>
-              onUpdate(field.id, { required: checked as boolean })
-            }
-          />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="lg">
-                <EllipsisVertical className="w-3 h-3" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuCheckboxItem
-                checked={!!field.responseValidation}
-                onCheckedChange={(checked) =>
-                  onUpdate(field.id, { responseValidation: checked })
-                }
-              >
-                Response Validation
-              </DropdownMenuCheckboxItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-
         {/* Inline Response Validation UI */}
         {field.responseValidation && (
           <div className="mt-4 p-4 border rounded-lg">
@@ -1122,6 +1092,35 @@ function DraggableField({
             </div>
           </div>
         )}
+        <div className="flex items-center justify-end gap-2">
+          <Label htmlFor={`${field.id}_required`} className="text-sm">
+            Required
+          </Label>
+          <Switch
+            id={`${field.id}_required`}
+            checked={!!field.required}
+            onCheckedChange={(checked) =>
+              onUpdate(field.id, { required: checked as boolean })
+            }
+          />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="lg">
+                <EllipsisVertical className="w-3 h-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuCheckboxItem
+                checked={!!field.responseValidation}
+                onCheckedChange={(checked) =>
+                  onUpdate(field.id, { responseValidation: checked })
+                }
+              >
+                Response Validation
+              </DropdownMenuCheckboxItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     </div>
   );
