@@ -29,6 +29,8 @@ import SurveyCreatePage from "./pages/admin/surveys/SurveyCreatePage.tsx";
 import BuildingInsert from "./pages/infrastructure/pages/BuildingInsert.tsx";
 import BuildingConditionInsert from "./pages/infrastructure/pages/BuidingConditionInsert.tsx";
 import SchoolInfrastructure from "./pages/infrastructure/pages/SchoolInfrastructure.tsx";
+import FormDataTeacher from "./pages/general/FormDataTeacher.tsx";
+
 
 function App() {
   const { themeConfig, antdLocale } = useAppSettings();
@@ -57,6 +59,10 @@ function App() {
                   <Route
                     path="student_information"
                     element={<StudentInformationPage />}
+                  />
+                  <Route
+                    path="form_data_teacher"
+                    element={<FormDataTeacher/>}
                   />
                   {/* Infrastructure Routes */}
                   <Route path="buildinginfo" element={<BuildingInsert />} />

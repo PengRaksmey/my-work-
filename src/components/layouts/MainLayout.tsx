@@ -96,6 +96,13 @@ const getMenuItems = (
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },
+        {
+          key: "form_data_teacher",
+          label: t("menu.form_data_teacher"),
+          icon: <FormOutlined style={{ fontSize: `${largeFontSize}px` }} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
       ],
     },
     {
