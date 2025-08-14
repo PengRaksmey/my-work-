@@ -1,108 +1,49 @@
-import React, { useEffect } from "react";
-import { Modal, Form, Switch } from "antd";
+import React from "react";
+import { Modal, Form, Select } from "antd";
+import type { Edit } from "lucide-react";
 
-interface InfraItem {
-  id: number;
-  school_id: number;
-  infra_id: number;
-  status: boolean;
-  process: boolean;
-  created_at: string;
-  updated_at: string;
-}
+const { Option } = Select;
 
-interface EditInfraModalProps {
-  visible: boolean;
-  record: InfraItem | null;
-  saving: boolean;
+interface InfraEditModalProps {
+  open: boolean;
   onCancel: () => void;
-  onOk: (values: { status: boolean; process: boolean }) => Promise<void>;
+  onOk: (values: { status: boolean; process: boolean }) => void;
+  initialValues: { status: boolean; process: boolean };
 }
 
-const EditInfraModal: React.FC<EditInfraModalProps> = ({
-  visible,
-  record,
-  saving,
+const EditInfraModal: React.FC<InfraEditModalProps> = ({
+  open,
   onCancel,
   onOk,
+  initialValues,
 }) => {
   const [form] = Form.useForm();
-  const statusValue = Form.useWatch("status", form);
 
-  useEffect(() => {
-    if (!record || !visible) return;
-
-    if (record.infra_id === 10) {
-      form.setFieldsValue({ process: statusValue === true });
-    } else if (statusValue === false) {
-      form.setFieldsValue({ process: false });
-    }
-  }, [statusValue, record, form, visible]);
-
-  useEffect(() => {
-    if (!visible) {
-      form.resetFields();
-      return;
-    }
-
-    if (record) {
-      form.setFieldsValue({
-        status: record.status,
-        process: record.process,
-      });
-    }
-  }, [record, visible, form]);
+  React.useEffect(() => {
+    form.setFieldsValue(initialValues);
+  }, [initialValues, form]);
 
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
-      await onOk(values);
-    } catch (error) {
-      // Validation errors are handled by Ant Design
-    }
-  };
-
-  const handleCancel = () => {
-    form.resetFields();
-    onCancel();
+      onOk(values);
+    } catch {}
   };
 
   return (
-    <Modal
-      title="កែប្រែស្ថានភាព"
-      open={visible}
-      onOk={handleOk}
-      onCancel={handleCancel}
-      okText="រក្សាទុក"
-      cancelText="បោះបង់"
-      confirmLoading={saving}
-      destroyOnClose
-    >
-      <Form layout="vertical" form={form}>
-        <Form.Item
-          name="status"
-          label="ស្ថានភាព (មាន/គ្មាន)"
-          valuePropName="checked"
-          rules={[{ required: true, message: "សូមជ្រើសរើសស្ថានភាព" }]}
-        >
-          <Switch
-            checkedChildren="មាន"
-            unCheckedChildren="គ្មាន"
-            aria-label="ស្ថានភាព (មាន/គ្មាន)"
-          />
+    <Modal title="កែប្រែស្ថានភាពសំណង់" open={open} onCancel={onCancel} onOk={handleOk}>
+      <Form form={form} layout="vertical">
+        <Form.Item label="ស្ថានភាព (មាន/គ្មាន)" name="status">
+          <Select>
+            <Option value={true}>មាន</Option>
+            <Option value={false}>គ្មាន</Option>
+          </Select>
         </Form.Item>
-        <Form.Item
-          name="process"
-          label="ដំណើរការ"
-          valuePropName="checked"
-          rules={[{ required: true, message: "សូមជ្រើសរើសស្ថានភាពដំណើរការ" }]}
-        >
-          <Switch
-            checkedChildren="ដំណើរការ"
-            unCheckedChildren="មិនដំណើរការ"
-            disabled={record?.infra_id === 10 || statusValue === false}
-            aria-label="ដំណើរការ"
-          />
+        <Form.Item label="ដំណើរការ" name="process">
+          <Select>
+            <Option value={true}>ដំណើរការ</Option>
+            <Option value={false}>មិនដំណើរការទេ</Option>
+          </Select>
         </Form.Item>
       </Form>
     </Modal>

@@ -1,91 +1,65 @@
 import React from "react";
-import { Button, notification } from "antd";
+import { Button, message } from "antd";
 
-interface Column {
-  title?: string;
-  dataIndex: string | string[];
-  key: string;
-  render?: (value: any, record: any) => any;
-}
+import { infrastructureItemsData } from "./InfrastructureItemRow";
 
 interface ExportCSVButtonProps {
-  data: any[];
-  columns: Column[];
-  fileName?: string;
+  data: {
+    id: number;
+    school?: { name: string };
+    infra_id: number;
+    status: boolean;
+    process: boolean;
+    created_at: string;
+    updated_at: string;
+  }[];
+  
 }
 
-const ExportCSVButton: React.FC<ExportCSVButtonProps> = ({
-  data,
-  columns,
-  fileName = "export.csv",
-}) => {
+const infraIdToLabelMap: Record<number, string> = {};
+infrastructureItemsData.forEach(item => { infraIdToLabelMap[item.id] = item.label; });
+
+const ExportCSVButton: React.FC<ExportCSVButtonProps> = ({ data }) => {
   const exportToCSV = () => {
     if (!data.length) {
-      notification.warning({
-        message: "គ្មានទិន្នន័យសម្រាប់បញ្ជូនចេញ",
-      });
+      message.warning("គ្មានទិន្នន័យសម្រាប់នាំចេញ");
       return;
     }
 
-    const getValueFromPath = (obj: any, path: string | string[]): any => {
-      if (!obj) return "";
-      if (Array.isArray(path)) {
-        return path.reduce((current, key) => (current ? current[key] : undefined), obj) || "";
-      }
-      return obj[path] || "";
-    };
+    const header = [
+      "លេខរៀង",
+      "ឈ្មោះសាលា",
+      "លេខសម្គាល់សំណង់",
+      "ស្ថានភាព (មាន/គ្មាន)",
+      "ដំណើរការ",
+      "បង្កើតនៅ",
+      "បានកែប្រែចុងក្រោយ",
+    ];
 
-    const header = columns.map((col) =>
-      `"${(col.title || col.key).replace(/"/g, '""')}"`
-    );
+    const rows = data.map((item, index) => [
+      index + 1,
+      item.school?.name || "មិនមាន",
+      infraIdToLabelMap[item.infra_id] || "មិនមានព័ត៌មាន",
+      item.status ? "មាន" : "គ្មាន",
+      item.process ? "ដំណើរការ" : "មិនដំណើរការទេ",
+      item.created_at ? new Date(item.created_at).toLocaleDateString("km-KH") : "មិនមាន",
+      item.updated_at ? new Date(item.updated_at).toLocaleDateString("km-KH") : "មិនមាន",
+    ]);
 
-    const rows = data.map((row) =>
-      columns.map((col) => {
-        let cell = getValueFromPath(row, col.dataIndex);
-        if (col.render) {
-          try {
-            cell = col.render(cell, row);
-          } catch (error) {
-            console.warn(`Render error for column ${col.key}:`, error);
-            cell = "";
-          }
-        }
-        if (cell === undefined || cell === null) {
-          cell = "";
-        }
-        return `"${String(cell).replace(/"/g, '""')}"`;
-      })
-    );
+    const csvContent = [header, ...rows].map(r => r.map(v => `"${v}"`).join(",")).join("\n");
 
-    const csvContent = [header, ...rows].map((row) => row.join(",")).join("\n");
-
-    const BOM = "\uFEFF";
-    const csvWithBOM = BOM + csvContent;
-
-    try {
-      const blob = new Blob([csvWithBOM], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      notification.error({
-        message: "បរាជ័យក្នុងការបញ្ជូនចេញ",
-        description: "មានបញ្ហាក្នុងការបង្កើតឯកសារ CSV",
-      });
-      console.error("CSV export error:", error);
-    }
+    const BOM = "\uFEFF"; // UTF-8 BOM for Khmer
+    const blob = new Blob([BOM + csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "school_infrastructure.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
-  return (
-    <Button onClick={exportToCSV} type="primary">
-      Export CSV
-    </Button>
-  );
+  return <Button onClick={exportToCSV}>Export CSV</Button>;
 };
 
 export default ExportCSVButton;
