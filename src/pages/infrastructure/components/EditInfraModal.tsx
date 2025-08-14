@@ -1,6 +1,5 @@
 import React from "react";
 import { Modal, Form, Select } from "antd";
-import type { Edit } from "lucide-react";
 
 const { Option } = Select;
 
