@@ -81,18 +81,18 @@ const getMenuItems = (
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },
-        {
-          key: "student_information",
-          label: t("menu.student_information"),
-          icon: <GraduationCap size={largeFontSize} />,
-          className: "font-normal",
-          style: { fontSize: `${largeFontSize}px` },
-        },
-
+        
         {
           key: "teacher_information",
           label: t("menu.teacher_information"),
           icon: <Users size={largeFontSize} />,
+          className: "font-normal",
+          style: { fontSize: `${largeFontSize}px` },
+        },
+        {
+          key: "student_information",
+          label: t("menu.student_information"),
+          icon: <GraduationCap size={largeFontSize} />,
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },
