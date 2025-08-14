@@ -11,9 +11,9 @@ import {
   Space,
 } from "antd";
 import { getInfrastructure, updateInfrastructure } from "@/api/infrastructure";
-
 // Assuming infrastructureItemsData is imported and looks like this:
-import { infrastructureItemsData } from "./SchoolInfrastructure";
+import { infrastructureItemsData } from "../components/InfrastructureItemRow";
+
 
 const { Title } = Typography;
 const { Search } = Input;
