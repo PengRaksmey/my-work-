@@ -282,20 +282,26 @@ const FormSchoolInfra: React.FC = () => {
         onOk={handleModalOk}
       >
         <Form form={form} layout="vertical">
-          <Form.Item
-            label="ស្ថានភាព (មាន/គ្មាន)"
-            name="status"
-            valuePropName="checked"
-          >
-            <Switch />
-          </Form.Item>
-          <Form.Item
-            label="ដំណើរការ"
-            name="process"
-            valuePropName="checked"
-          >
-            <Switch />
-          </Form.Item>
+              <Form.Item
+                label="ស្ថានភាព (មាន/គ្មាន)"
+                name="status"
+                valuePropName="checked"
+              >
+                <Switch
+                  onChange={(checked) => {
+                    if (!checked) {
+                      form.setFieldsValue({ process: false });
+                    }
+                  }}
+                />
+              </Form.Item>
+              <Form.Item
+                label="ដំណើរការ"
+                name="process"
+                valuePropName="checked"
+              >
+                <Switch />
+              </Form.Item>
         </Form>
       </Modal>
     </>

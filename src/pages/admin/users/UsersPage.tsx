@@ -207,6 +207,8 @@ const UsersPage = () => {
         roles: response.data.roles,
         loading: false,
       }));
+      console.log("Roles from API:", response.data.roles);
+
     } catch (err: any) {
       if (err.message) {
         setGlobalError(err.message);
