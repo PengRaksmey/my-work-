@@ -1,73 +1,33 @@
 import React, { useState } from "react";
 import { useAppSettings } from "../../../contexts/useAppSettings";
-import InfrastructureItemRow from "../components/InfrastructureItemRow";
-import ButtonsPanel from "../components/ButtonsPanel";
+import InfrastructureItemRow, { infrastructureItemsData } from "../components/InfrastructureItemRow";
+import ButtonsPanel  from "../components/ButtonsPanel";
 import axios from "axios";
-import {
-  Typography,
-  Alert,
-  Card,
-  notification,
-  Divider,
-  Space,
-  Layout,
- 
-} from "antd";
+import { Typography, Alert, Card, notification, Divider, Space, Layout } from "antd";
+
 
 const { Title } = Typography;
 const { Content, Header } = Layout;
-
-interface InfrastructureItem {
-  id: number;
-  label: string;
-  hasStatus: boolean;
-}
-
-interface FormItemData {
-  availability?: number;
-  status?: number;
-}
-
-export const infrastructureItemsData: InfrastructureItem[] = [
-  { id: 1, label: "បន្ទប់ពិសោធន៍", hasStatus: true },
-  { id: 2, label: "បណ្ណាល័យ", hasStatus: true },
-  { id: 3, label: "បន្ទប់ប្រឹក្សាគរុកោសល្យ", hasStatus: true },
-  { id: 4, label: "បន្ទប់កុំព្យូទ័រ", hasStatus: true },
-  { id: 5, label: "រោងជាង", hasStatus: true },
-  { id: 6, label: "ទីលានកីឡា", hasStatus: true },
-  { id: 7, label: "សួនបំណិនជីវិត", hasStatus: true },
-  { id: 8, label: "កន្លែងកុមារលេង", hasStatus: true },
-  { id: 9, label: "បន្ទប់សុខភាព", hasStatus: true },
-  { id: 10, label: "របង-ខ្លោងទ្វារ", hasStatus: false },
-  { id: 11, label: "បង្គន់អនាម័យ", hasStatus: true },
-  { id: 12, label: "កន្លែងលាងដៃ", hasStatus: true },
-  { id: 13, label: "បណ្តាញអគ្គិសនី", hasStatus: true },
-  { id: 14, label: "បណ្តាញអ៊ីនធើណេត", hasStatus: true },
-  { id: 15, label: "អាហារដ្ឋាន", hasStatus: true },
-];
 
 const SchoolInfrastructure: React.FC = () => {
   const { resolvedTheme } = useAppSettings();
   const darkMode = resolvedTheme === "dark";
 
   const initializeFormData = () => {
-    const initialData: Record<number, FormItemData> = {};
+    const initialData: Record<number, { availability?: number; status?: number }> = {};
     infrastructureItemsData.forEach((item) => {
       initialData[item.id] = { availability: undefined, status: undefined };
     });
     return initialData;
   };
 
-  const [formData, setFormData] = useState<Record<number, FormItemData>>(initializeFormData());
+  const [formData, setFormData] = useState(initializeFormData());
   const [isTouched, setIsTouched] = useState(false);
   const [errors, setErrors] = useState<Record<number, { availability?: boolean; status?: boolean }>>({});
 
-  const handleChange = (id: number, field: keyof FormItemData, value: number) => {
+  const handleChange = (id: number, field: "availability" | "status", value: number) => {
     setIsTouched(true);
-    setErrors((prev) => {
-      if (!prev[id]) return prev;
-      return { ...prev, [id]: { ...prev[id], [field]: false } };
-    });
+    setErrors((prev) => ({ ...prev, [id]: { ...prev[id], [field]: false } }));
 
     setFormData((prev) => {
       const newItem = { ...(prev[id] || {}), [field]: value };
@@ -95,14 +55,13 @@ const SchoolInfrastructure: React.FC = () => {
     return isValid;
   };
 
-  const isFormComplete = () => {
-    return infrastructureItemsData.every((item) => {
+  const isFormComplete = () =>
+    infrastructureItemsData.every((item) => {
       const data = formData[item.id];
       if (!data || data.availability === undefined) return false;
       if (item.hasStatus && data.availability === 1 && data.status === undefined) return false;
       return true;
     });
-  };
 
   const handleReset = () => {
     setFormData(initializeFormData());
@@ -110,16 +69,11 @@ const SchoolInfrastructure: React.FC = () => {
     setErrors({});
   };
 
-  const getDataForExport = () => {
-    return infrastructureItemsData.map((item) => {
+  const getDataForExport = () =>
+    infrastructureItemsData.map((item) => {
       const data = formData[item.id] || {};
-      return {
-        infra_id: item.id,
-        status: data.availability === 1,
-        process: data.status === 1,
-      };
+      return { infra_id: item.id, status: data.availability === 1, process: data.status === 1 };
     });
-  };
 
   const handleSubmit = async () => {
     if (!validateForm()) {
@@ -168,19 +122,14 @@ const SchoolInfrastructure: React.FC = () => {
         <Title level={3} style={{ color: darkMode ? "#fff" : undefined, margin: 0 }}>
           របាយការណ៍ហេដ្ឋារចនាសម្ព័ន្ធសាលារៀន
         </Title>
-       
-         
       </Header>
-      <Content style={{ fontFamily: "'Kantumruy Pro', sans-serif" }}>
-        <div className=" mx-auto">
-          <Card bordered style={{ background: darkMode ? "#1e293b" : "#fff" }}>
-          
 
+      <Content style={{ fontFamily: "'Kantumruy Pro', sans-serif" }}>
+        <div className="mx-auto">
+          <Card bordered style={{ background: darkMode ? "#1e293b" : "#fff" }}>
             {!isTouched && (
               <Alert
                 message="សូមជ្រើសរើសទិន្នន័យសម្រាប់បំពេញ របាយការណ៍ហេដ្ឋារចនាសម្ព័ន្ធសាលារៀន"
-                
-             
                 type="warning"
                 showIcon
                 className="mb-6"

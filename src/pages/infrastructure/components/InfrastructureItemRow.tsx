@@ -1,204 +1,93 @@
 import React from "react";
+import { Row, Col, Typography, Radio } from "antd";
+import type { ThemeMode } from "../../../contexts/AppSettingsContext";
 
-interface InfrastructureItem {
-  id: number;
-  label: string;
-  hasStatus: boolean;
+export interface InfrastructureItem {
+	id: number;
+	label: string;
+	hasStatus: boolean;
 }
 
-interface FormItemData {
-  availability?: number;
-  status?: number;
+export const infrastructureItemsData: InfrastructureItem[] = [
+	{ id: 1, label: "បន្ទប់ពិសោធន៍", hasStatus: true },
+	{ id: 2, label: "បណ្ណាល័យ", hasStatus: true },
+	{ id: 3, label: "បន្ទប់ប្រឹក្សាគរុកោសល្យ", hasStatus: true },
+	{ id: 4, label: "បន្ទប់កុំព្យូទ័រ", hasStatus: true },
+	{ id: 5, label: "រោងជាង", hasStatus: true },
+	{ id: 6, label: "ទីលានកីឡា", hasStatus: true },
+	{ id: 7, label: "សួនបំណិនជីវិត", hasStatus: true },
+	{ id: 8, label: "កន្លែងកុមារលេង", hasStatus: true },
+	{ id: 9, label: "បន្ទប់សុខភាព", hasStatus: true },
+	{ id: 10, label: "របង-ខ្លោងទ្វារ", hasStatus: false },
+	{ id: 11, label: "បង្គន់អនាម័យ", hasStatus: true },
+	{ id: 12, label: "កន្លែងលាងដៃ", hasStatus: true },
+	{ id: 13, label: "បណ្តាញអគ្គិសនី", hasStatus: true },
+	{ id: 14, label: "បណ្តាញអ៊ីនធើណេត", hasStatus: true },
+	{ id: 15, label: "អាហារដ្ឋាន", hasStatus: true },
+];
+
+interface InfrastructureItemRowProps {
+	item: InfrastructureItem;
+	formData: Record<number, { availability?: number; status?: number }>;
+	handleChange: (id: number, field: "availability" | "status", value: number) => void;
+	resolvedTheme: ThemeMode;
+	errors: Record<number, { availability?: boolean; status?: boolean }>;
 }
 
-interface Props {
-  item: InfrastructureItem;
-  formData: Record<number, FormItemData>;
-  handleChange: (id: number, field: keyof FormItemData, value: number) => void;
-  resolvedTheme: string;
-  errors: Record<number, { availability?: boolean; status?: boolean }>;
-}
-
-const getLabelColor = (darkMode: boolean, disabled = false) => {
-  if (disabled) return "text-gray-400";
-  return darkMode ? "text-white" : "text-gray-700";
-};
-
-const InfrastructureItemRow: React.FC<Props> = ({
-  item,
-  formData,
-  handleChange,
-  resolvedTheme,
-  errors,
+const InfrastructureItemRow: React.FC<InfrastructureItemRowProps> = ({
+	item,
+	formData,
+	handleChange,
+	resolvedTheme,
+	errors,
 }) => {
-  const { id, label, hasStatus } = item;
-  const darkMode = resolvedTheme === "dark";
+	const data = formData[item.id] || {};
+	const isDark = resolvedTheme === "dark";
+	const hasAvailabilityError = errors[item.id]?.availability;
+	const hasStatusError = errors[item.id]?.status;
 
-  const itemData = formData[id] || { availability: undefined, status: undefined };
-
-  const isAvailable = itemData.availability === 1;
-  const isNotAvailable = itemData.availability === 0;
-  const isStatusDisabled = itemData.availability !== 1;
-
-  const availabilityError = errors[id]?.availability;
-  const statusError = errors[id]?.status;
-
-  return (
-    <div
-      className={`grid grid-cols-1 md:grid-cols-3 gap-4 w-full items-start p-4 rounded-lg transition-all border ${
-        darkMode
-          ? "bg-slate-800 border-slate-600 hover:bg-slate-700"
-          : "bg-white border-gray-200 hover:bg-gray-50"
-      }`}
-    >
-      {/* Label */}
-      <label
-        htmlFor={`${id}_availability`}
-        className={`font-semibold text-lg ${darkMode ? "text-white" : "text-gray-800"}`}
-      >
-        {label}
-      </label>
-
-      {/* Availability Section */}
-      <div
-        className={`flex flex-wrap items-center gap-2 sm:gap-4 ${
-          availabilityError ? "border border-red-500 rounded-md p-2" : ""
-        }`}
-        role="radiogroup"
-        aria-labelledby={`${id}_availability_label`}
-        aria-invalid={availabilityError ? "true" : undefined}
-        id={`${id}_availability`}
-      >
-        <span
-          id={`${id}_availability_label`}
-          className={`font-medium select-none ${getLabelColor(darkMode)}`}
-        >
-          វត្តមាន៖
-        </span>
-
-        <div className="flex items-center gap-1">
-          <input
-            type="radio"
-            id={`${id}_have`}
-            name={`${id}_availability`}
-            value="1"
-            checked={isAvailable}
-            onChange={(e) =>
-              handleChange(id, "availability", parseInt(e.target.value))
-            }
-            className="form-radio h-5 w-5 text-blue-600"
-          />
-          <label
-            htmlFor={`${id}_have`}
-            className={darkMode ? "text-white" : "text-gray-900"}
-          >
-            មាន
-          </label>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <input
-            type="radio"
-            id={`${id}_none`}
-            name={`${id}_availability`}
-            value="0"
-            checked={isNotAvailable}
-            onChange={(e) =>
-              handleChange(id, "availability", parseInt(e.target.value))
-            }
-            className="form-radio h-5 w-5 text-blue-600"
-          />
-          <label
-            htmlFor={`${id}_none`}
-            className={darkMode ? "text-white" : "text-gray-900"}
-          >
-            គ្មាន
-          </label>
-        </div>
-      </div>
-
-      {/* Status Section (if applicable) */}
-      {hasStatus && (
-        <div
-          className={`flex flex-wrap items-center gap-2 sm:gap-4 ${
-            statusError ? "border border-red-500 rounded-md p-2" : ""
-          }`}
-          role="radiogroup"
-          aria-labelledby={`${id}_status_label`}
-          aria-invalid={statusError ? "true" : undefined}
-          id={`${id}_status`}
-        >
-          <span
-            id={`${id}_status_label`}
-            className={`font-medium select-none ${getLabelColor(
-              darkMode,
-              isStatusDisabled
-            )}`}
-          >
-            ស្ថានភាព៖
-          </span>
-
-          <div className="flex items-center gap-1">
-            <input
-              type="radio"
-              id={`${id}_functional`}
-              name={`${id}_status`}
-              value="1"
-              checked={itemData.status === 1}
-              onChange={(e) =>
-                handleChange(id, "status", parseInt(e.target.value))
-              }
-              disabled={isStatusDisabled}
-              className={`form-radio h-5 w-5 text-green-600 ${
-                isStatusDisabled ? "cursor-not-allowed bg-gray-200" : ""
-              }`}
-            />
-            <label
-              htmlFor={`${id}_functional`}
-              className={
-                isStatusDisabled
-                  ? "text-gray-400"
-                  : darkMode
-                  ? "text-white"
-                  : "text-gray-900"
-              }
-            >
-              ដំណើរការ
-            </label>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <input
-              type="radio"
-              id={`${id}_broken`}
-              name={`${id}_status`}
-              value="0"
-              checked={itemData.status === 0}
-              onChange={(e) =>
-                handleChange(id, "status", parseInt(e.target.value))
-              }
-              disabled={isStatusDisabled}
-              className={`form-radio h-5 w-5 text-red-600 ${
-                isStatusDisabled ? "cursor-not-allowed bg-gray-200" : ""
-              }`}
-            />
-            <label
-              htmlFor={`${id}_broken`}
-              className={
-                isStatusDisabled
-                  ? "text-gray-400"
-                  : darkMode
-                  ? "text-white"
-                  : "text-gray-900"
-              }
-            >
-              មិនដំណើរការ
-            </label>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+	return (
+		<Row align="middle" gutter={[16, 8]} style={{ padding: "8px 0" }}>
+			<Col xs={24} sm={12} md={12} lg={10} xl={8}>
+				<Typography.Text style={{ color: isDark ? "#e2e8f0" : undefined }}>
+					{item.label}
+				</Typography.Text>
+			</Col>
+			<Col xs={24} sm={12} md={12} lg={8} xl={8}>
+				<div>
+					<Typography.Text style={{ marginRight: 8 }}>មាន/គ្មាន:</Typography.Text>
+					<Radio.Group
+						value={data.availability}
+						onChange={(e) => handleChange(item.id, "availability", e.target.value)}
+					>
+						<Radio value={1}>មាន</Radio>
+						<Radio value={0}>គ្មាន</Radio>
+					</Radio.Group>
+					{hasAvailabilityError && (
+						<div style={{ color: "#ff4d4f", fontSize: 12 }}>សូមជ្រើសរើស</div>
+					)}
+				</div>
+			</Col>
+			<Col xs={24} sm={24} md={24} lg={6} xl={8}>
+				{item.hasStatus && (
+					<div>
+						<Typography.Text style={{ marginRight: 8 }}>ដំណើរការ:</Typography.Text>
+						<Radio.Group
+							value={data.status}
+							onChange={(e) => handleChange(item.id, "status", e.target.value)}
+							disabled={data.availability !== 1}
+						>
+							<Radio value={1}>ដំណើរការ</Radio>
+							<Radio value={0}>មិនដំណើរការ</Radio>
+						</Radio.Group>
+						{hasStatusError && (
+							<div style={{ color: "#ff4d4f", fontSize: 12 }}>សូមជ្រើសរើស</div>
+						)}
+					</div>
+				)}
+			</Col>
+		</Row>
+	);
 };
 
 export default InfrastructureItemRow;
