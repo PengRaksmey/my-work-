@@ -1,207 +1,192 @@
-import React from "react";
-import {
-  Form,
-  InputNumber,
-  Button,
-  Typography,
-  Alert,
-  Row,
-  Col,
-} from "antd";
+import React, { useEffect, useState } from "react";
+import { Form } from "antd";
 import { useAppSettings } from "../../contexts/useAppSettings";
-
-const { Title } = Typography;
+import StatusAlert from "./components/StatusAlert";
+import SectionHeader from "./components/SectionHeader";
+import StaffFieldPair from "./components/StaffFieldPair";
+import LoadingPanel from "./components/LoadingPanel";
+import { TeacherService } from "../../api/TeacherService";
 
 interface StaffData {
-  totalStaff: number;
-  totalStaffFemale: number;
-  nonTeachingStaffTotal: number;
-  nonTeachingStaffGirl: number;
-  teachingStaffTotal: number;
-  teachingStaffGirl: number;
-  permanentTeacherTotal: number;
-  permanentTeachertGirl: number;
-  contractTeachersTotal: number;
-  contractTeachersGirl: number;
-  retiredContractTotal: number;
-  retiredContractGirl: number;
-  studentInternTotal: number;
-  studentInternGirl: number;
-  doubleShiftTotal: number;
-  doubleShiftGirl: number;
-  combinedClassTotal: number;
-  combinedClassGirl: number;
-  englishTeacherTotal: number;
-  englishTeacherGirl: number;
-  itTeacherTotal: number;
-  itTeacherGirl: number;
-  agricultureTeacherTotal: number;
-  agricultureTeacherGirl: number;
-  artTeacherTotal: number;
-  artTeacherGirl: number;
-  peTeacherTotal: number;
-  peTeacherGirl: number;
+  [key: string]: number;
 }
 
-const fieldDefinitions: {
+export interface FieldDef {
   label: string;
-  total: keyof StaffData;
-  female: keyof StaffData;
-}[] = [
-  { label: "បុគ្គលិកសរុប / ស្រី", total: "totalStaff", female: "totalStaffFemale" },
-  { label: "បុគ្គលិកមិនបង្រៀន / ស្រី", total: "nonTeachingStaffTotal", female: "nonTeachingStaffGirl" },
-  { label: "គ្រូបង្រៀនសន្យា / ស្រី", total: "teachingStaffTotal", female: "teachingStaffGirl" },
-  { label: "គ្រូបង្រៀំនកិច្ចសន្យា / ស្រី", total: "contractTeachersTotal", female: "contractTeachersGirl" },
-  { label: "គ្រូបង្រៀនចូលនិវត្តន៍ / ស្រី", total: "retiredContractTotal", female: "retiredContractGirl" },
-  { label: "គ្រូកិច្ចសន្យាជាសិស្ស/និស្សិត / ស្រី", total: "studentInternTotal", female: "studentInternGirl" },
-  { label: "គ្រូបង្រៀនពីរថ្នាក់ពីរពេល / ស្រី", total: "doubleShiftTotal", female: "doubleShiftGirl" },
-  { label: "គ្រូបង្រៀនថ្នាក់គួប / ស្រី", total: "combinedClassTotal", female: "combinedClassGirl" },
-  { label: "គ្រូបង្រៀនភាសារអង់គ្លេស / ស្រី", total: "englishTeacherTotal", female: "englishTeacherGirl" },
-  { label: "គ្រូបង្រៀនកុំព្យូទ័រ / ស្រី", total: "itTeacherTotal", female: "itTeacherGirl" },
-  { label: "គ្រូបង្រៀនកសិកម្ម / ស្រី", total: "agricultureTeacherTotal", female: "agricultureTeacherGirl" },
-  { label: "គ្រូបង្រៀនសិល្បៈ / ស្រី", total: "artTeacherTotal", female: "artTeacherGirl" },
-  { label: "គ្រូបង្រៀនកីឡា / ស្រី", total: "peTeacherTotal", female: "peTeacherGirl" },
-];
+  total: string;
+  female: string;
+  typeId: number;
+}
+
+export interface ExistingTeacher {
+  id: number;
+  total_teacher: number;
+  female_teacher: number;
+  type_id: number;
+}
 
 const TeacherInformation: React.FC = () => {
   const [form] = Form.useForm();
-  const [submitSuccess, setSubmitSuccess] = React.useState(false);
+  const [fieldDefs, setFieldDefs] = useState<FieldDef[]>([]);
+  const [existingMap, setExistingMap] = useState<{ [key: number]: ExistingTeacher }>({});
+  const [dataExists, setDataExists] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const { resolvedTheme } = useAppSettings();
 
-  const onFinish = (values: StaffData) => {
-    setSubmitSuccess(true);
-    console.log("Submitted Data:", values);
-    setTimeout(() => setSubmitSuccess(false), 3000);
-    form.resetFields();
+  const fontStyles = {
+    fontFamily: "'Kantumruy Pro', sans-serif",
+    sizes: { base: "18px", title: "32px", subtitle: "20px", loading: "16px" },
+  } as const;
+
+  useEffect(() => {
+    const loadData = async () => {
+      setLoading(true);
+      try {
+        // Check if data exists
+        const exists = await TeacherService.checkDataExists();
+        setDataExists(exists);
+
+        // Fetch teacher types
+        const defs = await TeacherService.fetchTeacherTypes();
+        setFieldDefs(defs);
+
+        // Fetch existing teachers
+        const teachers = await TeacherService.fetchTeachers();
+        const exMap: { [key: number]: ExistingTeacher } = {};
+        const formValues: StaffData = {};
+
+        defs.forEach((def) => {
+          const teacherFound = teachers.find((t) => t.type_id === def.typeId);
+          if (teacherFound) {
+            exMap[def.typeId] = teacherFound;
+          }
+
+          formValues[def.total] = teacherFound?.total_teacher || 0;
+          formValues[def.female] = teacherFound?.female_teacher || 0;
+        });
+
+        setExistingMap(exMap);
+        form.setFieldsValue(formValues);
+      } catch (err: any) {
+        setError(err.response?.data?.message || err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, [form]);
+
+  const onFinish = async (values: StaffData) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const payload = fieldDefs.map(({ typeId, total, female }) => ({
+        type_id: typeId,
+        total_teacher: values[total] ?? 0,
+        female_teacher: values[female] ?? 0,
+      }));
+
+      if (!dataExists) {
+        await TeacherService.createTeachers(payload);
+        setDataExists(true);
+      } else {
+        await Promise.all(
+          payload.map((p) => {
+            const existing = existingMap[p.type_id];
+            if (!existing) return; // skip if no existing record
+            return TeacherService.updateTeacher(existing.id, {
+              total_teacher: p.total_teacher,
+              female_teacher: p.female_teacher,
+            });
+          })
+        );
+      }
+
+      setSubmitSuccess(true);
+      setTimeout(() => setSubmitSuccess(false), 3000);
+    } catch (err: any) {
+      setError(err.response?.data?.message || err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const validateFemale = (totalField: string, femaleField: string) => ({
-    validator(_: any, value: number) {
-      const total = form.getFieldValue(totalField);
-      if (value == null || total == null) return Promise.resolve();
-      return value > total
-        ? Promise.reject(new Error("ចំនួនស្រីមិនអាចលើសពីចំនួនសរុបបានទេ"))
-        : Promise.resolve();
-    },
-  });
-
-  const renderFieldPair = (
-    label: string,
-    totalName: keyof StaffData,
-    femaleName: keyof StaffData
-  ) => (
-    <div key={totalName} style={{ marginBottom: 12 }}>
-      <label
-        style={{
-          display: "block",
-          marginBottom: 6,
-          color: resolvedTheme === "dark" ? "#fff" : "#222",
-        }}>
-        {label}
-      </label>
-      <Row gutter={12}>
-        <Col span={12}>
-          <Form.Item
-            name={totalName}
-            rules={[
-              { required: true, message: "សូមបញ្ចូលចំនួនសរុប" },
-              { type: "number", min: 0, message: "ត្រូវតែជាចំនួនអវិជ្ជមាន" },
-            ]}>
-            <InputNumber
-              min={0}
-              placeholder="សរុប"
-              style={{
-                width: "100%",
-                padding: "6px ",
-                background: resolvedTheme === "dark" ? "#222" : "#fff",
-                color: resolvedTheme === "dark" ? "#fff" : "#222",
-                borderColor: resolvedTheme === "dark" ? "#555" : "#d9d9d9",
-              }}
-              onChange={() =>
-                form.validateFields([femaleName]).catch(() => {})
-              }
-            />
-          </Form.Item>
-        </Col>
-        <Col span={12}>
-          <Form.Item
-            name={femaleName}
-            rules={[
-              { required: true, message: "សូមបញ្ចូលចំនួនស្រី" },
-              { type: "number", min: 0, message: "ត្រូវតែជាចំនួនអវិជ្ជមាន" },
-              validateFemale(totalName as string, femaleName as string),
-            ]}>
-            <InputNumber
-              min={0}
-              placeholder="ស្រី"
-              style={{
-                width: "100%",
-                padding: "6px ",
-                background: resolvedTheme === "dark" ? "#222" : "#fff",
-                color: resolvedTheme === "dark" ? "#fff" : "#222",
-                borderColor: resolvedTheme === "dark" ? "#555" : "#d9d9d9",
-              }}
-              onChange={() =>
-                form.validateFields([femaleName]).catch(() => {})
-              }
-            />
-          </Form.Item>
-        </Col>
-      </Row>
-    </div>
-  );
+  if (loading && fieldDefs.length === 0) {
+    return (
+      <LoadingPanel
+        resolvedTheme={resolvedTheme}
+        fontFamily={fontStyles.fontFamily}
+        fontSizePx={fontStyles.sizes.loading}
+      />
+    );
+  }
 
   return (
     <>
-      <Title
-        level={3}
-        style={{
-          textAlign: "center",
-          marginBottom: 24,
-          color: resolvedTheme === "dark" ? "#fff" : "#222",
-        }}>
-        បញ្ចូលព័ត៌មានបុគ្គលិកតាមចំនួន
-      </Title>
+      <SectionHeader
+        title="ព័ត៌មានបុគ្គលិកគ្រូបង្រៀន"
+        subtitle="បញ្ចូលនិងគ្រប់គ្រងទិន្នន័យគ្រូបង្រៀនរបស់សាលា"
+        resolvedTheme={resolvedTheme}
+        titleSizePx={fontStyles.sizes.title}
+        subtitleSizePx={fontStyles.sizes.subtitle}
+        fontFamily={fontStyles.fontFamily}
+      />
 
       {submitSuccess && (
-        <Alert
-          message="ទិន្នន័យត្រូវបានរក្សាទុកដោយជោគជ័យ!"
+        <StatusAlert
           type="success"
-          showIcon
-          closable
-          style={{
-            marginBottom: 24,
-            background: resolvedTheme === "dark" ? "#223322" : undefined,
-            color: resolvedTheme === "dark" ? "#fff" : undefined,
-          }}
+          message="រក្សាទុកទិន្នន័យបានជោគជ័យ!"
+          onClose={() => setSubmitSuccess(false)}
+          resolvedTheme={resolvedTheme}
+          fontFamily={fontStyles.fontFamily}
+          fontSizePx={fontStyles.sizes.base}
         />
       )}
 
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={onFinish}
-        style={{ color: resolvedTheme === "dark" ? "#fff" : "#222" }}>
-        {fieldDefinitions.map(({ label, total, female }) =>
-          renderFieldPair(label, total, female)
-        )}
+      {error && (
+        <StatusAlert
+          type="error"
+          message={error}
+          onClose={() => setError(null)}
+          resolvedTheme={resolvedTheme}
+          fontFamily={fontStyles.fontFamily}
+          fontSizePx={fontStyles.sizes.base}
+        />
+      )}
 
-        <Form.Item>
-          <div style={{ textAlign: "center", marginTop: 16 }}>
-            <Button
-              type="primary"
-              htmlType="submit"
-              style={{
-                background: resolvedTheme === "dark" ? "#1668DC" : undefined,
-                color: resolvedTheme === "dark" ? "#fff" : undefined,
-                borderColor: resolvedTheme === "dark" ? "#222" : undefined,
-                padding: "20px 24px",
-                fontSize: "16px",
-              }}>
-              រក្សាទុកទិន្នន័យ
-            </Button>
-          </div>
-        </Form.Item>
+      <Form form={form} layout="vertical" onFinish={onFinish}>
+        <div className="space-y-4">
+          {fieldDefs.map(({ label, total, female, typeId }) => (
+            <StaffFieldPair
+              key={typeId}
+              label={label}
+              totalName={total}
+              femaleName={female}
+              form={form}
+              resolvedTheme={resolvedTheme === "dark" ? "dark" : "light"}
+            />
+          ))}
+        </div>
+
+        <div className="flex justify-center mt-6">
+          <button
+            type="submit"
+            disabled={loading}
+            className={`flex items-center px-6 py-3 rounded-lg font-semibold ${
+              loading
+                ? "bg-gray-400 cursor-not-allowed"
+                : resolvedTheme === "dark"
+                ? "bg-blue-600 hover:bg-blue-500"
+                : "bg-blue-500 hover:bg-blue-600"
+            } text-white transition-colors duration-200`}
+            style={{ fontFamily: fontStyles.fontFamily, fontSize: fontStyles.sizes.base }}
+          >
+            {loading ? "កំពុងរក្សាទុក..." : "រក្សាទុកទិន្នន័យ"}
+          </button>
+        </div>
       </Form>
     </>
   );
