@@ -103,13 +103,18 @@ interface ValidationRule {
   value?: string;
 }
 
+interface FieldOption {
+  label: string;
+  value: string | number;
+}
+
 interface FormField {
   id: string;
   type: string;
   label: string;
   placeholder?: string;
   required?: boolean;
-  options?: string[];
+  options?: FieldOption[];
   children?: FormField[];
   description?: string;
   collapsed?: boolean;
@@ -190,18 +195,33 @@ function DraggableField({
             <div className="space-y-3">
               {field.options?.map((option, index) => (
                 <div key={index} className="flex items-center gap-2">
-                  {index}.
-                  <Input
-                    variant="underline"
-                    value={option}
-                    onChange={(e) => {
-                      const newOptions = [...(field.options || [])];
-                      newOptions[index] = e.target.value;
-                      onUpdate(field.id, { options: newOptions });
-                    }}
-                    className="flex-1 h-8 text-xs"
-                    placeholder="Option text"
-                  />
+                  <div className="flex items-center gap-1 text-xs text-gray-500 min-w-8">
+                    {index + 1}.
+                  </div>
+                  <div className="flex-1 grid grid-cols-2 gap-2">
+                    <Input
+                      variant="underline"
+                      value={option.label}
+                      onChange={(e) => {
+                        const newOptions = [...(field.options || [])];
+                        newOptions[index] = { ...option, label: e.target.value };
+                        onUpdate(field.id, { options: newOptions });
+                      }}
+                      className="h-8 text-xs"
+                      placeholder="Option label"
+                    />
+                    <Input
+                      variant="underline"
+                      value={option.value}
+                      onChange={(e) => {
+                        const newOptions = [...(field.options || [])];
+                        newOptions[index] = { ...option, value: e.target.value };
+                        onUpdate(field.id, { options: newOptions });
+                      }}
+                      className="h-8 text-xs"
+                      placeholder="Value"
+                    />
+                  </div>
                   <Button
                     variant="ghost"
                     size="lg"
@@ -221,9 +241,10 @@ function DraggableField({
                 variant="ghost"
                 size="lg"
                 onClick={() => {
+                  const optionCount = (field.options?.length || 0) + 1;
                   const newOptions = [
                     ...(field.options || []),
-                    `Option ${(field.options?.length || 0) + 1}`,
+                    { label: `Option ${optionCount}`, value: optionCount },
                   ];
                   onUpdate(field.id, { options: newOptions });
                 }}
@@ -242,17 +263,29 @@ function DraggableField({
             <div className="space-y-3">
               {field.options?.map((option, index) => (
                 <div key={index} className="flex items-center gap-2">
-                  <Square className="text-primary/30" />
-                  <Input
-                    value={option}
-                    onChange={(e) => {
-                      const newOptions = [...(field.options || [])];
-                      newOptions[index] = e.target.value;
-                      onUpdate(field.id, { options: newOptions });
-                    }}
-                    className="flex-1 h-8 text-xs"
-                    placeholder="Option text"
-                  />
+                  <Square className="text-primary/30 min-w-4" />
+                  <div className="flex-1 grid grid-cols-2 gap-2">
+                    <Input
+                      value={option.label}
+                      onChange={(e) => {
+                        const newOptions = [...(field.options || [])];
+                        newOptions[index] = { ...option, label: e.target.value };
+                        onUpdate(field.id, { options: newOptions });
+                      }}
+                      className="h-8 text-xs"
+                      placeholder="Option label"
+                    />
+                    <Input
+                      value={option.value}
+                      onChange={(e) => {
+                        const newOptions = [...(field.options || [])];
+                        newOptions[index] = { ...option, value: e.target.value };
+                        onUpdate(field.id, { options: newOptions });
+                      }}
+                      className="h-8 text-xs"
+                      placeholder="Value"
+                    />
+                  </div>
                   <Button
                     variant="ghost"
                     size="lg"
@@ -272,9 +305,10 @@ function DraggableField({
                 variant="ghost"
                 size="lg"
                 onClick={() => {
+                  const optionCount = (field.options?.length || 0) + 1;
                   const newOptions = [
                     ...(field.options || []),
-                    `Option ${(field.options?.length || 0) + 1}`,
+                    { label: `Option ${optionCount}`, value: optionCount },
                   ];
                   onUpdate(field.id, { options: newOptions });
                 }}
@@ -293,17 +327,29 @@ function DraggableField({
             <div className="space-y-3">
               {field.options?.map((option, index) => (
                 <div key={index} className="flex items-center gap-2">
-                  <Circle className="text-primary/30" />
-                  <Input
-                    value={option}
-                    onChange={(e) => {
-                      const newOptions = [...(field.options || [])];
-                      newOptions[index] = e.target.value;
-                      onUpdate(field.id, { options: newOptions });
-                    }}
-                    className="flex-1 h-8 text-xs"
-                    placeholder="Option text"
-                  />
+                  <Circle className="text-primary/30 min-w-4" />
+                  <div className="flex-1 grid grid-cols-2 gap-2">
+                    <Input
+                      value={option.label}
+                      onChange={(e) => {
+                        const newOptions = [...(field.options || [])];
+                        newOptions[index] = { ...option, label: e.target.value };
+                        onUpdate(field.id, { options: newOptions });
+                      }}
+                      className="h-8 text-xs"
+                      placeholder="Option label"
+                    />
+                    <Input
+                      value={option.value}
+                      onChange={(e) => {
+                        const newOptions = [...(field.options || [])];
+                        newOptions[index] = { ...option, value: e.target.value };
+                        onUpdate(field.id, { options: newOptions });
+                      }}
+                      className="h-8 text-xs"
+                      placeholder="Value"
+                    />
+                  </div>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -324,9 +370,10 @@ function DraggableField({
               variant="ghost"
               size="lg"
               onClick={() => {
+                const optionCount = (field.options?.length || 0) + 1;
                 const newOptions = [
                   ...(field.options || []),
-                  `Option ${(field.options?.length || 0) + 1}`,
+                  { label: `Option ${optionCount}`, value: optionCount },
                 ];
                 onUpdate(field.id, { options: newOptions });
               }}
@@ -1477,8 +1524,8 @@ function PreviewForm({
             </SelectTrigger>
             <SelectContent>
               {field.options?.map((option, index) => (
-                <SelectItem key={index} value={option.toLowerCase()}>
-                  {option}
+                <SelectItem key={index} value={String(option.value)}>
+                  {option.label}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -1493,7 +1540,7 @@ function PreviewForm({
           >
             {field.options?.map((option, index) => {
               const isChecked = Array.isArray(value)
-                ? value.includes(option.toLowerCase())
+                ? value.includes(String(option.value))
                 : false;
 
               return (
@@ -1503,7 +1550,7 @@ function PreviewForm({
                     checked={isChecked}
                     onCheckedChange={(checked) => {
                       const currentValues = Array.isArray(value) ? value : [];
-                      const optionVal = option.toLowerCase();
+                      const optionVal = String(option.value);
                       let newValues;
 
                       if (checked) {
@@ -1519,7 +1566,7 @@ function PreviewForm({
                     }}
                   />
                   <Label htmlFor={`${field.id}_option_${index}`}>
-                    {option}
+                    {option.label}
                   </Label>
                 </div>
               );
@@ -1542,10 +1589,10 @@ function PreviewForm({
             {field.options?.map((option, index) => (
               <div key={index} className="flex items-center space-x-2">
                 <RadioGroupItem
-                  value={option.toLowerCase()}
+                  value={String(option.value)}
                   id={`${field.id}_option_${index}`}
                 />
-                <Label htmlFor={`${field.id}_option_${index}`}>{option}</Label>
+                <Label htmlFor={`${field.id}_option_${index}`}>{option.label}</Label>
               </div>
             ))}
           </RadioGroup>
@@ -1811,7 +1858,10 @@ export default function FormBuilder() {
       required: false,
       options:
         type === "select" || type === "radio" || type === "checkbox"
-          ? ["Option 1", "Option 2"]
+          ? [
+              { label: "Option 1", value: 1 },
+              { label: "Option 2", value: 2 },
+            ]
           : undefined,
       children: type === "section" ? [] : undefined,
       description: "",
