@@ -607,7 +607,6 @@ function DraggableField({
       <div className="space-y-3">
         <Separator />
         {renderField()}
-        <Separator />
         {/* Inline Response Validation UI */}
         {field.responseValidation && (
           <div className="mt-4 p-4 border rounded-lg">
@@ -699,7 +698,7 @@ function DraggableField({
                               validationRules: updatedRules,
                             });
                           }}
-                          className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
+                          className="h-6 w-6 p-0"
                         >
                           <X className="w-3 h-3" />
                         </Button>
@@ -1092,6 +1091,7 @@ function DraggableField({
             </div>
           </div>
         )}
+        <Separator />
         <div className="flex items-center justify-end gap-2">
           <Label htmlFor={`${field.id}_required`} className="text-sm">
             Required
