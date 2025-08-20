@@ -163,8 +163,6 @@ const fieldTypes = [
 
 interface DraggableFieldProps {
   field: FormField;
-  selectedField: FormField | null;
-  onSelect: (field: FormField) => void;
   onUpdate: (id: string, updates: Partial<FormField>) => void;
   onDelete: (id: string) => void;
   onDuplicate: (field: FormField) => void;
@@ -176,8 +174,6 @@ interface DraggableFieldProps {
 
 function DraggableField({
   field,
-  selectedField,
-  onSelect,
   onUpdate,
   onDelete,
   onDuplicate,
@@ -477,9 +473,7 @@ function DraggableField({
         style={style}
         className={cn(
           "border border-l-8 rounded-lg transition-colors",
-          selectedField?.id === field.id
-            ? "border-[#FF9C3F]"
-            : resolvedTheme === "dark"
+          resolvedTheme === "dark"
             ? "border-gray-600 hover:border-gray-500"
             : "border-gray-300 hover:border-gray-400"
         )}
@@ -488,7 +482,6 @@ function DraggableField({
         <Collapsible open={!field.collapsed}>
           <div
             className="flex items-center justify-between p-4 cursor-pointer group"
-            onClick={() => onSelect(field)}
           >
             <div className="flex items-center gap-2">
               <div
@@ -551,8 +544,6 @@ function DraggableField({
               <SectionDropZone
                 sectionId={field.id}
                 fields={field.children || []}
-                selectedField={selectedField}
-                onSelect={onSelect}
                 onUpdate={onUpdate}
                 onDelete={onDelete}
                 onDuplicate={onDuplicate}
@@ -574,15 +565,12 @@ function DraggableField({
       style={style}
       className={cn(
         "group relative p-4 border border-l-8 rounded-lg transition-colors",
-        selectedField?.id === field.id
-          ? "border-blue-500"
-          : field.isConditional && field.conditionRules && field.conditionRules.length > 0
+        field.isConditional && field.conditionRules && field.conditionRules.length > 0
           ? "border-yellow-400 hover:border-yellow-500"
           : resolvedTheme === "dark"
           ? "border-gray-600 hover:border-gray-500"
           : "border-gray-200 hover:border-gray-300"
       )}
-      onClick={() => onSelect(field)}
       data-field-id={field.id}
     >
       <div className="flex items-start justify-between mb-2">
@@ -737,6 +725,64 @@ function DraggableField({
       {/* {renderField()} */}
       <div className="space-y-3">
         <Separator />
+        
+        {/* Inline Field Configuration */}
+        <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4 space-y-4">
+          <div className="flex items-center gap-2 mb-3">
+            <Settings className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+            <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Field Settings
+            </Label>
+          </div>
+          
+          {/* Basic Properties */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor={`${field.id}-label`} className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                {field.type === "section" ? "Section Title" : "Label"}
+              </Label>
+              <Input
+                id={`${field.id}-label`}
+                value={field.label}
+                onChange={(e) => onUpdate(field.id, { label: e.target.value })}
+                className="mt-1 h-8 text-sm"
+                placeholder={field.type === "section" ? "Enter section title" : "Enter field label"}
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor={`${field.id}-description`} className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                Description
+              </Label>
+              <Input
+                id={`${field.id}-description`}
+                value={field.description || ""}
+                onChange={(e) => onUpdate(field.id, { description: e.target.value })}
+                className="mt-1 h-8 text-sm"
+                placeholder={field.type === "section" ? "Section description (optional)" : "Field description (optional)"}
+              />
+            </div>
+          </div>
+          
+          {/* Placeholder for applicable field types */}
+          {field.type !== "checkbox" && 
+           field.type !== "switch" && 
+           field.type !== "section" && (
+            <div>
+              <Label htmlFor={`${field.id}-placeholder`} className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                Placeholder
+              </Label>
+              <Input
+                id={`${field.id}-placeholder`}
+                value={field.placeholder || ""}
+                onChange={(e) => onUpdate(field.id, { placeholder: e.target.value })}
+                className="mt-1 h-8 text-sm"
+                placeholder="Enter placeholder text"
+              />
+            </div>
+          )}
+        </div>
+        
         {renderField()}
         {/* Inline Response Validation UI */}
         {field.responseValidation && (
@@ -1702,8 +1748,6 @@ function DraggableField({
 interface SectionDropZoneProps {
   sectionId: string;
   fields: FormField[];
-  selectedField: FormField | null;
-  onSelect: (field: FormField) => void;
   onUpdate: (id: string, updates: Partial<FormField>) => void;
   onDelete: (id: string) => void;
   onDuplicate: (field: FormField) => void;
@@ -1716,8 +1760,6 @@ interface SectionDropZoneProps {
 function SectionDropZone({
   sectionId,
   fields,
-  selectedField,
-  onSelect,
   onUpdate,
   onDelete,
   onDuplicate,
@@ -1740,8 +1782,6 @@ function SectionDropZone({
             <DraggableField
               key={field.id}
               field={field}
-              selectedField={selectedField}
-              onSelect={onSelect}
               onUpdate={onUpdate}
               onDelete={onDelete}
               onDuplicate={onDuplicate}
@@ -2494,7 +2534,6 @@ function PreviewForm({
 
 export default function FormBuilder() {
   const [formFields, setFormFields] = useState<FormField[]>([]);
-  const [selectedField, setSelectedField] = useState<FormField | null>(null);
   const [formTitle, setFormTitle] = useState("Untitled Form");
   const [formDescription, setFormDescription] = useState("");
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -2620,17 +2659,7 @@ export default function FormBuilder() {
   };
 
   const addField = (type: string, parentId?: string) => {
-    // Auto-determine parent section based on current selection if no parentId provided
-    let targetParentId = parentId;
-    if (!targetParentId && selectedField) {
-      if (selectedField.type === "section") {
-        // If a section is selected, add to that section
-        targetParentId = selectedField.id;
-      } else if (selectedField.parentId) {
-        // If a field within a section is selected, add to the same section
-        targetParentId = selectedField.parentId;
-      }
-    }
+    const targetParentId = parentId;
 
     const newField: FormField = {
       id: generateId(),
@@ -2669,7 +2698,6 @@ export default function FormBuilder() {
     } else {
       setFormFields([...formFields, newField]);
     }
-    setSelectedField(newField);
   };
 
   const addFieldToParent = (
@@ -2717,9 +2745,6 @@ export default function FormBuilder() {
     };
 
     setFormFields(updateInFields(formFields));
-    if (selectedField?.id === id) {
-      setSelectedField({ ...selectedField, ...updates });
-    }
   };
 
   const deleteField = (id: string) => {
@@ -2735,9 +2760,6 @@ export default function FormBuilder() {
     };
 
     setFormFields(deleteFromFields(formFields));
-    if (selectedField?.id === id) {
-      setSelectedField(null);
-    }
   };
 
   const duplicateField = (field: FormField) => {
@@ -2950,8 +2972,6 @@ export default function FormBuilder() {
             <DraggableField
               key={field.id}
               field={field}
-              selectedField={selectedField}
-              onSelect={setSelectedField}
               onUpdate={updateField}
               onDelete={deleteField}
               onDuplicate={duplicateField}
@@ -3208,117 +3228,6 @@ export default function FormBuilder() {
           </div>
         </div>
 
-        {/* Right Sidebar - Properties */}
-        <div className="w-80 border-l p-4 overflow-auto">
-          <div className="flex items-center gap-2 mb-4">
-            <Settings className="w-4 h-4" />
-            <h2 className="text-lg font-semibold">Properties</h2>
-          </div>
-
-          {selectedField ? (
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="field-label" className="text-sm font-medium">
-                  {selectedField.type === "section" ? "Section Title" : "Label"}
-                </Label>
-                <Input
-                  id="field-label"
-                  value={selectedField.label}
-                  onChange={(e) =>
-                    updateField(selectedField.id, { label: e.target.value })
-                  }
-                  className="mt-1"
-                />
-              </div>
-
-              <div>
-                <Label
-                  htmlFor="field-description"
-                  className="text-sm font-medium"
-                >
-                  Description
-                </Label>
-                <Textarea
-                  id="field-description"
-                  value={selectedField.description || ""}
-                  onChange={(e) =>
-                    updateField(selectedField.id, {
-                      description: e.target.value,
-                    })
-                  }
-                  className="mt-1"
-                  rows={2}
-                  placeholder={
-                    selectedField.type === "section"
-                      ? "Section description"
-                      : "Field description"
-                  }
-                />
-              </div>
-
-              {selectedField.type !== "checkbox" &&
-                selectedField.type !== "switch" &&
-                selectedField.type !== "section" && (
-                  <div>
-                    <Label
-                      htmlFor="field-placeholder"
-                      className="text-sm font-medium"
-                    >
-                      Placeholder
-                    </Label>
-                    <Input
-                      id="field-placeholder"
-                      value={selectedField.placeholder || ""}
-                      onChange={(e) =>
-                        updateField(selectedField.id, {
-                          placeholder: e.target.value,
-                        })
-                      }
-                      className="mt-1"
-                    />
-                  </div>
-                )}
-
-
-              <Separator />
-
-              {selectedField && (
-                <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="text-xs font-medium text-blue-700 dark:text-blue-300">
-                      Adding to:
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setSelectedField(null)}
-                      className="h-5 w-5 p-0 text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200"
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
-                  </div>
-                  <div className="text-sm text-blue-600 dark:text-blue-400">
-                    {selectedField.type === "section"
-                      ? `Section: "${selectedField.label}"`
-                      : selectedField.parentId
-                      ? `Section: "${
-                          findFieldById(formFields, selectedField.parentId)
-                            ?.label || "Unknown"
-                        }"`
-                      : "Main Form"}
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <Settings className="w-8 h-8 mx-auto mb-2 opacity-50" />
-              <p className="text-sm">
-                Select a form element to edit its properties
-              </p>
-            </div>
-          )}
-        </div>
 
         {/* Drag Overlay */}
         <DragOverlay>
