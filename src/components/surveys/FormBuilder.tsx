@@ -163,6 +163,8 @@ const fieldTypes = [
 
 interface DraggableFieldProps {
   field: FormField;
+  selectedField: FormField | null;
+  onSelect: (field: FormField) => void;
   onUpdate: (id: string, updates: Partial<FormField>) => void;
   onDelete: (id: string) => void;
   onDuplicate: (field: FormField) => void;
@@ -174,6 +176,8 @@ interface DraggableFieldProps {
 
 function DraggableField({
   field,
+  selectedField,
+  onSelect,
   onUpdate,
   onDelete,
   onDuplicate,
@@ -596,7 +600,9 @@ function DraggableField({
         style={style}
         className={cn(
           "border border-l-8 rounded-lg transition-colors",
-          resolvedTheme === "dark"
+          selectedField?.id === field.id
+            ? "border-[#FF9C3F]"
+            : resolvedTheme === "dark"
             ? "border-gray-600 hover:border-gray-500"
             : "border-gray-300 hover:border-gray-400"
         )}
@@ -605,6 +611,7 @@ function DraggableField({
         <Collapsible open={!field.collapsed}>
           <div
             className="flex items-center justify-between p-4 cursor-pointer group"
+            onClick={() => onSelect(field)}
           >
             <div className="flex items-center gap-2">
               <div
@@ -716,6 +723,8 @@ function DraggableField({
               <SectionDropZone
                 sectionId={field.id}
                 fields={field.children || []}
+                selectedField={selectedField}
+                onSelect={onSelect}
                 onUpdate={onUpdate}
                 onDelete={onDelete}
                 onDuplicate={onDuplicate}
@@ -737,12 +746,15 @@ function DraggableField({
       style={style}
       className={cn(
         "group relative p-4 border border-l-8 rounded-lg transition-colors",
-        field.isConditional && field.conditionRules && field.conditionRules.length > 0
+        selectedField?.id === field.id
+          ? "border-blue-500"
+          : field.isConditional && field.conditionRules && field.conditionRules.length > 0
           ? "border-yellow-400 hover:border-yellow-500"
           : resolvedTheme === "dark"
           ? "border-gray-600 hover:border-gray-500"
           : "border-gray-200 hover:border-gray-300"
       )}
+      onClick={() => onSelect(field)}
       data-field-id={field.id}
     >
       <div className="flex items-start justify-between mb-2">
@@ -1909,6 +1921,8 @@ function DraggableField({
 interface SectionDropZoneProps {
   sectionId: string;
   fields: FormField[];
+  selectedField: FormField | null;
+  onSelect: (field: FormField) => void;
   onUpdate: (id: string, updates: Partial<FormField>) => void;
   onDelete: (id: string) => void;
   onDuplicate: (field: FormField) => void;
@@ -1921,6 +1935,8 @@ interface SectionDropZoneProps {
 function SectionDropZone({
   sectionId,
   fields,
+  selectedField,
+  onSelect,
   onUpdate,
   onDelete,
   onDuplicate,
@@ -1943,6 +1959,8 @@ function SectionDropZone({
             <DraggableField
               key={field.id}
               field={field}
+              selectedField={selectedField}
+              onSelect={onSelect}
               onUpdate={onUpdate}
               onDelete={onDelete}
               onDuplicate={onDuplicate}
@@ -2695,6 +2713,7 @@ function PreviewForm({
 
 export default function FormBuilder() {
   const [formFields, setFormFields] = useState<FormField[]>([]);
+  const [selectedField, setSelectedField] = useState<FormField | null>(null);
   const [formTitle, setFormTitle] = useState("Untitled Form");
   const [formDescription, setFormDescription] = useState("");
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -2820,7 +2839,17 @@ export default function FormBuilder() {
   };
 
   const addField = (type: string, parentId?: string) => {
-    const targetParentId = parentId;
+    // Auto-determine parent section based on current selection if no parentId provided
+    let targetParentId = parentId;
+    if (!targetParentId && selectedField) {
+      if (selectedField.type === "section") {
+        // If a section is selected, add to that section
+        targetParentId = selectedField.id;
+      } else if (selectedField.parentId) {
+        // If a field within a section is selected, add to the same section
+        targetParentId = selectedField.parentId;
+      }
+    }
 
     const newField: FormField = {
       id: generateId(),
@@ -2859,6 +2888,7 @@ export default function FormBuilder() {
     } else {
       setFormFields([...formFields, newField]);
     }
+    setSelectedField(newField);
   };
 
   const addFieldToParent = (
@@ -2906,6 +2936,9 @@ export default function FormBuilder() {
     };
 
     setFormFields(updateInFields(formFields));
+    if (selectedField?.id === id) {
+      setSelectedField({ ...selectedField, ...updates });
+    }
   };
 
   const deleteField = (id: string) => {
@@ -2921,6 +2954,9 @@ export default function FormBuilder() {
     };
 
     setFormFields(deleteFromFields(formFields));
+    if (selectedField?.id === id) {
+      setSelectedField(null);
+    }
   };
 
   const duplicateField = (field: FormField) => {
@@ -3133,6 +3169,8 @@ export default function FormBuilder() {
             <DraggableField
               key={field.id}
               field={field}
+              selectedField={selectedField}
+              onSelect={setSelectedField}
               onUpdate={updateField}
               onDelete={deleteField}
               onDuplicate={duplicateField}
