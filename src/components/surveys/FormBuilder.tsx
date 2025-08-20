@@ -81,6 +81,7 @@ import {
   AlignCenter,
   EllipsisVertical,
   Square,
+  Upload,
 } from "lucide-react";
 
 // Response Validation interfaces
@@ -95,12 +96,16 @@ interface ValidationRule {
     | "contains_text"
     | "not_contains_text"
     | "is_number"
-    | "date_range";
+    | "date_range"
+    | "file_size"
+    | "file_type"
+    | "file_count";
   min?: number;
   max?: number;
   pattern?: string;
   message?: string;
   value?: string;
+  allowedTypes?: string[];
 }
 
 interface FieldOption {
@@ -123,6 +128,8 @@ interface FormField {
   responseValidation?: boolean;
   validationRules?: ValidationRule[];
   validationMessage?: string;
+  // File upload specific property
+  allowMultiple?: boolean;
 }
 
 const fieldTypes = [
@@ -136,6 +143,7 @@ const fieldTypes = [
   { type: "tel", label: "Phone", icon: Phone },
   { type: "number", label: "Number", icon: Hash },
   { type: "date", label: "Date", icon: Calendar },
+  { type: "file", label: "File Upload", icon: Upload },
   { type: "switch", label: "Toggle", icon: ToggleLeft },
 ];
 
@@ -386,6 +394,52 @@ function DraggableField({
         );
       case "date":
         return <Input type="date" />;
+      case "file":
+        {
+          // Extract file constraints from validation rules
+          const fileCountRule = field.validationRules?.find(rule => rule.type === "file_count");
+          const fileSizeRule = field.validationRules?.find(rule => rule.type === "file_size");
+          const fileTypeRule = field.validationRules?.find(rule => rule.type === "file_type");
+          
+          // Combine field property with validation rules
+          const allowMultiple = field.allowMultiple || (fileCountRule && (fileCountRule.max || 1) > 1);
+          const maxFiles = fileCountRule?.max;
+          const maxSize = fileSizeRule?.max;
+          const allowedTypes = fileTypeRule?.allowedTypes;
+
+          return (
+            <div className="space-y-3">
+              <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center hover:border-gray-400 dark:hover:border-gray-500 transition-colors">
+                <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  {allowMultiple ? "Drop files here or click to upload" : "Drop file here or click to upload"}
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                  {allowedTypes?.length 
+                    ? `Accepted: ${allowedTypes.join(", ")}`
+                    : "All file types accepted"
+                  }
+                  {maxSize && ` • Max size: ${maxSize}MB`}
+                  {maxFiles && ` • Max files: ${maxFiles}`}
+                </p>
+              </div>
+              
+              {/* Inline Allow Multiple Files Option */}
+              <div className="flex items-center space-x-2 pt-2">
+                <Checkbox
+                  id={`${field.id}_allow_multiple`}
+                  checked={!!field.allowMultiple}
+                  onCheckedChange={(checked) =>
+                    onUpdate(field.id, { allowMultiple: checked as boolean })
+                  }
+                />
+                <Label htmlFor={`${field.id}_allow_multiple`} className="text-sm">
+                  Allow multiple files
+                </Label>
+              </div>
+            </div>
+          );
+        }
       case "switch":
         return (
           <div className="flex items-center space-x-2">
@@ -706,6 +760,12 @@ function DraggableField({
                         ];
                       case "date":
                         return [{ value: "date_range", label: "Date Range" }];
+                      case "file":
+                        return [
+                          { value: "file_size", label: "File Size Limit" },
+                          { value: "file_type", label: "File Type Restriction" },
+                          { value: "file_count", label: "File Count Limit" },
+                        ];
                       case "select":
                       case "radio":
                       case "checkbox":
@@ -956,6 +1016,140 @@ function DraggableField({
                         </div>
                       )}
 
+                      {/* File validation configurations */}
+                      {rule.type === "file_size" && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <Label className="text-xs">Min Size (MB)</Label>
+                            <Input
+                              type="number"
+                              value={rule.min || 0}
+                              onChange={(e) => {
+                                const updatedRules =
+                                  field.validationRules?.map((r) =>
+                                    r.id === rule.id
+                                      ? {
+                                          ...r,
+                                          min: parseFloat(e.target.value) || 0,
+                                        }
+                                      : r
+                                  ) || [];
+                                onUpdate(field.id, {
+                                  validationRules: updatedRules,
+                                });
+                              }}
+                              className="h-7 text-xs"
+                              min="0"
+                              step="0.1"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs">Max Size (MB)</Label>
+                            <Input
+                              type="number"
+                              value={rule.max || 10}
+                              onChange={(e) => {
+                                const updatedRules =
+                                  field.validationRules?.map((r) =>
+                                    r.id === rule.id
+                                      ? {
+                                          ...r,
+                                          max: parseFloat(e.target.value) || 10,
+                                        }
+                                      : r
+                                  ) || [];
+                                onUpdate(field.id, {
+                                  validationRules: updatedRules,
+                                });
+                              }}
+                              className="h-7 text-xs"
+                              min="0.1"
+                              step="0.1"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {rule.type === "file_type" && (
+                        <div>
+                          <Label className="text-xs">Allowed File Types</Label>
+                          <Input
+                            value={rule.allowedTypes?.join(", ") || ""}
+                            onChange={(e) => {
+                              const types = e.target.value
+                                .split(",")
+                                .map((type) => type.trim())
+                                .filter(Boolean);
+                              const updatedRules =
+                                field.validationRules?.map((r) =>
+                                  r.id === rule.id
+                                    ? { ...r, allowedTypes: types }
+                                    : r
+                                ) || [];
+                              onUpdate(field.id, {
+                                validationRules: updatedRules,
+                              });
+                            }}
+                            placeholder=".jpg, .png, .pdf, .doc"
+                            className="h-7 text-xs"
+                          />
+                          <p className="text-xs text-gray-500 mt-1">
+                            Comma-separated file extensions (e.g., .jpg, .png, .pdf)
+                          </p>
+                        </div>
+                      )}
+
+                      {rule.type === "file_count" && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <Label className="text-xs">Min Files</Label>
+                            <Input
+                              type="number"
+                              value={rule.min || 1}
+                              onChange={(e) => {
+                                const updatedRules =
+                                  field.validationRules?.map((r) =>
+                                    r.id === rule.id
+                                      ? {
+                                          ...r,
+                                          min: parseInt(e.target.value) || 1,
+                                        }
+                                      : r
+                                  ) || [];
+                                onUpdate(field.id, {
+                                  validationRules: updatedRules,
+                                });
+                              }}
+                              className="h-7 text-xs"
+                              min="1"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs">Max Files</Label>
+                            <Input
+                              type="number"
+                              value={rule.max || 5}
+                              onChange={(e) => {
+                                const updatedRules =
+                                  field.validationRules?.map((r) =>
+                                    r.id === rule.id
+                                      ? {
+                                          ...r,
+                                          max: parseInt(e.target.value) || 5,
+                                        }
+                                      : r
+                                  ) || [];
+                                onUpdate(field.id, {
+                                  validationRules: updatedRules,
+                                });
+                              }}
+                              className="h-7 text-xs"
+                              min="1"
+                            />
+                          </div>
+                        </div>
+                      )}
+
                       {/* Custom Error Message */}
                       <div className="mt-2">
                         <Label className="text-xs">Custom Error Message</Label>
@@ -1062,6 +1256,24 @@ function DraggableField({
                                 description: "Set allowed date range",
                               },
                             ];
+                          case "file":
+                            return [
+                              {
+                                value: "file_size",
+                                label: "File Size Limit",
+                                description: "Set minimum and maximum file size",
+                              },
+                              {
+                                value: "file_type",
+                                label: "File Type Restriction",
+                                description: "Restrict allowed file types",
+                              },
+                              {
+                                value: "file_count",
+                                label: "File Count Limit",
+                                description: "Set minimum and maximum file count",
+                              },
+                            ];
                           case "select":
                           case "radio":
                           case "checkbox":
@@ -1107,6 +1319,17 @@ function DraggableField({
                               case "date_range":
                                 newRule.min = new Date().getFullYear();
                                 newRule.max = new Date().getFullYear() + 10;
+                                break;
+                              case "file_size":
+                                newRule.min = 0;
+                                newRule.max = 10; // 10MB default
+                                break;
+                              case "file_type":
+                                newRule.allowedTypes = [".jpg", ".png", ".pdf"];
+                                break;
+                              case "file_count":
+                                newRule.min = 1;
+                                newRule.max = 5;
                                 break;
                             }
 
@@ -1396,6 +1619,45 @@ function PreviewForm({
         }
         break;
       }
+      case "file_size": {
+        if (Array.isArray(value)) {
+          const files = value as File[];
+          for (const file of files) {
+            const fileSizeMB = file.size / 1024 / 1024;
+            if (rule.min !== undefined && fileSizeMB < rule.min) {
+              return rule.message || `File "${file.name}" is too small. Minimum size is ${rule.min}MB`;
+            }
+            if (rule.max !== undefined && fileSizeMB > rule.max) {
+              return rule.message || `File "${file.name}" is too large. Maximum size is ${rule.max}MB`;
+            }
+          }
+        }
+        break;
+      }
+      case "file_type": {
+        if (Array.isArray(value) && rule.allowedTypes?.length) {
+          const files = value as File[];
+          for (const file of files) {
+            const fileExtension = "." + file.name.split(".").pop()?.toLowerCase();
+            if (!rule.allowedTypes.includes(fileExtension)) {
+              return rule.message || `File "${file.name}" has an invalid type. Allowed types: ${rule.allowedTypes.join(", ")}`;
+            }
+          }
+        }
+        break;
+      }
+      case "file_count": {
+        if (Array.isArray(value)) {
+          const files = value as File[];
+          if (rule.min !== undefined && files.length < rule.min) {
+            return rule.message || `At least ${rule.min} file(s) required`;
+          }
+          if (rule.max !== undefined && files.length > rule.max) {
+            return rule.message || `Maximum ${rule.max} file(s) allowed`;
+          }
+        }
+        break;
+      }
     }
 
     return "";
@@ -1610,6 +1872,125 @@ function PreviewForm({
             }
           />
         );
+      case "file":
+        {
+          // Extract file constraints from validation rules
+          const fileCountRule = field.validationRules?.find(rule => rule.type === "file_count");
+          const fileSizeRule = field.validationRules?.find(rule => rule.type === "file_size");
+          const fileTypeRule = field.validationRules?.find(rule => rule.type === "file_type");
+          
+          // Combine field property with validation rules
+          const allowMultiple = field.allowMultiple || (fileCountRule && (fileCountRule.max || 1) > 1);
+          const maxFiles = fileCountRule?.max;
+          const maxSize = fileSizeRule?.max;
+          const allowedTypes = fileTypeRule?.allowedTypes;
+
+          return (
+            <div className="space-y-3">
+              <div
+                className={cn(
+                  "border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800",
+                  hasError
+                    ? "border-red-500 hover:border-red-400"
+                    : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+                )}
+                onClick={() => {
+                  const input = document.createElement("input");
+                  input.type = "file";
+                  input.multiple = !!allowMultiple;
+                  if (allowedTypes?.length) {
+                    input.accept = allowedTypes.join(",");
+                  }
+                  input.onchange = (e) => {
+                    const target = e.target as HTMLInputElement;
+                    const newFiles = Array.from(target.files || []);
+                    
+                    if (allowMultiple) {
+                      // Append new files to existing ones
+                      const existingFiles = Array.isArray(formData[field.id]) ? formData[field.id] as File[] : [];
+                      const combinedFiles = [...existingFiles, ...newFiles];
+                      handleInputChange(field.id, combinedFiles);
+                      handleBlur(field.id, combinedFiles);
+                    } else {
+                      // Replace with single file
+                      handleInputChange(field.id, newFiles);
+                      handleBlur(field.id, newFiles);
+                    }
+                  };
+                  input.click();
+                }}
+              >
+                <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  {allowMultiple
+                    ? "Click to add more files (files will be added to existing selection)"
+                    : "Click to upload file"}
+                </p>
+                <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                  {allowedTypes?.length
+                    ? `Accepted: ${allowedTypes.join(", ")}`
+                    : "All file types accepted"}
+                  {maxSize && ` • Max size: ${maxSize}MB`}
+                  {maxFiles && ` • Max files: ${maxFiles}`}
+                </p>
+              </div>
+            
+            {/* Display selected files */}
+            {Array.isArray(formData[field.id]) && (formData[field.id] as unknown[]).length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">
+                    Selected Files ({(formData[field.id] as File[]).length})
+                  </Label>
+                  {allowMultiple && (formData[field.id] as File[]).length > 1 && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        handleInputChange(field.id, []);
+                        handleBlur(field.id, []);
+                      }}
+                      className="h-6 text-xs text-gray-500 hover:text-red-500"
+                    >
+                      Clear All
+                    </Button>
+                  )}
+                </div>
+                <div className="space-y-1">
+                  {(formData[field.id] as File[]).map((file: File, index: number) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded text-sm"
+                    >
+                      <div className="flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-gray-500" />
+                        <span className="truncate">{file.name}</span>
+                        <span className="text-xs text-gray-500">
+                          ({(file.size / 1024 / 1024).toFixed(2)}MB)
+                        </span>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const files = formData[field.id] as File[];
+                          const updatedFiles = files.filter((_, i) => i !== index);
+                          handleInputChange(field.id, updatedFiles);
+                          handleBlur(field.id, updatedFiles);
+                        }}
+                        className="h-6 w-6 p-0 text-gray-500 hover:text-red-500"
+                      >
+                        <X className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+        }
       case "switch":
         return (
           <div className="flex items-center space-x-2">
@@ -1868,6 +2249,8 @@ export default function FormBuilder() {
       collapsed: false,
       parentId: targetParentId,
       responseValidation: false,
+      // File upload default
+      allowMultiple: type === "file" ? false : undefined,
     };
 
     if (targetParentId) {
@@ -2484,6 +2867,7 @@ export default function FormBuilder() {
                     />
                   </div>
                 )}
+
 
               <Separator />
 
