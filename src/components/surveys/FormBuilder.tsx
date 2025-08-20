@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAppSettings } from "@/contexts/useAppSettings";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -183,6 +183,83 @@ function DraggableField({
   getAvailableFields,
 }: DraggableFieldProps) {
   const { resolvedTheme } = useAppSettings();
+  
+  // Inline editing states
+  const [isEditingLabel, setIsEditingLabel] = useState(false);
+  const [isEditingDescription, setIsEditingDescription] = useState(false);
+  const [isEditingPlaceholder, setIsEditingPlaceholder] = useState(false);
+  const [tempLabel, setTempLabel] = useState(field.label);
+  const [tempDescription, setTempDescription] = useState(field.description || "");
+  const [tempPlaceholder, setTempPlaceholder] = useState(field.placeholder || "");
+  
+  // Update temp values when field changes
+  useEffect(() => {
+    setTempLabel(field.label);
+    setTempDescription(field.description || "");
+    setTempPlaceholder(field.placeholder || "");
+  }, [field.label, field.description, field.placeholder]);
+  
+  // Helper functions for inline editing
+  const saveLabel = () => {
+    onUpdate(field.id, { label: tempLabel.trim() || "Untitled Field" });
+    setIsEditingLabel(false);
+  };
+  
+  const cancelLabelEdit = () => {
+    setTempLabel(field.label);
+    setIsEditingLabel(false);
+  };
+  
+  const saveDescription = () => {
+    onUpdate(field.id, { description: tempDescription.trim() });
+    setIsEditingDescription(false);
+  };
+  
+  const cancelDescriptionEdit = () => {
+    setTempDescription(field.description || "");
+    setIsEditingDescription(false);
+  };
+  
+  const savePlaceholder = () => {
+    onUpdate(field.id, { placeholder: tempPlaceholder.trim() });
+    setIsEditingPlaceholder(false);
+  };
+  
+  const cancelPlaceholderEdit = () => {
+    setTempPlaceholder(field.placeholder || "");
+    setIsEditingPlaceholder(false);
+  };
+  
+  const handleLabelKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      saveLabel();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      cancelLabelEdit();
+    }
+  };
+  
+  const handleDescriptionKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      saveDescription();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      cancelDescriptionEdit();
+    }
+  };
+  
+  const handlePlaceholderKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      savePlaceholder();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      cancelPlaceholderEdit();
+    }
+  };
+  
   const {
     attributes,
     listeners,
@@ -207,9 +284,55 @@ function DraggableField({
       case "email":
       case "tel":
       case "number":
-        return <Input type={field.type} placeholder={field.placeholder} />;
+        return (
+          <div className="relative">
+            {isEditingPlaceholder ? (
+              <Input
+                value={tempPlaceholder}
+                onChange={(e) => setTempPlaceholder(e.target.value)}
+                onKeyDown={handlePlaceholderKeyDown}
+                onBlur={savePlaceholder}
+                className="text-sm"
+                autoFocus
+                placeholder="Enter placeholder text"
+              />
+            ) : (
+              <Input 
+                type={field.type} 
+                placeholder={field.placeholder || "Click to set placeholder"}
+                onClick={() => setIsEditingPlaceholder(true)}
+                className="cursor-text"
+                readOnly
+                title="Click to edit placeholder text"
+              />
+            )}
+          </div>
+        );
       case "textarea":
-        return <Textarea placeholder={field.placeholder} rows={3} />;
+        return (
+          <div className="relative">
+            {isEditingPlaceholder ? (
+              <Input
+                value={tempPlaceholder}
+                onChange={(e) => setTempPlaceholder(e.target.value)}
+                onKeyDown={handlePlaceholderKeyDown}
+                onBlur={savePlaceholder}
+                className="text-sm"
+                autoFocus
+                placeholder="Enter placeholder text"
+              />
+            ) : (
+              <Textarea 
+                placeholder={field.placeholder || "Click to set placeholder"}
+                onClick={() => setIsEditingPlaceholder(true)}
+                className="cursor-text"
+                readOnly
+                rows={3}
+                title="Click to edit placeholder text"
+              />
+            )}
+          </div>
+        );
       case "select":
         return (
           <div className="space-y-3">
@@ -510,9 +633,58 @@ function DraggableField({
               </CollapsibleTrigger>
               <LayoutPanelTop className="w-4 h-4" />
               <div>
-                <h3 className="font-medium">{field.label}</h3>
-                {field.description && (
-                  <p className="text-sm">{field.description}</p>
+                {/* Editable Section Title */}
+                {isEditingLabel ? (
+                  <Input
+                    value={tempLabel}
+                    onChange={(e) => setTempLabel(e.target.value)}
+                    onKeyDown={handleLabelKeyDown}
+                    onBlur={saveLabel}
+                    className="font-medium h-7 min-w-48 text-base"
+                    autoFocus
+                    placeholder="Enter section title"
+                  />
+                ) : (
+                  <h3 
+                    className="font-medium cursor-text hover:bg-gray-100 dark:hover:bg-gray-700 px-2 py-1 rounded -mx-2 -my-1 transition-colors"
+                    onClick={() => setIsEditingLabel(true)}
+                    title="Click to edit section title"
+                  >
+                    {field.label}
+                  </h3>
+                )}
+                
+                {/* Editable Section Description */}
+                {isEditingDescription ? (
+                  <Input
+                    value={tempDescription}
+                    onChange={(e) => setTempDescription(e.target.value)}
+                    onKeyDown={handleDescriptionKeyDown}
+                    onBlur={saveDescription}
+                    className="text-sm mt-0.5 h-6"
+                    autoFocus
+                    placeholder="Enter section description (optional)"
+                  />
+                ) : (
+                  <div className="mt-0.5">
+                    {field.description ? (
+                      <p 
+                        className="text-sm text-gray-600 dark:text-gray-400 cursor-text hover:bg-gray-100 dark:hover:bg-gray-700 px-2 py-1 rounded -mx-2 -my-1 transition-colors"
+                        onClick={() => setIsEditingDescription(true)}
+                        title="Click to edit section description"
+                      >
+                        {field.description}
+                      </p>
+                    ) : (
+                      <p 
+                        className="text-sm text-gray-400 dark:text-gray-500 cursor-text hover:bg-gray-100 dark:hover:bg-gray-700 px-2 py-1 rounded -mx-2 -my-1 transition-colors italic"
+                        onClick={() => setIsEditingDescription(true)}
+                        title="Click to add section description"
+                      >
+                        Click to add description
+                      </p>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
@@ -584,12 +756,29 @@ function DraggableField({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <Label className="text-base font-medium">
-                {field.label}
-                {field.required && (
-                  <span className="text-destructive ml-1">*</span>
-                )}
-              </Label>
+              {/* Editable Label */}
+              {isEditingLabel ? (
+                <Input
+                  value={tempLabel}
+                  onChange={(e) => setTempLabel(e.target.value)}
+                  onKeyDown={handleLabelKeyDown}
+                  onBlur={saveLabel}
+                  className="text-base font-medium h-8 min-w-48"
+                  autoFocus
+                  placeholder="Enter field label"
+                />
+              ) : (
+                <Label 
+                  className="text-base font-medium cursor-text hover:bg-gray-100 dark:hover:bg-gray-700 px-2 py-1 rounded -mx-2 -my-1 transition-colors"
+                  onClick={() => setIsEditingLabel(true)}
+                  title="Click to edit label"
+                >
+                  {field.label}
+                  {field.required && (
+                    <span className="text-destructive ml-1">*</span>
+                  )}
+                </Label>
+              )}
               {field.isConditional && field.conditionRules && field.conditionRules.length > 0 && (
                 <Badge variant="outline" className="h-5 px-2 text-xs bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800">
                   <Zap className="w-3 h-3 mr-1" />
@@ -597,10 +786,38 @@ function DraggableField({
                 </Badge>
               )}
             </div>
-            {field.description && (
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                {field.description}
-              </p>
+            
+            {/* Editable Description */}
+            {isEditingDescription ? (
+              <Input
+                value={tempDescription}
+                onChange={(e) => setTempDescription(e.target.value)}
+                onKeyDown={handleDescriptionKeyDown}
+                onBlur={saveDescription}
+                className="text-sm mt-0.5 h-7"
+                autoFocus
+                placeholder="Enter field description (optional)"
+              />
+            ) : (
+              <div className="mt-0.5">
+                {field.description ? (
+                  <p 
+                    className="text-sm text-gray-500 dark:text-gray-400 cursor-text hover:bg-gray-100 dark:hover:bg-gray-700 px-2 py-1 rounded -mx-2 -my-1 transition-colors"
+                    onClick={() => setIsEditingDescription(true)}
+                    title="Click to edit description"
+                  >
+                    {field.description}
+                  </p>
+                ) : (
+                  <p 
+                    className="text-sm text-gray-400 dark:text-gray-500 cursor-text hover:bg-gray-100 dark:hover:bg-gray-700 px-2 py-1 rounded -mx-2 -my-1 transition-colors italic"
+                    onClick={() => setIsEditingDescription(true)}
+                    title="Click to add description"
+                  >
+                    Click to add description
+                  </p>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -726,62 +943,6 @@ function DraggableField({
       <div className="space-y-3">
         <Separator />
         
-        {/* Inline Field Configuration */}
-        <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4 space-y-4">
-          <div className="flex items-center gap-2 mb-3">
-            <Settings className="w-4 h-4 text-gray-600 dark:text-gray-400" />
-            <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Field Settings
-            </Label>
-          </div>
-          
-          {/* Basic Properties */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor={`${field.id}-label`} className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                {field.type === "section" ? "Section Title" : "Label"}
-              </Label>
-              <Input
-                id={`${field.id}-label`}
-                value={field.label}
-                onChange={(e) => onUpdate(field.id, { label: e.target.value })}
-                className="mt-1 h-8 text-sm"
-                placeholder={field.type === "section" ? "Enter section title" : "Enter field label"}
-              />
-            </div>
-            
-            <div>
-              <Label htmlFor={`${field.id}-description`} className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                Description
-              </Label>
-              <Input
-                id={`${field.id}-description`}
-                value={field.description || ""}
-                onChange={(e) => onUpdate(field.id, { description: e.target.value })}
-                className="mt-1 h-8 text-sm"
-                placeholder={field.type === "section" ? "Section description (optional)" : "Field description (optional)"}
-              />
-            </div>
-          </div>
-          
-          {/* Placeholder for applicable field types */}
-          {field.type !== "checkbox" && 
-           field.type !== "switch" && 
-           field.type !== "section" && (
-            <div>
-              <Label htmlFor={`${field.id}-placeholder`} className="text-xs font-medium text-gray-600 dark:text-gray-400">
-                Placeholder
-              </Label>
-              <Input
-                id={`${field.id}-placeholder`}
-                value={field.placeholder || ""}
-                onChange={(e) => onUpdate(field.id, { placeholder: e.target.value })}
-                className="mt-1 h-8 text-sm"
-                placeholder="Enter placeholder text"
-              />
-            </div>
-          )}
-        </div>
         
         {renderField()}
         {/* Inline Response Validation UI */}
