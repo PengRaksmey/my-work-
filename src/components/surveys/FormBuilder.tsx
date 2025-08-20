@@ -82,6 +82,7 @@ import {
   EllipsisVertical,
   Square,
   Upload,
+  Zap,
 } from "lucide-react";
 
 // Response Validation interfaces
@@ -108,6 +109,15 @@ interface ValidationRule {
   allowedTypes?: string[];
 }
 
+// Conditional Logic interfaces
+interface ConditionRule {
+  id: string;
+  sourceFieldId: string;
+  operator: "equals" | "not_equals" | "contains" | "not_contains" | "greater_than" | "less_than" | "is_empty" | "is_not_empty";
+  value?: string | number | boolean;
+  logic?: "and" | "or";
+}
+
 interface FieldOption {
   label: string;
   value: string | number;
@@ -130,6 +140,10 @@ interface FormField {
   validationMessage?: string;
   // File upload specific property
   allowMultiple?: boolean;
+  // Conditional logic properties
+  isConditional?: boolean;
+  conditionRules?: ConditionRule[];
+  conditionLogic?: "and" | "or"; // How to combine multiple condition rules
 }
 
 const fieldTypes = [
@@ -156,6 +170,7 @@ interface DraggableFieldProps {
   onDuplicate: (field: FormField) => void;
   onToggleSection: (id: string) => void;
   onAddField: (type: string, parentId?: string) => void;
+  allFields: FormField[];
 }
 
 function DraggableField({
@@ -167,6 +182,7 @@ function DraggableField({
   onDuplicate,
   onToggleSection,
   onAddField,
+  allFields,
 }: DraggableFieldProps) {
   const { resolvedTheme } = useAppSettings();
   const {
@@ -540,6 +556,7 @@ function DraggableField({
                 onDuplicate={onDuplicate}
                 onToggleSection={onToggleSection}
                 onAddField={onAddField}
+                allFields={allFields}
               />
             </div>
           </CollapsibleContent>
@@ -556,6 +573,8 @@ function DraggableField({
         "group relative p-4 border border-l-8 rounded-lg transition-colors",
         selectedField?.id === field.id
           ? "border-blue-500"
+          : field.isConditional && field.conditionRules && field.conditionRules.length > 0
+          ? "border-yellow-400 hover:border-yellow-500"
           : resolvedTheme === "dark"
           ? "border-gray-600 hover:border-gray-500"
           : "border-gray-200 hover:border-gray-300"
@@ -573,12 +592,20 @@ function DraggableField({
             <GripVertical className="w-4 h-4" />
           </div>
           <div>
-            <Label className="text-base font-medium">
-              {field.label}
-              {field.required && (
-                <span className="text-destructive ml-1">*</span>
+            <div className="flex items-center gap-2">
+              <Label className="text-base font-medium">
+                {field.label}
+                {field.required && (
+                  <span className="text-destructive ml-1">*</span>
+                )}
+              </Label>
+              {field.isConditional && field.conditionRules && field.conditionRules.length > 0 && (
+                <Badge variant="outline" className="h-5 px-2 text-xs bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800">
+                  <Zap className="w-3 h-3 mr-1" />
+                  Conditional
+                </Badge>
               )}
-            </Label>
+            </div>
             {field.description && (
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
                 {field.description}
@@ -1361,6 +1388,186 @@ function DraggableField({
             </div>
           </div>
         )}
+        
+        {/* Inline Conditional Logic UI */}
+        {field.isConditional && (
+          <div className="mt-4 p-4 border rounded-lg">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Label className="text-sm font-medium">
+                    Conditional Logic Rules
+                  </Label>
+                </div>
+                <Badge variant="secondary" className="h-5 px-2 text-xs">
+                  {field.conditionRules?.length || 0} rules
+                </Badge>
+              </div>
+
+              <div className="space-y-3">
+                {(field.conditionRules || []).map((rule, index) => (
+                  <div key={rule.id} className="p-3 border rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <Badge variant="outline" className="text-xs">
+                        Rule {index + 1}
+                      </Badge>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          const updatedRules = field.conditionRules?.filter(r => r.id !== rule.id) || [];
+                          onUpdate(field.id, { conditionRules: updatedRules });
+                        }}
+                        className="h-6 w-6 p-0"
+                      >
+                        <X className="w-3 h-3" />
+                      </Button>
+                    </div>
+                    
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <Label className="text-xs">Field</Label>
+                        <Select
+                          value={rule.sourceFieldId}
+                          onValueChange={(value) => {
+                            const updatedRules = field.conditionRules?.map(r =>
+                              r.id === rule.id ? { ...r, sourceFieldId: value } : r
+                            ) || [];
+                            onUpdate(field.id, { conditionRules: updatedRules });
+                          }}
+                        >
+                          <SelectTrigger className="h-7 text-xs">
+                            <SelectValue placeholder="Select field" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {/* Get all available fields for conditions */}
+                            {(() => {
+                              const getAvailableFields = (fields: FormField[]): FormField[] => {
+                                let availableFields: FormField[] = [];
+                                fields.forEach(f => {
+                                  if (f.id !== field.id && f.type !== "section") {
+                                    availableFields.push(f);
+                                  }
+                                  if (f.children) {
+                                    availableFields = [...availableFields, ...getAvailableFields(f.children)];
+                                  }
+                                });
+                                return availableFields;
+                              };
+                              
+                              const availableFields = getAvailableFields(allFields);
+                              
+                              if (availableFields.length === 0) {
+                                return (
+                                  <SelectItem value="" disabled>No fields available</SelectItem>
+                                );
+                              }
+                              
+                              return availableFields.map((f) => (
+                                <SelectItem key={f.id} value={f.id}>
+                                  {f.label}
+                                </SelectItem>
+                              ));
+                            })()}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      <div>
+                        <Label className="text-xs">Condition</Label>
+                        <Select
+                          value={rule.operator}
+                          onValueChange={(value) => {
+                            const updatedRules = field.conditionRules?.map(r =>
+                              r.id === rule.id ? { ...r, operator: value as ConditionRule["operator"] } : r
+                            ) || [];
+                            onUpdate(field.id, { conditionRules: updatedRules });
+                          }}
+                        >
+                          <SelectTrigger className="h-7 text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="equals">Equals</SelectItem>
+                            <SelectItem value="not_equals">Not equals</SelectItem>
+                            <SelectItem value="contains">Contains</SelectItem>
+                            <SelectItem value="not_contains">Not contains</SelectItem>
+                            <SelectItem value="greater_than">Greater than</SelectItem>
+                            <SelectItem value="less_than">Less than</SelectItem>
+                            <SelectItem value="is_empty">Is empty</SelectItem>
+                            <SelectItem value="is_not_empty">Is not empty</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      
+                      <div>
+                        <Label className="text-xs">Value</Label>
+                        <Input
+                          value={rule.value?.toString() || ""}
+                          onChange={(e) => {
+                            const updatedRules = field.conditionRules?.map(r =>
+                              r.id === rule.id ? { ...r, value: e.target.value } : r
+                            ) || [];
+                            onUpdate(field.id, { conditionRules: updatedRules });
+                          }}
+                          placeholder="Enter value..."
+                          className="h-7 text-xs"
+                          disabled={rule.operator === "is_empty" || rule.operator === "is_not_empty"}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                {/* Add New Rule Button */}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const newRule: ConditionRule = {
+                      id: `condition_${Date.now()}`,
+                      sourceFieldId: "",
+                      operator: "equals",
+                      value: "",
+                    };
+                    const updatedRules = [...(field.conditionRules || []), newRule];
+                    onUpdate(field.id, { conditionRules: updatedRules });
+                  }}
+                  className="w-full"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Condition Rule
+                </Button>
+
+                {/* Logic Operator for Multiple Rules */}
+                {(field.conditionRules?.length || 0) > 1 && (
+                  <div>
+                    <Label className="text-xs font-medium">
+                      Logic between rules
+                    </Label>
+                    <RadioGroup
+                      value={field.conditionLogic || "and"}
+                      onValueChange={(value) =>
+                        onUpdate(field.id, { conditionLogic: value as "and" | "or" })
+                      }
+                      className="flex gap-4 mt-2"
+                    >
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="and" id={`${field.id}_and`} />
+                        <Label htmlFor={`${field.id}_and`} className="text-xs">AND (all must be true)</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="or" id={`${field.id}_or`} />
+                        <Label htmlFor={`${field.id}_or`} className="text-xs">OR (any can be true)</Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+        
         <Separator />
         <div className="flex items-center justify-end gap-2">
           <Label htmlFor={`${field.id}_required`} className="text-sm">
@@ -1388,6 +1595,14 @@ function DraggableField({
               >
                 Response Validation
               </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
+                checked={!!field.isConditional}
+                onCheckedChange={(checked) =>
+                  onUpdate(field.id, { isConditional: checked })
+                }
+              >
+                Conditional Logic
+              </DropdownMenuCheckboxItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -1406,6 +1621,7 @@ interface SectionDropZoneProps {
   onDuplicate: (field: FormField) => void;
   onToggleSection: (id: string) => void;
   onAddField: (type: string, parentId?: string) => void;
+  allFields: FormField[];
 }
 
 function SectionDropZone({
@@ -1418,6 +1634,7 @@ function SectionDropZone({
   onDuplicate,
   onToggleSection,
   onAddField,
+  allFields,
 }: SectionDropZoneProps) {
   const { resolvedTheme } = useAppSettings();
   const fieldIds = fields.map((field) => field.id);
@@ -1440,6 +1657,7 @@ function SectionDropZone({
               onDuplicate={onDuplicate}
               onToggleSection={onToggleSection}
               onAddField={onAddField}
+              allFields={allFields}
             />
           ))
         ) : (
@@ -1515,6 +1733,49 @@ function PreviewForm({
       }
     }
     return null;
+  };
+
+  // Condition evaluation logic
+  const evaluateCondition = (rule: ConditionRule): boolean => {
+    const sourceValue = formData[rule.sourceFieldId];
+    const ruleValue = rule.value;
+
+    switch (rule.operator) {
+      case "equals":
+        return sourceValue === ruleValue;
+      case "not_equals":
+        return sourceValue !== ruleValue;
+      case "contains":
+        return String(sourceValue || "").toLowerCase().includes(String(ruleValue || "").toLowerCase());
+      case "not_contains":
+        return !String(sourceValue || "").toLowerCase().includes(String(ruleValue || "").toLowerCase());
+      case "greater_than":
+        return Number(sourceValue) > Number(ruleValue);
+      case "less_than":
+        return Number(sourceValue) < Number(ruleValue);
+      case "is_empty":
+        return !sourceValue || (Array.isArray(sourceValue) && sourceValue.length === 0) || String(sourceValue).trim() === "";
+      case "is_not_empty":
+        return !!sourceValue && !(Array.isArray(sourceValue) && sourceValue.length === 0) && String(sourceValue).trim() !== "";
+      default:
+        return false;
+    }
+  };
+
+  // Check if field should be visible based on conditions
+  const isFieldVisible = (field: FormField): boolean => {
+    if (!field.isConditional || !field.conditionRules || field.conditionRules.length === 0) {
+      return true; // Show field if no conditions are set
+    }
+
+    const logic = field.conditionLogic || "and";
+    const results = field.conditionRules.map(rule => evaluateCondition(rule));
+
+    if (logic === "and") {
+      return results.every(result => result); // All conditions must be true
+    } else {
+      return results.some(result => result); // At least one condition must be true
+    }
   };
 
   // Validation evaluation function
@@ -2010,55 +2271,57 @@ function PreviewForm({
   };
 
   const renderPreviewFields = (fields: FormField[]): React.ReactNode => {
-    return fields.map((field) => {
-      if (field.type === "section") {
+    return fields
+      .filter(field => isFieldVisible(field)) // Only render visible fields
+      .map((field) => {
+        if (field.type === "section") {
+          return (
+            <div
+              key={field.id}
+              className="space-y-4 p-4 border rounded-lg border-amber-400"
+            >
+              <div>
+                <h3 className="text-lg font-semibold">{field.label}</h3>
+                {field.description && (
+                  <p className="text-sm mt-1">{field.description}</p>
+                )}
+              </div>
+              <div className="space-y-4">
+                {field.children && renderPreviewFields(field.children)}
+              </div>
+            </div>
+          );
+        }
+
         return (
           <div
             key={field.id}
-            className="space-y-4 p-4 border rounded-lg border-amber-400"
+            className="space-y-4 group relative p-4 border border-dashed border-black dark:border-white rounded-lg transition-colors"
           >
-            <div>
-              <h3 className="text-lg font-semibold">{field.label}</h3>
+            <div className="space-y-1">
+              <Label className="text-sm font-medium">
+                {field.label}
+                {field.required && (
+                  <span className="text-destructive ml-1">*</span>
+                )}
+              </Label>
               {field.description && (
-                <p className="text-sm mt-1">{field.description}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
+                  {field.description}
+                </p>
               )}
             </div>
-            <div className="space-y-4">
-              {field.children && renderPreviewFields(field.children)}
-            </div>
-          </div>
-        );
-      }
-
-      return (
-        <div
-          key={field.id}
-          className="space-y-4 group relative p-4 border border-dashed border-black dark:border-white rounded-lg transition-colors"
-        >
-          <div className="space-y-1">
-            <Label className="text-sm font-medium">
-              {field.label}
-              {field.required && (
-                <span className="text-destructive ml-1">*</span>
-              )}
-            </Label>
-            {field.description && (
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                {field.description}
-              </p>
+            {renderPreviewField(field)}
+            {/* Display validation errors */}
+            {fieldErrors[field.id] && (
+              <div className="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-1">
+                <X className="w-4 h-4" />
+                {fieldErrors[field.id]}
+              </div>
             )}
           </div>
-          {renderPreviewField(field)}
-          {/* Display validation errors */}
-          {fieldErrors[field.id] && (
-            <div className="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-1">
-              <X className="w-4 h-4" />
-              {fieldErrors[field.id]}
-            </div>
-          )}
-        </div>
-      );
-    });
+        );
+      });
   };
 
   return (
@@ -2548,6 +2811,7 @@ export default function FormBuilder() {
               onDuplicate={duplicateField}
               onToggleSection={toggleSection}
               onAddField={addField}
+              allFields={formFields}
             />
           ))}
         </div>
