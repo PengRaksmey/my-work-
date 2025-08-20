@@ -171,6 +171,7 @@ interface DraggableFieldProps {
   onToggleSection: (id: string) => void;
   onAddField: (type: string, parentId?: string) => void;
   allFields: FormField[];
+  getAvailableFields: (fields: FormField[], excludeFieldId?: string) => FormField[];
 }
 
 function DraggableField({
@@ -183,6 +184,7 @@ function DraggableField({
   onToggleSection,
   onAddField,
   allFields,
+  getAvailableFields,
 }: DraggableFieldProps) {
   const { resolvedTheme } = useAppSettings();
   const {
@@ -557,6 +559,7 @@ function DraggableField({
                 onToggleSection={onToggleSection}
                 onAddField={onAddField}
                 allFields={allFields}
+                getAvailableFields={getAvailableFields}
               />
             </div>
           </CollapsibleContent>
@@ -1442,20 +1445,7 @@ function DraggableField({
                           <SelectContent>
                             {/* Get all available fields for conditions */}
                             {(() => {
-                              const getAvailableFields = (fields: FormField[]): FormField[] => {
-                                let availableFields: FormField[] = [];
-                                fields.forEach(f => {
-                                  if (f.id !== field.id && f.type !== "section") {
-                                    availableFields.push(f);
-                                  }
-                                  if (f.children) {
-                                    availableFields = [...availableFields, ...getAvailableFields(f.children)];
-                                  }
-                                });
-                                return availableFields;
-                              };
-                              
-                              const availableFields = getAvailableFields(allFields);
+                              const availableFields = getAvailableFields(allFields, field.id);
                               
                               if (availableFields.length === 0) {
                                 return (
@@ -1463,9 +1453,9 @@ function DraggableField({
                                 );
                               }
                               
-                              return availableFields.map((f) => (
+                              return availableFields.map((f: FormField) => (
                                 <SelectItem key={f.id} value={f.id}>
-                                  {f.label}
+                                  {f.label} ({f.type})
                                 </SelectItem>
                               ));
                             })()}
@@ -1488,32 +1478,130 @@ function DraggableField({
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="equals">Equals</SelectItem>
-                            <SelectItem value="not_equals">Not equals</SelectItem>
-                            <SelectItem value="contains">Contains</SelectItem>
-                            <SelectItem value="not_contains">Not contains</SelectItem>
-                            <SelectItem value="greater_than">Greater than</SelectItem>
-                            <SelectItem value="less_than">Less than</SelectItem>
-                            <SelectItem value="is_empty">Is empty</SelectItem>
-                            <SelectItem value="is_not_empty">Is not empty</SelectItem>
+                            {(() => {
+                              const sourceField = getAvailableFields(allFields, field.id).find((f: FormField) => f.id === rule.sourceFieldId);
+                              
+                              // Base operators available for all field types
+                              const baseOperators = [
+                                { value: "equals", label: "Equals" },
+                                { value: "not_equals", label: "Not equals" },
+                                { value: "is_empty", label: "Is empty" },
+                                { value: "is_not_empty", label: "Is not empty" },
+                              ];
+                              
+                              // Additional operators based on field type
+                              let additionalOperators: Array<{value: string, label: string}> = [];
+                              
+                              if (sourceField?.type === "checkbox") {
+                                additionalOperators = [
+                                  { value: "contains", label: "Contains (any selected)" },
+                                  { value: "not_contains", label: "Not contains (none selected)" },
+                                  { value: "greater_than", label: "More than X selected" },
+                                  { value: "less_than", label: "Less than X selected" },
+                                ];
+                              } else if (sourceField?.type === "select" || sourceField?.type === "radio") {
+                                additionalOperators = [
+                                  { value: "contains", label: "Contains text" },
+                                  { value: "not_contains", label: "Not contains text" },
+                                ];
+                              } else if (sourceField?.type === "number") {
+                                additionalOperators = [
+                                  { value: "greater_than", label: "Greater than" },
+                                  { value: "less_than", label: "Less than" },
+                                ];
+                              } else {
+                                // Text fields and others
+                                additionalOperators = [
+                                  { value: "contains", label: "Contains" },
+                                  { value: "not_contains", label: "Not contains" },
+                                  { value: "greater_than", label: "Greater than" },
+                                  { value: "less_than", label: "Less than" },
+                                ];
+                              }
+                              
+                              const allOperators = [...baseOperators, ...additionalOperators];
+                              
+                              return allOperators.map(op => (
+                                <SelectItem key={op.value} value={op.value}>
+                                  {op.label}
+                                </SelectItem>
+                              ));
+                            })()}
                           </SelectContent>
                         </Select>
                       </div>
                       
                       <div>
                         <Label className="text-xs">Value</Label>
-                        <Input
-                          value={rule.value?.toString() || ""}
-                          onChange={(e) => {
-                            const updatedRules = field.conditionRules?.map(r =>
-                              r.id === rule.id ? { ...r, value: e.target.value } : r
-                            ) || [];
-                            onUpdate(field.id, { conditionRules: updatedRules });
-                          }}
-                          placeholder="Enter value..."
-                          className="h-7 text-xs"
-                          disabled={rule.operator === "is_empty" || rule.operator === "is_not_empty"}
-                        />
+                        {(() => {
+                          const sourceField = getAvailableFields(allFields, field.id).find((f: FormField) => f.id === rule.sourceFieldId);
+                          const isDisabled = rule.operator === "is_empty" || rule.operator === "is_not_empty";
+                          
+                          // For checkbox fields with greater_than/less_than, show number input for count
+                          if (sourceField?.type === "checkbox" && (rule.operator === "greater_than" || rule.operator === "less_than")) {
+                            return (
+                              <Input
+                                type="number"
+                                value={rule.value?.toString() || ""}
+                                onChange={(e) => {
+                                  const updatedRules = field.conditionRules?.map(r =>
+                                    r.id === rule.id ? { ...r, value: parseInt(e.target.value) || 0 } : r
+                                  ) || [];
+                                  onUpdate(field.id, { conditionRules: updatedRules });
+                                }}
+                                placeholder="Number of selections"
+                                className="h-7 text-xs"
+                                disabled={isDisabled}
+                                min="0"
+                              />
+                            );
+                          }
+                          
+                          // For select/radio/checkbox fields with equals/not_equals, show dropdown of options
+                          if ((sourceField?.type === "select" || sourceField?.type === "radio" || sourceField?.type === "checkbox") && 
+                              (rule.operator === "equals" || rule.operator === "not_equals") && 
+                              sourceField.options && sourceField.options.length > 0) {
+                            return (
+                              <Select
+                                value={rule.value?.toString() || ""}
+                                onValueChange={(value) => {
+                                  const updatedRules = field.conditionRules?.map(r =>
+                                    r.id === rule.id ? { ...r, value } : r
+                                  ) || [];
+                                  onUpdate(field.id, { conditionRules: updatedRules });
+                                }}
+                                disabled={isDisabled}
+                              >
+                                <SelectTrigger className="h-7 text-xs">
+                                  <SelectValue placeholder="Select option" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {sourceField.options?.map((option: FieldOption, idx: number) => (
+                                    <SelectItem key={idx} value={String(option.value)}>
+                                      {option.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            );
+                          }
+                          
+                          // Default text input for other cases
+                          return (
+                            <Input
+                              value={rule.value?.toString() || ""}
+                              onChange={(e) => {
+                                const updatedRules = field.conditionRules?.map(r =>
+                                  r.id === rule.id ? { ...r, value: e.target.value } : r
+                                ) || [];
+                                onUpdate(field.id, { conditionRules: updatedRules });
+                              }}
+                              placeholder="Enter value..."
+                              className="h-7 text-xs"
+                              disabled={isDisabled}
+                            />
+                          );
+                        })()}
                       </div>
                     </div>
                   </div>
@@ -1622,6 +1710,7 @@ interface SectionDropZoneProps {
   onToggleSection: (id: string) => void;
   onAddField: (type: string, parentId?: string) => void;
   allFields: FormField[];
+  getAvailableFields: (fields: FormField[], excludeFieldId?: string) => FormField[];
 }
 
 function SectionDropZone({
@@ -1635,6 +1724,7 @@ function SectionDropZone({
   onToggleSection,
   onAddField,
   allFields,
+  getAvailableFields,
 }: SectionDropZoneProps) {
   const { resolvedTheme } = useAppSettings();
   const fieldIds = fields.map((field) => field.id);
@@ -1658,6 +1748,7 @@ function SectionDropZone({
               onToggleSection={onToggleSection}
               onAddField={onAddField}
               allFields={allFields}
+              getAvailableFields={getAvailableFields}
             />
           ))
         ) : (
@@ -1740,23 +1831,64 @@ function PreviewForm({
     const sourceValue = formData[rule.sourceFieldId];
     const ruleValue = rule.value;
 
+    // Get the source field to understand its type
+    const sourceField = findFieldInArray(formFields, rule.sourceFieldId);
+
     switch (rule.operator) {
       case "equals":
-        return sourceValue === ruleValue;
+        if (sourceField?.type === "checkbox" && Array.isArray(sourceValue)) {
+          // For checkboxes, check if the specific value is selected
+          return sourceValue.includes(String(ruleValue));
+        }
+        return String(sourceValue) === String(ruleValue);
+
       case "not_equals":
-        return sourceValue !== ruleValue;
+        if (sourceField?.type === "checkbox" && Array.isArray(sourceValue)) {
+          // For checkboxes, check if the specific value is NOT selected
+          return !sourceValue.includes(String(ruleValue));
+        }
+        return String(sourceValue) !== String(ruleValue);
+
       case "contains":
+        if (sourceField?.type === "checkbox" && Array.isArray(sourceValue)) {
+          // For checkboxes, check if any selected value contains the rule value
+          return sourceValue.some(val => String(val).toLowerCase().includes(String(ruleValue || "").toLowerCase()));
+        }
         return String(sourceValue || "").toLowerCase().includes(String(ruleValue || "").toLowerCase());
+
       case "not_contains":
+        if (sourceField?.type === "checkbox" && Array.isArray(sourceValue)) {
+          // For checkboxes, check if no selected value contains the rule value
+          return !sourceValue.some(val => String(val).toLowerCase().includes(String(ruleValue || "").toLowerCase()));
+        }
         return !String(sourceValue || "").toLowerCase().includes(String(ruleValue || "").toLowerCase());
+
       case "greater_than":
+        if (sourceField?.type === "checkbox" && Array.isArray(sourceValue)) {
+          // For checkboxes, compare the count of selected items
+          return sourceValue.length > Number(ruleValue);
+        }
         return Number(sourceValue) > Number(ruleValue);
+
       case "less_than":
+        if (sourceField?.type === "checkbox" && Array.isArray(sourceValue)) {
+          // For checkboxes, compare the count of selected items
+          return sourceValue.length < Number(ruleValue);
+        }
         return Number(sourceValue) < Number(ruleValue);
+
       case "is_empty":
-        return !sourceValue || (Array.isArray(sourceValue) && sourceValue.length === 0) || String(sourceValue).trim() === "";
+        if (sourceField?.type === "checkbox") {
+          return !Array.isArray(sourceValue) || sourceValue.length === 0;
+        }
+        return !sourceValue || String(sourceValue).trim() === "";
+
       case "is_not_empty":
-        return !!sourceValue && !(Array.isArray(sourceValue) && sourceValue.length === 0) && String(sourceValue).trim() !== "";
+        if (sourceField?.type === "checkbox") {
+          return Array.isArray(sourceValue) && sourceValue.length > 0;
+        }
+        return !!sourceValue && String(sourceValue).trim() !== "";
+
       default:
         return false;
     }
@@ -2382,6 +2514,20 @@ export default function FormBuilder() {
   const generateId = () =>
     `field_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
+  // Helper function to get all available fields for conditions
+  const getAvailableFields = (fields: FormField[], excludeFieldId?: string): FormField[] => {
+    let availableFields: FormField[] = [];
+    fields.forEach((f: FormField) => {
+      if (f.id !== excludeFieldId && f.type !== "section") {
+        availableFields.push(f);
+      }
+      if (f.children) {
+        availableFields = [...availableFields, ...getAvailableFields(f.children, excludeFieldId)];
+      }
+    });
+    return availableFields;
+  };
+
   // Validate form title
   const validateTitle = (title: string) => {
     if (!title.trim()) {
@@ -2812,6 +2958,7 @@ export default function FormBuilder() {
               onToggleSection={toggleSection}
               onAddField={addField}
               allFields={formFields}
+              getAvailableFields={getAvailableFields}
             />
           ))}
         </div>
