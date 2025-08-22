@@ -113,7 +113,15 @@ interface ValidationRule {
 interface ConditionRule {
   id: string;
   sourceFieldId: string;
-  operator: "equals" | "not_equals" | "contains" | "not_contains" | "greater_than" | "less_than" | "is_empty" | "is_not_empty";
+  operator:
+    | "equals"
+    | "not_equals"
+    | "contains"
+    | "not_contains"
+    | "greater_than"
+    | "less_than"
+    | "is_empty"
+    | "is_not_empty";
   value?: string | number | boolean;
   logic?: "and" | "or";
 }
@@ -171,7 +179,10 @@ interface DraggableFieldProps {
   onToggleSection: (id: string) => void;
   onAddField: (type: string, parentId?: string) => void;
   allFields: FormField[];
-  getAvailableFields: (fields: FormField[], excludeFieldId?: string) => FormField[];
+  getAvailableFields: (
+    fields: FormField[],
+    excludeFieldId?: string
+  ) => FormField[];
 }
 
 function DraggableField({
@@ -187,73 +198,29 @@ function DraggableField({
   getAvailableFields,
 }: DraggableFieldProps) {
   const { resolvedTheme } = useAppSettings();
-  
+
   // Inline editing states
-  const [isEditingLabel, setIsEditingLabel] = useState(false);
-  const [isEditingDescription, setIsEditingDescription] = useState(false);
   const [isEditingPlaceholder, setIsEditingPlaceholder] = useState(false);
-  const [tempLabel, setTempLabel] = useState(field.label);
-  const [tempDescription, setTempDescription] = useState(field.description || "");
-  const [tempPlaceholder, setTempPlaceholder] = useState(field.placeholder || "");
-  
+  const [tempPlaceholder, setTempPlaceholder] = useState(
+    field.placeholder || ""
+  );
+
   // Update temp values when field changes
   useEffect(() => {
-    setTempLabel(field.label);
-    setTempDescription(field.description || "");
     setTempPlaceholder(field.placeholder || "");
-  }, [field.label, field.description, field.placeholder]);
-  
+  }, [field.placeholder]);
+
   // Helper functions for inline editing
-  const saveLabel = () => {
-    onUpdate(field.id, { label: tempLabel.trim() || "Untitled Field" });
-    setIsEditingLabel(false);
-  };
-  
-  const cancelLabelEdit = () => {
-    setTempLabel(field.label);
-    setIsEditingLabel(false);
-  };
-  
-  const saveDescription = () => {
-    onUpdate(field.id, { description: tempDescription.trim() });
-    setIsEditingDescription(false);
-  };
-  
-  const cancelDescriptionEdit = () => {
-    setTempDescription(field.description || "");
-    setIsEditingDescription(false);
-  };
-  
   const savePlaceholder = () => {
     onUpdate(field.id, { placeholder: tempPlaceholder.trim() });
     setIsEditingPlaceholder(false);
   };
-  
+
   const cancelPlaceholderEdit = () => {
     setTempPlaceholder(field.placeholder || "");
     setIsEditingPlaceholder(false);
   };
-  
-  const handleLabelKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      saveLabel();
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      cancelLabelEdit();
-    }
-  };
-  
-  const handleDescriptionKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      saveDescription();
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      cancelDescriptionEdit();
-    }
-  };
-  
+
   const handlePlaceholderKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -263,7 +230,7 @@ function DraggableField({
       cancelPlaceholderEdit();
     }
   };
-  
+
   const {
     attributes,
     listeners,
@@ -301,8 +268,8 @@ function DraggableField({
                 placeholder="Enter placeholder text"
               />
             ) : (
-              <Input 
-                type={field.type} 
+              <Input
+                type={field.type}
                 placeholder={field.placeholder || "Click to set placeholder"}
                 onClick={() => setIsEditingPlaceholder(true)}
                 className="cursor-text"
@@ -326,7 +293,7 @@ function DraggableField({
                 placeholder="Enter placeholder text"
               />
             ) : (
-              <Textarea 
+              <Textarea
                 placeholder={field.placeholder || "Click to set placeholder"}
                 onClick={() => setIsEditingPlaceholder(true)}
                 className="cursor-text"
@@ -353,7 +320,10 @@ function DraggableField({
                       value={option.label}
                       onChange={(e) => {
                         const newOptions = [...(field.options || [])];
-                        newOptions[index] = { ...option, label: e.target.value };
+                        newOptions[index] = {
+                          ...option,
+                          label: e.target.value,
+                        };
                         onUpdate(field.id, { options: newOptions });
                       }}
                       className="h-8 text-xs"
@@ -364,7 +334,10 @@ function DraggableField({
                       value={option.value}
                       onChange={(e) => {
                         const newOptions = [...(field.options || [])];
-                        newOptions[index] = { ...option, value: e.target.value };
+                        newOptions[index] = {
+                          ...option,
+                          value: e.target.value,
+                        };
                         onUpdate(field.id, { options: newOptions });
                       }}
                       className="h-8 text-xs"
@@ -418,7 +391,10 @@ function DraggableField({
                       value={option.label}
                       onChange={(e) => {
                         const newOptions = [...(field.options || [])];
-                        newOptions[index] = { ...option, label: e.target.value };
+                        newOptions[index] = {
+                          ...option,
+                          label: e.target.value,
+                        };
                         onUpdate(field.id, { options: newOptions });
                       }}
                       className="h-8 text-xs"
@@ -428,7 +404,10 @@ function DraggableField({
                       value={option.value}
                       onChange={(e) => {
                         const newOptions = [...(field.options || [])];
-                        newOptions[index] = { ...option, value: e.target.value };
+                        newOptions[index] = {
+                          ...option,
+                          value: e.target.value,
+                        };
                         onUpdate(field.id, { options: newOptions });
                       }}
                       className="h-8 text-xs"
@@ -482,7 +461,10 @@ function DraggableField({
                       value={option.label}
                       onChange={(e) => {
                         const newOptions = [...(field.options || [])];
-                        newOptions[index] = { ...option, label: e.target.value };
+                        newOptions[index] = {
+                          ...option,
+                          label: e.target.value,
+                        };
                         onUpdate(field.id, { options: newOptions });
                       }}
                       className="h-8 text-xs"
@@ -492,7 +474,10 @@ function DraggableField({
                       value={option.value}
                       onChange={(e) => {
                         const newOptions = [...(field.options || [])];
-                        newOptions[index] = { ...option, value: e.target.value };
+                        newOptions[index] = {
+                          ...option,
+                          value: e.target.value,
+                        };
                         onUpdate(field.id, { options: newOptions });
                       }}
                       className="h-8 text-xs"
@@ -535,52 +520,60 @@ function DraggableField({
         );
       case "date":
         return <Input type="date" />;
-      case "file":
-        {
-          // Extract file constraints from validation rules
-          const fileCountRule = field.validationRules?.find(rule => rule.type === "file_count");
-          const fileSizeRule = field.validationRules?.find(rule => rule.type === "file_size");
-          const fileTypeRule = field.validationRules?.find(rule => rule.type === "file_type");
-          
-          // Combine field property with validation rules
-          const allowMultiple = field.allowMultiple || (fileCountRule && (fileCountRule.max || 1) > 1);
-          const maxFiles = fileCountRule?.max;
-          const maxSize = fileSizeRule?.max;
-          const allowedTypes = fileTypeRule?.allowedTypes;
+      case "file": {
+        // Extract file constraints from validation rules
+        const fileCountRule = field.validationRules?.find(
+          (rule) => rule.type === "file_count"
+        );
+        const fileSizeRule = field.validationRules?.find(
+          (rule) => rule.type === "file_size"
+        );
+        const fileTypeRule = field.validationRules?.find(
+          (rule) => rule.type === "file_type"
+        );
 
-          return (
-            <div className="space-y-3">
-              <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center hover:border-gray-400 dark:hover:border-gray-500 transition-colors">
-                <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {allowMultiple ? "Drop files here or click to upload" : "Drop file here or click to upload"}
-                </p>
-                <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
-                  {allowedTypes?.length 
-                    ? `Accepted: ${allowedTypes.join(", ")}`
-                    : "All file types accepted"
-                  }
-                  {maxSize && ` • Max size: ${maxSize}MB`}
-                  {maxFiles && ` • Max files: ${maxFiles}`}
-                </p>
-              </div>
-              
-              {/* Inline Allow Multiple Files Option */}
-              <div className="flex items-center space-x-2 pt-2">
-                <Checkbox
-                  id={`${field.id}_allow_multiple`}
-                  checked={!!field.allowMultiple}
-                  onCheckedChange={(checked) =>
-                    onUpdate(field.id, { allowMultiple: checked as boolean })
-                  }
-                />
-                <Label htmlFor={`${field.id}_allow_multiple`} className="text-sm">
-                  Allow multiple files
-                </Label>
-              </div>
+        // Combine field property with validation rules
+        const allowMultiple =
+          field.allowMultiple ||
+          (fileCountRule && (fileCountRule.max || 1) > 1);
+        const maxFiles = fileCountRule?.max;
+        const maxSize = fileSizeRule?.max;
+        const allowedTypes = fileTypeRule?.allowedTypes;
+
+        return (
+          <div className="space-y-3">
+            <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center hover:border-gray-400 dark:hover:border-gray-500 transition-colors">
+              <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                {allowMultiple
+                  ? "Drop files here or click to upload"
+                  : "Drop file here or click to upload"}
+              </p>
+              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                {allowedTypes?.length
+                  ? `Accepted: ${allowedTypes.join(", ")}`
+                  : "All file types accepted"}
+                {maxSize && ` • Max size: ${maxSize}MB`}
+                {maxFiles && ` • Max files: ${maxFiles}`}
+              </p>
             </div>
-          );
-        }
+
+            {/* Inline Allow Multiple Files Option */}
+            <div className="flex items-center space-x-2 pt-2">
+              <Checkbox
+                id={`${field.id}_allow_multiple`}
+                checked={!!field.allowMultiple}
+                onCheckedChange={(checked) =>
+                  onUpdate(field.id, { allowMultiple: checked as boolean })
+                }
+              />
+              <Label htmlFor={`${field.id}_allow_multiple`} className="text-sm">
+                Allow multiple files
+              </Label>
+            </div>
+          </div>
+        );
+      }
       case "switch":
         return (
           <div className="flex items-center space-x-2">
@@ -613,12 +606,12 @@ function DraggableField({
             className="flex items-center justify-between p-4 cursor-pointer group"
             onClick={() => onSelect(field)}
           >
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-1 min-w-0">
               <div
                 {...attributes}
                 {...listeners}
                 className={cn(
-                  "cursor-grab active:cursor-grabbing p-1 rounded",
+                  "cursor-grab active:cursor-grabbing p-1 rounded flex-shrink-0",
                   resolvedTheme === "dark"
                     ? "hover:bg-gray-700"
                     : "hover:bg-gray-100"
@@ -627,6 +620,7 @@ function DraggableField({
                 <GripVertical className="w-4 h-4" />
               </div>
               <CollapsibleTrigger
+                className="flex-shrink-0"
                 onClick={(e) => {
                   e.stopPropagation();
                   onToggleSection(field.id);
@@ -638,64 +632,34 @@ function DraggableField({
                   <ChevronDown className="w-4 h-4" />
                 )}
               </CollapsibleTrigger>
-              <LayoutPanelTop className="w-4 h-4" />
-              <div>
-                {/* Editable Section Title */}
-                {isEditingLabel ? (
+              <LayoutPanelTop className="w-4 h-4 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                {/* Section Title Input */}
+                <Input
+                  variant="underline"
+                  value={field.label}
+                  onChange={(e) => {
+                    onUpdate(field.id, { label: e.target.value });
+                  }}
+                  className="h-8 text-xs font-medium w-full min-w-0 sm:min-w-80 md:min-w-96 lg:min-w-[28rem] xl:min-w-[32rem]"
+                  placeholder="Enter section title"
+                />
+
+                {/* Section Description Input */}
+                <div className="mt-0.5">
                   <Input
-                    value={tempLabel}
-                    onChange={(e) => setTempLabel(e.target.value)}
-                    onKeyDown={handleLabelKeyDown}
-                    onBlur={saveLabel}
-                    className="font-medium h-7 min-w-48 text-base"
-                    autoFocus
-                    placeholder="Enter section title"
-                  />
-                ) : (
-                  <h3 
-                    className="font-medium cursor-text hover:bg-gray-100 dark:hover:bg-gray-700 px-2 py-1 rounded -mx-2 -my-1 transition-colors"
-                    onClick={() => setIsEditingLabel(true)}
-                    title="Click to edit section title"
-                  >
-                    {field.label}
-                  </h3>
-                )}
-                
-                {/* Editable Section Description */}
-                {isEditingDescription ? (
-                  <Input
-                    value={tempDescription}
-                    onChange={(e) => setTempDescription(e.target.value)}
-                    onKeyDown={handleDescriptionKeyDown}
-                    onBlur={saveDescription}
-                    className="text-sm mt-0.5 h-6"
-                    autoFocus
+                    variant="underline"
+                    value={field.description || ""}
+                    onChange={(e) => {
+                      onUpdate(field.id, { description: e.target.value });
+                    }}
+                    className="h-8 text-xs text-gray-600 dark:text-gray-400 w-full min-w-0 sm:min-w-72 md:min-w-80 lg:min-w-96 xl:min-w-[28rem]"
                     placeholder="Enter section description (optional)"
                   />
-                ) : (
-                  <div className="mt-0.5">
-                    {field.description ? (
-                      <p 
-                        className="text-sm text-gray-600 dark:text-gray-400 cursor-text hover:bg-gray-100 dark:hover:bg-gray-700 px-2 py-1 rounded -mx-2 -my-1 transition-colors"
-                        onClick={() => setIsEditingDescription(true)}
-                        title="Click to edit section description"
-                      >
-                        {field.description}
-                      </p>
-                    ) : (
-                      <p 
-                        className="text-sm text-gray-400 dark:text-gray-500 cursor-text hover:bg-gray-100 dark:hover:bg-gray-700 px-2 py-1 rounded -mx-2 -my-1 transition-colors italic"
-                        onClick={() => setIsEditingDescription(true)}
-                        title="Click to add section description"
-                      >
-                        Click to add description
-                      </p>
-                    )}
-                  </div>
-                )}
+                </div>
               </div>
             </div>
-            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 ml-2">
               <Button
                 variant="ghost"
                 size="sm"
@@ -748,7 +712,9 @@ function DraggableField({
         "group relative p-4 border border-l-8 rounded-lg transition-colors",
         selectedField?.id === field.id
           ? "border-blue-500"
-          : field.isConditional && field.conditionRules && field.conditionRules.length > 0
+          : field.isConditional &&
+            field.conditionRules &&
+            field.conditionRules.length > 0
           ? "border-yellow-400 hover:border-yellow-500"
           : resolvedTheme === "dark"
           ? "border-gray-600 hover:border-gray-500"
@@ -758,86 +724,63 @@ function DraggableField({
       data-field-id={field.id}
     >
       <div className="flex items-start justify-between mb-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-start gap-2 flex-1 min-w-0">
           <div
             {...attributes}
             {...listeners}
-            className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
+            className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 flex-shrink-0"
           >
             <GripVertical className="w-4 h-4" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              {/* Editable Label */}
-              {isEditingLabel ? (
+          <div className="flex-1 min-w-0 max-w-none">
+            <div className="space-y-1">
+              {/* Label Input */}
+              <div className="flex items-center gap-2">
                 <Input
-                  value={tempLabel}
-                  onChange={(e) => setTempLabel(e.target.value)}
-                  onKeyDown={handleLabelKeyDown}
-                  onBlur={saveLabel}
-                  className="text-base font-medium h-8 min-w-48"
-                  autoFocus
+                  variant="underline"
+                  value={field.label}
+                  onChange={(e) => {
+                    onUpdate(field.id, { label: e.target.value });
+                  }}
+                  className="h-8 text-xs font-medium flex-1 min-w-0 sm:min-w-80 md:min-w-96 lg:min-w-[28rem] xl:min-w-[32rem]"
                   placeholder="Enter field label"
                 />
-              ) : (
-                <Label 
-                  className="text-base font-medium cursor-text hover:bg-gray-100 dark:hover:bg-gray-700 px-2 py-1 rounded -mx-2 -my-1 transition-colors"
-                  onClick={() => setIsEditingLabel(true)}
-                  title="Click to edit label"
-                >
-                  {field.label}
-                  {field.required && (
-                    <span className="text-destructive ml-1">*</span>
+                {field.required && (
+                  <span className="text-destructive ml-1">*</span>
+                )}
+                {field.isConditional &&
+                  field.conditionRules &&
+                  field.conditionRules.length > 0 && (
+                    <Badge
+                      variant="outline"
+                      className="h-5 px-2 text-xs bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800"
+                    >
+                      <Zap className="w-3 h-3 mr-1" />
+                      Conditional
+                    </Badge>
                   )}
-                </Label>
-              )}
-              {field.isConditional && field.conditionRules && field.conditionRules.length > 0 && (
-                <Badge variant="outline" className="h-5 px-2 text-xs bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800">
-                  <Zap className="w-3 h-3 mr-1" />
-                  Conditional
-                </Badge>
-              )}
+              </div>
             </div>
-            
-            {/* Editable Description */}
-            {isEditingDescription ? (
+
+            {/* Description Input */}
+            <div className="mt-0.5">
               <Input
-                value={tempDescription}
-                onChange={(e) => setTempDescription(e.target.value)}
-                onKeyDown={handleDescriptionKeyDown}
-                onBlur={saveDescription}
-                className="text-sm mt-0.5 h-7"
-                autoFocus
+                variant="underline"
+                value={field.description || ""}
+                onChange={(e) => {
+                  onUpdate(field.id, { description: e.target.value });
+                }}
+                className="h-8 text-xs text-gray-600 dark:text-gray-400 w-full min-w-0 sm:min-w-72 md:min-w-80 lg:min-w-96 xl:min-w-[28rem]"
                 placeholder="Enter field description (optional)"
               />
-            ) : (
-              <div className="mt-0.5">
-                {field.description ? (
-                  <p 
-                    className="text-sm text-gray-500 dark:text-gray-400 cursor-text hover:bg-gray-100 dark:hover:bg-gray-700 px-2 py-1 rounded -mx-2 -my-1 transition-colors"
-                    onClick={() => setIsEditingDescription(true)}
-                    title="Click to edit description"
-                  >
-                    {field.description}
-                  </p>
-                ) : (
-                  <p 
-                    className="text-sm text-gray-400 dark:text-gray-500 cursor-text hover:bg-gray-100 dark:hover:bg-gray-700 px-2 py-1 rounded -mx-2 -my-1 transition-colors italic"
-                    onClick={() => setIsEditingDescription(true)}
-                    title="Click to add description"
-                  >
-                    Click to add description
-                  </p>
-                )}
-              </div>
-            )}
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 ml-2">
           {(field.type === "radio" || field.type === "checkbox") && (
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="lg">
                   <Settings className="w-3 h-3" />
                 </Button>
               </DialogTrigger>
@@ -954,8 +897,7 @@ function DraggableField({
       {/* {renderField()} */}
       <div className="space-y-3">
         <Separator />
-        
-        
+
         {renderField()}
         {/* Inline Response Validation UI */}
         {field.responseValidation && (
@@ -1012,7 +954,10 @@ function DraggableField({
                       case "file":
                         return [
                           { value: "file_size", label: "File Size Limit" },
-                          { value: "file_type", label: "File Type Restriction" },
+                          {
+                            value: "file_type",
+                            label: "File Type Restriction",
+                          },
                           { value: "file_count", label: "File Count Limit" },
                         ];
                       case "select":
@@ -1343,7 +1288,8 @@ function DraggableField({
                             className="h-7 text-xs"
                           />
                           <p className="text-xs text-gray-500 mt-1">
-                            Comma-separated file extensions (e.g., .jpg, .png, .pdf)
+                            Comma-separated file extensions (e.g., .jpg, .png,
+                            .pdf)
                           </p>
                         </div>
                       )}
@@ -1510,7 +1456,8 @@ function DraggableField({
                               {
                                 value: "file_size",
                                 label: "File Size Limit",
-                                description: "Set minimum and maximum file size",
+                                description:
+                                  "Set minimum and maximum file size",
                               },
                               {
                                 value: "file_type",
@@ -1520,7 +1467,8 @@ function DraggableField({
                               {
                                 value: "file_count",
                                 label: "File Count Limit",
-                                description: "Set minimum and maximum file count",
+                                description:
+                                  "Set minimum and maximum file count",
                               },
                             ];
                           case "select":
@@ -1610,7 +1558,7 @@ function DraggableField({
             </div>
           </div>
         )}
-        
+
         {/* Inline Conditional Logic UI */}
         {field.isConditional && (
           <div className="mt-4 p-4 border rounded-lg">
@@ -1637,7 +1585,10 @@ function DraggableField({
                         variant="ghost"
                         size="sm"
                         onClick={() => {
-                          const updatedRules = field.conditionRules?.filter(r => r.id !== rule.id) || [];
+                          const updatedRules =
+                            field.conditionRules?.filter(
+                              (r) => r.id !== rule.id
+                            ) || [];
                           onUpdate(field.id, { conditionRules: updatedRules });
                         }}
                         className="h-6 w-6 p-0"
@@ -1645,17 +1596,22 @@ function DraggableField({
                         <X className="w-3 h-3" />
                       </Button>
                     </div>
-                    
+
                     <div className="grid grid-cols-3 gap-2">
                       <div>
                         <Label className="text-xs">Field</Label>
                         <Select
                           value={rule.sourceFieldId}
                           onValueChange={(value) => {
-                            const updatedRules = field.conditionRules?.map(r =>
-                              r.id === rule.id ? { ...r, sourceFieldId: value } : r
-                            ) || [];
-                            onUpdate(field.id, { conditionRules: updatedRules });
+                            const updatedRules =
+                              field.conditionRules?.map((r) =>
+                                r.id === rule.id
+                                  ? { ...r, sourceFieldId: value }
+                                  : r
+                              ) || [];
+                            onUpdate(field.id, {
+                              conditionRules: updatedRules,
+                            });
                           }}
                         >
                           <SelectTrigger className="h-7 text-xs">
@@ -1664,14 +1620,19 @@ function DraggableField({
                           <SelectContent>
                             {/* Get all available fields for conditions */}
                             {(() => {
-                              const availableFields = getAvailableFields(allFields, field.id);
-                              
+                              const availableFields = getAvailableFields(
+                                allFields,
+                                field.id
+                              );
+
                               if (availableFields.length === 0) {
                                 return (
-                                  <SelectItem value="" disabled>No fields available</SelectItem>
+                                  <SelectItem value="" disabled>
+                                    No fields available
+                                  </SelectItem>
                                 );
                               }
-                              
+
                               return availableFields.map((f: FormField) => (
                                 <SelectItem key={f.id} value={f.id}>
                                   {f.label} ({f.type})
@@ -1681,16 +1642,25 @@ function DraggableField({
                           </SelectContent>
                         </Select>
                       </div>
-                      
+
                       <div>
                         <Label className="text-xs">Condition</Label>
                         <Select
                           value={rule.operator}
                           onValueChange={(value) => {
-                            const updatedRules = field.conditionRules?.map(r =>
-                              r.id === rule.id ? { ...r, operator: value as ConditionRule["operator"] } : r
-                            ) || [];
-                            onUpdate(field.id, { conditionRules: updatedRules });
+                            const updatedRules =
+                              field.conditionRules?.map((r) =>
+                                r.id === rule.id
+                                  ? {
+                                      ...r,
+                                      operator:
+                                        value as ConditionRule["operator"],
+                                    }
+                                  : r
+                              ) || [];
+                            onUpdate(field.id, {
+                              conditionRules: updatedRules,
+                            });
                           }}
                         >
                           <SelectTrigger className="h-7 text-xs">
@@ -1698,49 +1668,90 @@ function DraggableField({
                           </SelectTrigger>
                           <SelectContent>
                             {(() => {
-                              const sourceField = getAvailableFields(allFields, field.id).find((f: FormField) => f.id === rule.sourceFieldId);
-                              
+                              const sourceField = getAvailableFields(
+                                allFields,
+                                field.id
+                              ).find(
+                                (f: FormField) => f.id === rule.sourceFieldId
+                              );
+
                               // Base operators available for all field types
                               const baseOperators = [
                                 { value: "equals", label: "Equals" },
                                 { value: "not_equals", label: "Not equals" },
                                 { value: "is_empty", label: "Is empty" },
-                                { value: "is_not_empty", label: "Is not empty" },
+                                {
+                                  value: "is_not_empty",
+                                  label: "Is not empty",
+                                },
                               ];
-                              
+
                               // Additional operators based on field type
-                              let additionalOperators: Array<{value: string, label: string}> = [];
-                              
+                              let additionalOperators: Array<{
+                                value: string;
+                                label: string;
+                              }> = [];
+
                               if (sourceField?.type === "checkbox") {
                                 additionalOperators = [
-                                  { value: "contains", label: "Contains (any selected)" },
-                                  { value: "not_contains", label: "Not contains (none selected)" },
-                                  { value: "greater_than", label: "More than X selected" },
-                                  { value: "less_than", label: "Less than X selected" },
+                                  {
+                                    value: "contains",
+                                    label: "Contains (any selected)",
+                                  },
+                                  {
+                                    value: "not_contains",
+                                    label: "Not contains (none selected)",
+                                  },
+                                  {
+                                    value: "greater_than",
+                                    label: "More than X selected",
+                                  },
+                                  {
+                                    value: "less_than",
+                                    label: "Less than X selected",
+                                  },
                                 ];
-                              } else if (sourceField?.type === "select" || sourceField?.type === "radio") {
+                              } else if (
+                                sourceField?.type === "select" ||
+                                sourceField?.type === "radio"
+                              ) {
                                 additionalOperators = [
                                   { value: "contains", label: "Contains text" },
-                                  { value: "not_contains", label: "Not contains text" },
+                                  {
+                                    value: "not_contains",
+                                    label: "Not contains text",
+                                  },
                                 ];
                               } else if (sourceField?.type === "number") {
                                 additionalOperators = [
-                                  { value: "greater_than", label: "Greater than" },
+                                  {
+                                    value: "greater_than",
+                                    label: "Greater than",
+                                  },
                                   { value: "less_than", label: "Less than" },
                                 ];
                               } else {
                                 // Text fields and others
                                 additionalOperators = [
                                   { value: "contains", label: "Contains" },
-                                  { value: "not_contains", label: "Not contains" },
-                                  { value: "greater_than", label: "Greater than" },
+                                  {
+                                    value: "not_contains",
+                                    label: "Not contains",
+                                  },
+                                  {
+                                    value: "greater_than",
+                                    label: "Greater than",
+                                  },
                                   { value: "less_than", label: "Less than" },
                                 ];
                               }
-                              
-                              const allOperators = [...baseOperators, ...additionalOperators];
-                              
-                              return allOperators.map(op => (
+
+                              const allOperators = [
+                                ...baseOperators,
+                                ...additionalOperators,
+                              ];
+
+                              return allOperators.map((op) => (
                                 <SelectItem key={op.value} value={op.value}>
                                   {op.label}
                                 </SelectItem>
@@ -1749,24 +1760,42 @@ function DraggableField({
                           </SelectContent>
                         </Select>
                       </div>
-                      
+
                       <div>
                         <Label className="text-xs">Value</Label>
                         {(() => {
-                          const sourceField = getAvailableFields(allFields, field.id).find((f: FormField) => f.id === rule.sourceFieldId);
-                          const isDisabled = rule.operator === "is_empty" || rule.operator === "is_not_empty";
-                          
+                          const sourceField = getAvailableFields(
+                            allFields,
+                            field.id
+                          ).find((f: FormField) => f.id === rule.sourceFieldId);
+                          const isDisabled =
+                            rule.operator === "is_empty" ||
+                            rule.operator === "is_not_empty";
+
                           // For checkbox fields with greater_than/less_than, show number input for count
-                          if (sourceField?.type === "checkbox" && (rule.operator === "greater_than" || rule.operator === "less_than")) {
+                          if (
+                            sourceField?.type === "checkbox" &&
+                            (rule.operator === "greater_than" ||
+                              rule.operator === "less_than")
+                          ) {
                             return (
                               <Input
                                 type="number"
                                 value={rule.value?.toString() || ""}
                                 onChange={(e) => {
-                                  const updatedRules = field.conditionRules?.map(r =>
-                                    r.id === rule.id ? { ...r, value: parseInt(e.target.value) || 0 } : r
-                                  ) || [];
-                                  onUpdate(field.id, { conditionRules: updatedRules });
+                                  const updatedRules =
+                                    field.conditionRules?.map((r) =>
+                                      r.id === rule.id
+                                        ? {
+                                            ...r,
+                                            value:
+                                              parseInt(e.target.value) || 0,
+                                          }
+                                        : r
+                                    ) || [];
+                                  onUpdate(field.id, {
+                                    conditionRules: updatedRules,
+                                  });
                                 }}
                                 placeholder="Number of selections"
                                 className="h-7 text-xs"
@@ -1775,19 +1804,28 @@ function DraggableField({
                               />
                             );
                           }
-                          
+
                           // For select/radio/checkbox fields with equals/not_equals, show dropdown of options
-                          if ((sourceField?.type === "select" || sourceField?.type === "radio" || sourceField?.type === "checkbox") && 
-                              (rule.operator === "equals" || rule.operator === "not_equals") && 
-                              sourceField.options && sourceField.options.length > 0) {
+                          if (
+                            (sourceField?.type === "select" ||
+                              sourceField?.type === "radio" ||
+                              sourceField?.type === "checkbox") &&
+                            (rule.operator === "equals" ||
+                              rule.operator === "not_equals") &&
+                            sourceField.options &&
+                            sourceField.options.length > 0
+                          ) {
                             return (
                               <Select
                                 value={rule.value?.toString() || ""}
                                 onValueChange={(value) => {
-                                  const updatedRules = field.conditionRules?.map(r =>
-                                    r.id === rule.id ? { ...r, value } : r
-                                  ) || [];
-                                  onUpdate(field.id, { conditionRules: updatedRules });
+                                  const updatedRules =
+                                    field.conditionRules?.map((r) =>
+                                      r.id === rule.id ? { ...r, value } : r
+                                    ) || [];
+                                  onUpdate(field.id, {
+                                    conditionRules: updatedRules,
+                                  });
                                 }}
                                 disabled={isDisabled}
                               >
@@ -1795,25 +1833,35 @@ function DraggableField({
                                   <SelectValue placeholder="Select option" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  {sourceField.options?.map((option: FieldOption, idx: number) => (
-                                    <SelectItem key={idx} value={String(option.value)}>
-                                      {option.label}
-                                    </SelectItem>
-                                  ))}
+                                  {sourceField.options?.map(
+                                    (option: FieldOption, idx: number) => (
+                                      <SelectItem
+                                        key={idx}
+                                        value={String(option.value)}
+                                      >
+                                        {option.label}
+                                      </SelectItem>
+                                    )
+                                  )}
                                 </SelectContent>
                               </Select>
                             );
                           }
-                          
+
                           // Default text input for other cases
                           return (
                             <Input
                               value={rule.value?.toString() || ""}
                               onChange={(e) => {
-                                const updatedRules = field.conditionRules?.map(r =>
-                                  r.id === rule.id ? { ...r, value: e.target.value } : r
-                                ) || [];
-                                onUpdate(field.id, { conditionRules: updatedRules });
+                                const updatedRules =
+                                  field.conditionRules?.map((r) =>
+                                    r.id === rule.id
+                                      ? { ...r, value: e.target.value }
+                                      : r
+                                  ) || [];
+                                onUpdate(field.id, {
+                                  conditionRules: updatedRules,
+                                });
                               }}
                               placeholder="Enter value..."
                               className="h-7 text-xs"
@@ -1837,7 +1885,10 @@ function DraggableField({
                       operator: "equals",
                       value: "",
                     };
-                    const updatedRules = [...(field.conditionRules || []), newRule];
+                    const updatedRules = [
+                      ...(field.conditionRules || []),
+                      newRule,
+                    ];
                     onUpdate(field.id, { conditionRules: updatedRules });
                   }}
                   className="w-full"
@@ -1855,17 +1906,23 @@ function DraggableField({
                     <RadioGroup
                       value={field.conditionLogic || "and"}
                       onValueChange={(value) =>
-                        onUpdate(field.id, { conditionLogic: value as "and" | "or" })
+                        onUpdate(field.id, {
+                          conditionLogic: value as "and" | "or",
+                        })
                       }
                       className="flex gap-4 mt-2"
                     >
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="and" id={`${field.id}_and`} />
-                        <Label htmlFor={`${field.id}_and`} className="text-xs">AND (all must be true)</Label>
+                        <Label htmlFor={`${field.id}_and`} className="text-xs">
+                          AND (all must be true)
+                        </Label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="or" id={`${field.id}_or`} />
-                        <Label htmlFor={`${field.id}_or`} className="text-xs">OR (any can be true)</Label>
+                        <Label htmlFor={`${field.id}_or`} className="text-xs">
+                          OR (any can be true)
+                        </Label>
                       </div>
                     </RadioGroup>
                   </div>
@@ -1874,7 +1931,7 @@ function DraggableField({
             </div>
           </div>
         )}
-        
+
         <Separator />
         <div className="flex items-center justify-end gap-2">
           <Label htmlFor={`${field.id}_required`} className="text-sm">
@@ -1929,7 +1986,10 @@ interface SectionDropZoneProps {
   onToggleSection: (id: string) => void;
   onAddField: (type: string, parentId?: string) => void;
   allFields: FormField[];
-  getAvailableFields: (fields: FormField[], excludeFieldId?: string) => FormField[];
+  getAvailableFields: (
+    fields: FormField[],
+    excludeFieldId?: string
+  ) => FormField[];
 }
 
 function SectionDropZone({
@@ -2071,16 +2131,28 @@ function PreviewForm({
       case "contains":
         if (sourceField?.type === "checkbox" && Array.isArray(sourceValue)) {
           // For checkboxes, check if any selected value contains the rule value
-          return sourceValue.some(val => String(val).toLowerCase().includes(String(ruleValue || "").toLowerCase()));
+          return sourceValue.some((val) =>
+            String(val)
+              .toLowerCase()
+              .includes(String(ruleValue || "").toLowerCase())
+          );
         }
-        return String(sourceValue || "").toLowerCase().includes(String(ruleValue || "").toLowerCase());
+        return String(sourceValue || "")
+          .toLowerCase()
+          .includes(String(ruleValue || "").toLowerCase());
 
       case "not_contains":
         if (sourceField?.type === "checkbox" && Array.isArray(sourceValue)) {
           // For checkboxes, check if no selected value contains the rule value
-          return !sourceValue.some(val => String(val).toLowerCase().includes(String(ruleValue || "").toLowerCase()));
+          return !sourceValue.some((val) =>
+            String(val)
+              .toLowerCase()
+              .includes(String(ruleValue || "").toLowerCase())
+          );
         }
-        return !String(sourceValue || "").toLowerCase().includes(String(ruleValue || "").toLowerCase());
+        return !String(sourceValue || "")
+          .toLowerCase()
+          .includes(String(ruleValue || "").toLowerCase());
 
       case "greater_than":
         if (sourceField?.type === "checkbox" && Array.isArray(sourceValue)) {
@@ -2115,17 +2187,21 @@ function PreviewForm({
 
   // Check if field should be visible based on conditions
   const isFieldVisible = (field: FormField): boolean => {
-    if (!field.isConditional || !field.conditionRules || field.conditionRules.length === 0) {
+    if (
+      !field.isConditional ||
+      !field.conditionRules ||
+      field.conditionRules.length === 0
+    ) {
       return true; // Show field if no conditions are set
     }
 
     const logic = field.conditionLogic || "and";
-    const results = field.conditionRules.map(rule => evaluateCondition(rule));
+    const results = field.conditionRules.map((rule) => evaluateCondition(rule));
 
     if (logic === "and") {
-      return results.every(result => result); // All conditions must be true
+      return results.every((result) => result); // All conditions must be true
     } else {
-      return results.some(result => result); // At least one condition must be true
+      return results.some((result) => result); // At least one condition must be true
     }
   };
 
@@ -2237,10 +2313,16 @@ function PreviewForm({
           for (const file of files) {
             const fileSizeMB = file.size / 1024 / 1024;
             if (rule.min !== undefined && fileSizeMB < rule.min) {
-              return rule.message || `File "${file.name}" is too small. Minimum size is ${rule.min}MB`;
+              return (
+                rule.message ||
+                `File "${file.name}" is too small. Minimum size is ${rule.min}MB`
+              );
             }
             if (rule.max !== undefined && fileSizeMB > rule.max) {
-              return rule.message || `File "${file.name}" is too large. Maximum size is ${rule.max}MB`;
+              return (
+                rule.message ||
+                `File "${file.name}" is too large. Maximum size is ${rule.max}MB`
+              );
             }
           }
         }
@@ -2250,9 +2332,17 @@ function PreviewForm({
         if (Array.isArray(value) && rule.allowedTypes?.length) {
           const files = value as File[];
           for (const file of files) {
-            const fileExtension = "." + file.name.split(".").pop()?.toLowerCase();
+            const fileExtension =
+              "." + file.name.split(".").pop()?.toLowerCase();
             if (!rule.allowedTypes.includes(fileExtension)) {
-              return rule.message || `File "${file.name}" has an invalid type. Allowed types: ${rule.allowedTypes.join(", ")}`;
+              return (
+                rule.message ||
+                `File "${
+                  file.name
+                }" has an invalid type. Allowed types: ${rule.allowedTypes.join(
+                  ", "
+                )}`
+              );
             }
           }
         }
@@ -2466,7 +2556,9 @@ function PreviewForm({
                   value={String(option.value)}
                   id={`${field.id}_option_${index}`}
                 />
-                <Label htmlFor={`${field.id}_option_${index}`}>{option.label}</Label>
+                <Label htmlFor={`${field.id}_option_${index}`}>
+                  {option.label}
+                </Label>
               </div>
             ))}
           </RadioGroup>
@@ -2484,125 +2576,140 @@ function PreviewForm({
             }
           />
         );
-      case "file":
-        {
-          // Extract file constraints from validation rules
-          const fileCountRule = field.validationRules?.find(rule => rule.type === "file_count");
-          const fileSizeRule = field.validationRules?.find(rule => rule.type === "file_size");
-          const fileTypeRule = field.validationRules?.find(rule => rule.type === "file_type");
-          
-          // Combine field property with validation rules
-          const allowMultiple = field.allowMultiple || (fileCountRule && (fileCountRule.max || 1) > 1);
-          const maxFiles = fileCountRule?.max;
-          const maxSize = fileSizeRule?.max;
-          const allowedTypes = fileTypeRule?.allowedTypes;
+      case "file": {
+        // Extract file constraints from validation rules
+        const fileCountRule = field.validationRules?.find(
+          (rule) => rule.type === "file_count"
+        );
+        const fileSizeRule = field.validationRules?.find(
+          (rule) => rule.type === "file_size"
+        );
+        const fileTypeRule = field.validationRules?.find(
+          (rule) => rule.type === "file_type"
+        );
 
-          return (
-            <div className="space-y-3">
-              <div
-                className={cn(
-                  "border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800",
-                  hasError
-                    ? "border-red-500 hover:border-red-400"
-                    : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
-                )}
-                onClick={() => {
-                  const input = document.createElement("input");
-                  input.type = "file";
-                  input.multiple = !!allowMultiple;
-                  if (allowedTypes?.length) {
-                    input.accept = allowedTypes.join(",");
+        // Combine field property with validation rules
+        const allowMultiple =
+          field.allowMultiple ||
+          (fileCountRule && (fileCountRule.max || 1) > 1);
+        const maxFiles = fileCountRule?.max;
+        const maxSize = fileSizeRule?.max;
+        const allowedTypes = fileTypeRule?.allowedTypes;
+
+        return (
+          <div className="space-y-3">
+            <div
+              className={cn(
+                "border-2 border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800",
+                hasError
+                  ? "border-red-500 hover:border-red-400"
+                  : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+              )}
+              onClick={() => {
+                const input = document.createElement("input");
+                input.type = "file";
+                input.multiple = !!allowMultiple;
+                if (allowedTypes?.length) {
+                  input.accept = allowedTypes.join(",");
+                }
+                input.onchange = (e) => {
+                  const target = e.target as HTMLInputElement;
+                  const newFiles = Array.from(target.files || []);
+
+                  if (allowMultiple) {
+                    // Append new files to existing ones
+                    const existingFiles = Array.isArray(formData[field.id])
+                      ? (formData[field.id] as File[])
+                      : [];
+                    const combinedFiles = [...existingFiles, ...newFiles];
+                    handleInputChange(field.id, combinedFiles);
+                    handleBlur(field.id, combinedFiles);
+                  } else {
+                    // Replace with single file
+                    handleInputChange(field.id, newFiles);
+                    handleBlur(field.id, newFiles);
                   }
-                  input.onchange = (e) => {
-                    const target = e.target as HTMLInputElement;
-                    const newFiles = Array.from(target.files || []);
-                    
-                    if (allowMultiple) {
-                      // Append new files to existing ones
-                      const existingFiles = Array.isArray(formData[field.id]) ? formData[field.id] as File[] : [];
-                      const combinedFiles = [...existingFiles, ...newFiles];
-                      handleInputChange(field.id, combinedFiles);
-                      handleBlur(field.id, combinedFiles);
-                    } else {
-                      // Replace with single file
-                      handleInputChange(field.id, newFiles);
-                      handleBlur(field.id, newFiles);
-                    }
-                  };
-                  input.click();
-                }}
-              >
-                <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  {allowMultiple
-                    ? "Click to add more files (files will be added to existing selection)"
-                    : "Click to upload file"}
-                </p>
-                <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
-                  {allowedTypes?.length
-                    ? `Accepted: ${allowedTypes.join(", ")}`
-                    : "All file types accepted"}
-                  {maxSize && ` • Max size: ${maxSize}MB`}
-                  {maxFiles && ` • Max files: ${maxFiles}`}
-                </p>
-              </div>
-            
+                };
+                input.click();
+              }}
+            >
+              <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                {allowMultiple
+                  ? "Click to add more files (files will be added to existing selection)"
+                  : "Click to upload file"}
+              </p>
+              <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                {allowedTypes?.length
+                  ? `Accepted: ${allowedTypes.join(", ")}`
+                  : "All file types accepted"}
+                {maxSize && ` • Max size: ${maxSize}MB`}
+                {maxFiles && ` • Max files: ${maxFiles}`}
+              </p>
+            </div>
+
             {/* Display selected files */}
-            {Array.isArray(formData[field.id]) && (formData[field.id] as unknown[]).length > 0 && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium">
-                    Selected Files ({(formData[field.id] as File[]).length})
-                  </Label>
-                  {allowMultiple && (formData[field.id] as File[]).length > 1 && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => {
-                        handleInputChange(field.id, []);
-                        handleBlur(field.id, []);
-                      }}
-                      className="h-6 text-xs text-gray-500 hover:text-red-500"
-                    >
-                      Clear All
-                    </Button>
-                  )}
+            {Array.isArray(formData[field.id]) &&
+              (formData[field.id] as unknown[]).length > 0 && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-sm font-medium">
+                      Selected Files ({(formData[field.id] as File[]).length})
+                    </Label>
+                    {allowMultiple &&
+                      (formData[field.id] as File[]).length > 1 && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            handleInputChange(field.id, []);
+                            handleBlur(field.id, []);
+                          }}
+                          className="h-6 text-xs text-gray-500 hover:text-red-500"
+                        >
+                          Clear All
+                        </Button>
+                      )}
+                  </div>
+                  <div className="space-y-1">
+                    {(formData[field.id] as File[]).map(
+                      (file: File, index: number) => (
+                        <div
+                          key={index}
+                          className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded text-sm"
+                        >
+                          <div className="flex items-center gap-2">
+                            <FileText className="w-4 h-4 text-gray-500" />
+                            <span className="truncate">{file.name}</span>
+                            <span className="text-xs text-gray-500">
+                              ({(file.size / 1024 / 1024).toFixed(2)}MB)
+                            </span>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const files = formData[field.id] as File[];
+                              const updatedFiles = files.filter(
+                                (_, i) => i !== index
+                              );
+                              handleInputChange(field.id, updatedFiles);
+                              handleBlur(field.id, updatedFiles);
+                            }}
+                            className="h-6 w-6 p-0 text-gray-500 hover:text-red-500"
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      )
+                    )}
+                  </div>
                 </div>
-                <div className="space-y-1">
-                  {(formData[field.id] as File[]).map((file: File, index: number) => (
-                    <div
-                      key={index}
-                      className="flex items-center justify-between p-2 bg-gray-50 dark:bg-gray-800 rounded text-sm"
-                    >
-                      <div className="flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-gray-500" />
-                        <span className="truncate">{file.name}</span>
-                        <span className="text-xs text-gray-500">
-                          ({(file.size / 1024 / 1024).toFixed(2)}MB)
-                        </span>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          const files = formData[field.id] as File[];
-                          const updatedFiles = files.filter((_, i) => i !== index);
-                          handleInputChange(field.id, updatedFiles);
-                          handleBlur(field.id, updatedFiles);
-                        }}
-                        className="h-6 w-6 p-0 text-gray-500 hover:text-red-500"
-                      >
-                        <X className="w-3 h-3" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+              )}
           </div>
         );
-        }
+      }
       case "switch":
         return (
           <div className="flex items-center space-x-2">
@@ -2623,7 +2730,7 @@ function PreviewForm({
 
   const renderPreviewFields = (fields: FormField[]): React.ReactNode => {
     return fields
-      .filter(field => isFieldVisible(field)) // Only render visible fields
+      .filter((field) => isFieldVisible(field)) // Only render visible fields
       .map((field) => {
         if (field.type === "section") {
           return (
@@ -2734,14 +2841,20 @@ export default function FormBuilder() {
     `field_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
 
   // Helper function to get all available fields for conditions
-  const getAvailableFields = (fields: FormField[], excludeFieldId?: string): FormField[] => {
+  const getAvailableFields = (
+    fields: FormField[],
+    excludeFieldId?: string
+  ): FormField[] => {
     let availableFields: FormField[] = [];
     fields.forEach((f: FormField) => {
       if (f.id !== excludeFieldId && f.type !== "section") {
         availableFields.push(f);
       }
       if (f.children) {
-        availableFields = [...availableFields, ...getAvailableFields(f.children, excludeFieldId)];
+        availableFields = [
+          ...availableFields,
+          ...getAvailableFields(f.children, excludeFieldId),
+        ];
       }
     });
     return availableFields;
@@ -3292,93 +3405,111 @@ export default function FormBuilder() {
 
         {/* Main Content - Form Builder */}
         <div className="flex-1 flex flex-col">
-          {/* Top Toolbar */}
-          <div className="border-b p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="flex flex-col gap-2 min-w-90">
-                  <div className="flex flex-col gap-1">
+          {/* Clean Top Toolbar */}
+          <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-6 py-4">
+            <div className="flex items-center justify-between gap-6">
+              {/* Left Section - Form Details */}
+              <div className="flex-1 min-w-0">
+                <div className="space-y-3">
+                  {/* Form Title */}
+                  <div>
                     <Input
+                      variant="underline"
                       value={formTitle}
                       onChange={(e) => handleTitleChange(e.target.value)}
                       onBlur={() => validateTitle(formTitle)}
-                      placeholder="Form Title *"
+                      placeholder="Untitled Form"
                       className={cn(
-                        "border-2",
-                        titleError &&
-                          "border-red-500 focus-visible:ring-red-500"
+                        "h-8 text-xs font-semibold w-full max-w-5xl",
+                        titleError && "text-red-600 dark:text-red-400"
                       )}
                       required
                       aria-invalid={!!titleError}
                       aria-describedby={titleError ? "title-error" : undefined}
                     />
                     {titleError && (
-                      <span
+                      <p
                         id="title-error"
-                        className="text-sm text-red-600 dark:text-red-400"
+                        className="text-xs text-red-600 dark:text-red-400 mt-1"
                       >
                         {titleError}
-                      </span>
+                      </p>
                     )}
                   </div>
-                  <Input
-                    value={formDescription}
-                    onChange={(e) => setFormDescription(e.target.value)}
-                    placeholder="Form description (optional)"
-                  />
-                  {formError && (
-                    <span className="text-sm text-red-600 dark:text-red-400">
-                      {formError}
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-col gap-2 items-end">
-                  <Badge variant="secondary">Draft</Badge>
-                  <div className="text-xs text-gray-500 dark:text-gray-400">
-                    Fields: {getTotalFieldCount(formFields)}
+
+                  {/* Form Description */}
+                  <div>
+                    <Input
+                      variant="underline"
+                      value={formDescription}
+                      onChange={(e) => setFormDescription(e.target.value)}
+                      placeholder="Add a description..."
+                      className="h-8 text-xs text-gray-600 dark:text-gray-400 w-full max-w-4xl"
+                    />
                   </div>
+
+                  {formError && (
+                    <p className="text-xs text-red-600 dark:text-red-400">
+                      {formError}
+                    </p>
+                  )}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!canSaveForm()}
-                  onClick={() => {
-                    const titleValid = validateTitle(formTitle);
-                    const fieldsValid = validateFormFields();
-                    if (!titleValid || !fieldsValid) {
-                      return;
+
+              {/* Right Section - Stats & Actions */}
+              <div className="flex items-center gap-4 flex-shrink-0">
+                {/* Stats */}
+                <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
+                  <div className="flex items-center gap-1">
+                    <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                    <span>{getTotalFieldCount(formFields)} fields</span>
+                  </div>
+                  <Badge variant="secondary" className="text-xs px-2 py-0.5">
+                    Draft
+                  </Badge>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!canSaveForm()}
+                    onClick={() => {
+                      const titleValid = validateTitle(formTitle);
+                      const fieldsValid = validateFormFields();
+                      if (!titleValid || !fieldsValid) {
+                        return;
+                      }
+                      setPreviewMode(true);
+                    }}
+                    className={cn(
+                      "h-8 px-3 text-xs font-medium",
+                      !canSaveForm() && "opacity-50 cursor-not-allowed"
+                    )}
+                    title={
+                      !canSaveForm() ? getValidationMessage() : "Preview form"
                     }
-                    setPreviewMode(true);
-                  }}
-                  // className={cn(
-                  //   "border-2 border-blue-200 hover:border-blue-400 hover:bg-blue-50",
-                  //   !canSaveForm() && "opacity-50 cursor-not-allowed"
-                  // )}
-                  className={cn(
-                    !canSaveForm() && "opacity-50 cursor-not-allowed"
-                  )}
-                  title={
-                    !canSaveForm() ? getValidationMessage() : "Preview form"
-                  }
-                >
-                  <Eye className="w-4 h-4 mr-2" />
-                  Preview
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleSaveForm}
-                  disabled={!canSaveForm()}
-                  className={cn(
-                    !canSaveForm() && "opacity-50 cursor-not-allowed"
-                  )}
-                  title={!canSaveForm() ? getValidationMessage() : "Save form"}
-                >
-                  <Save className="w-4 h-4 mr-2" />
-                  Save
-                </Button>
+                  >
+                    <Eye className="w-3 h-3 mr-1.5" />
+                    Preview
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={handleSaveForm}
+                    disabled={!canSaveForm()}
+                    className={cn(
+                      "h-8 px-3 text-xs font-medium",
+                      !canSaveForm() && "opacity-50 cursor-not-allowed"
+                    )}
+                    title={
+                      !canSaveForm() ? getValidationMessage() : "Save form"
+                    }
+                  >
+                    <Save className="w-3 h-3 mr-1.5" />
+                    Save
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
@@ -3426,7 +3557,6 @@ export default function FormBuilder() {
             </div>
           </div>
         </div>
-
 
         {/* Drag Overlay */}
         <DragOverlay>
