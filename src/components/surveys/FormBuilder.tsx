@@ -83,6 +83,7 @@ import {
   Square,
   Upload,
   Zap,
+  GripHorizontal,
 } from "lucide-react";
 
 // Response Validation interfaces
@@ -617,7 +618,7 @@ function DraggableField({
                     : "hover:bg-gray-100"
                 )}
               >
-                <GripVertical className="w-4 h-4" />
+                <GripHorizontal className="w-4 h-4" />
               </div>
               <CollapsibleTrigger
                 className="flex-shrink-0"
@@ -730,7 +731,7 @@ function DraggableField({
             {...listeners}
             className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 flex-shrink-0"
           >
-            <GripVertical className="w-4 h-4" />
+            <GripHorizontal className="w-4 h-4" />
           </div>
           <div className="flex-1 min-w-0 max-w-none">
             <div className="space-y-1">
@@ -3570,7 +3571,7 @@ export default function FormBuilder() {
               )}
             >
               <div className="flex items-center gap-2">
-                <GripVertical className="w-4 h-4" />
+                <GripHorizontal className="w-4 h-4" />
                 {draggedField.type === "section" ? (
                   <FolderOpen className="w-4 h-4" />
                 ) : null}
