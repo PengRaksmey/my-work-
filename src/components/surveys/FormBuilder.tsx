@@ -70,7 +70,6 @@ import {
   Eye,
   Save,
   Plus,
-  GripVertical,
   FolderOpen,
   ChevronDown,
   ChevronRight,
@@ -83,7 +82,7 @@ import {
   Square,
   Upload,
   Zap,
-  GripHorizontal,
+  GripVertical,
 } from "lucide-react";
 
 // Response Validation interfaces
@@ -607,7 +606,7 @@ function DraggableField({
             className="flex items-center justify-between p-4 cursor-pointer group"
             onClick={() => onSelect(field)}
           >
-            <div className="flex items-center gap-2 flex-1 min-w-0">
+            <div className="flex items-center gap-4 flex-1 min-w-0">
               <div
                 {...attributes}
                 {...listeners}
@@ -618,7 +617,7 @@ function DraggableField({
                     : "hover:bg-gray-100"
                 )}
               >
-                <GripHorizontal className="w-4 h-4" />
+                <GripVertical className="w-4 h-4" />
               </div>
               <CollapsibleTrigger
                 className="flex-shrink-0"
@@ -660,7 +659,7 @@ function DraggableField({
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 ml-2">
+            <div className="flex items-center gap-1 flex-shrink-0 ml-2">
               <Button
                 variant="ghost"
                 size="sm"
@@ -724,14 +723,14 @@ function DraggableField({
       onClick={() => onSelect(field)}
       data-field-id={field.id}
     >
-      <div className="flex items-start justify-between mb-2">
-        <div className="flex items-start gap-2 flex-1 min-w-0">
+      <div className="flex items-start justify-between mb-6">
+        <div className="flex items-center gap-4 flex-1 min-w-0">
           <div
             {...attributes}
             {...listeners}
             className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 flex-shrink-0"
           >
-            <GripHorizontal className="w-4 h-4" />
+            <GripVertical className="w-4 h-4" />
           </div>
           <div className="flex-1 min-w-0 max-w-none">
             <div className="space-y-1">
@@ -777,11 +776,11 @@ function DraggableField({
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 ml-2">
+        <div className="flex items-center gap-1 flex-shrink-0 ml-2">
           {(field.type === "radio" || field.type === "checkbox") && (
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="ghost" size="lg">
+                <Button variant="ghost" size="sm">
                   <Settings className="w-3 h-3" />
                 </Button>
               </DialogTrigger>
@@ -874,7 +873,7 @@ function DraggableField({
           )}
           <Button
             variant="ghost"
-            size="lg"
+            size="sm"
             onClick={(e) => {
               e.stopPropagation();
               onDuplicate(field);
@@ -884,7 +883,7 @@ function DraggableField({
           </Button>
           <Button
             variant="ghost"
-            size="lg"
+            size="sm"
             onClick={(e) => {
               e.stopPropagation();
               onDelete(field.id);
@@ -898,7 +897,6 @@ function DraggableField({
       {/* {renderField()} */}
       <div className="space-y-3">
         <Separator />
-
         {renderField()}
         {/* Inline Response Validation UI */}
         {field.responseValidation && (
@@ -3571,7 +3569,7 @@ export default function FormBuilder() {
               )}
             >
               <div className="flex items-center gap-2">
-                <GripHorizontal className="w-4 h-4" />
+                <GripVertical className="w-4 h-4" />
                 {draggedField.type === "section" ? (
                   <FolderOpen className="w-4 h-4" />
                 ) : null}
