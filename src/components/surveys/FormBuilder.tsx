@@ -603,7 +603,7 @@ function DraggableField({
       >
         <Collapsible open={!field.collapsed}>
           <div
-            className="flex items-center justify-between p-4 cursor-pointer group"
+            className="flex items-center justify-between p-4 cursor-pointer group transition-all duration-200"
             onClick={() => onSelect(field)}
           >
             <div className="flex items-center gap-4 flex-1 min-w-0">
@@ -627,9 +627,9 @@ function DraggableField({
                 }}
               >
                 {field.collapsed ? (
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="w-4 h-4 transition-transform duration-200" />
                 ) : (
-                  <ChevronDown className="w-4 h-4" />
+                  <ChevronDown className="w-4 h-4 transition-transform duration-200" />
                 )}
               </CollapsibleTrigger>
               <LayoutPanelTop className="w-4 h-4 flex-shrink-0" />
@@ -682,7 +682,7 @@ function DraggableField({
               </Button>
             </div>
           </div>
-          <CollapsibleContent>
+          <CollapsibleContent className="transition-all duration-300 ease-in-out">
             <div className="px-4 pb-4">
               <SectionDropZone
                 sectionId={field.id}
