@@ -86,6 +86,10 @@ function App() {
                     path="admin/surveys/create"
                     element={<SurveyCreatePage />}
                   />
+                  <Route
+                    path="admin/surveys/:id/edit"
+                    element={<SurveyCreatePage />}
+                  />
 
                   {/* User Management Routes */}
                   <Route path="user_mgt/users" element={<UsersPage />} />

@@ -476,3 +476,45 @@ export const savePublicSurveyProgress = async (slug: string, data: {
   const response = await api.post(`/public/surveys/${slug}/save-progress`, data);
   return response.data;
 };
+
+// FormBuilder-specific endpoints
+export const getFormStructure = async (surveyId: number) => {
+  const response = await api.get(`/surveys/${surveyId}/form-structure`);
+  return response.data;
+};
+
+export const saveFormStructure = async (surveyId: number, data: {
+  title?: string;
+  description?: string;
+  form_fields: Array<{
+    id?: string;
+    type: string;
+    label: string;
+    description?: string;
+    placeholder?: string;
+    required?: boolean;
+    multiple?: boolean;
+    validation?: Record<string, unknown>;
+    conditionalLogic?: Record<string, unknown>;
+    settings?: Record<string, unknown>;
+    defaultValue?: string;
+    helpText?: string;
+    minLength?: number;
+    maxLength?: number;
+    minValue?: number;
+    maxValue?: number;
+    pattern?: string;
+    options?: Array<{
+      id?: string;
+      label: string;
+      value: string;
+      description?: string;
+      isDefault?: boolean;
+      conditionalLogic?: Record<string, unknown>;
+      metadata?: Record<string, unknown>;
+    }>;
+  }>;
+}) => {
+  const response = await api.post(`/surveys/${surveyId}/form-structure`, data);
+  return response.data;
+};

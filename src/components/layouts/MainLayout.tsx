@@ -162,26 +162,11 @@ const getMenuItems = (
       children: [
         // Survey Management
         {
-          key: "survey_mgt",
-          label: t("menu.survey_management"),
-          type: "group",
+          key: "admin/surveys",
+          label: t("menu.surveys"),
+          icon: <Edit style={{ fontSize: `${largeFontSize}px` }} />,
+          className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
-          children: [
-            {
-              key: "admin/surveys",
-              label: t("menu.surveys"),
-              icon: <Edit style={{ fontSize: `${largeFontSize}px` }} />,
-              className: "font-normal",
-              style: { fontSize: `${largeFontSize}px` },
-            },
-            {
-              key: "admin/surveys/create",
-              label: t("menu.create_survey"),
-              icon: <FormInput style={{ fontSize: `${largeFontSize}px` }} />,
-              className: "font-normal",
-              style: { fontSize: `${largeFontSize}px` },
-            },
-          ],
         },
         // User Management as group
         {
@@ -542,14 +527,22 @@ const MainLayout: React.FC = () => {
 
   const selectedKeys = useMemo(() => {
     const currentPath = location.pathname.replace("/", "") || "/";
-    const parentKey = findParentKey(filteredItems, currentPath);
+    
+    // Handle survey sub-routes - map them to the main surveys menu item
+    let menuKey = currentPath;
+    if (currentPath.startsWith("admin/surveys/")) {
+      // For paths like "admin/surveys/create" or "admin/surveys/1/edit"
+      menuKey = "admin/surveys";
+    }
+    
+    const parentKey = findParentKey(filteredItems, menuKey);
 
     // Always include parent key when a submenu is selected (both collapsed and expanded)
     if (parentKey) {
-      return [currentPath, parentKey];
+      return [menuKey, parentKey];
     }
 
-    return [currentPath];
+    return [menuKey];
   }, [location.pathname, filteredItems, findParentKey]);
 
   // Unified menu state management following Ant Design patterns
@@ -565,7 +558,15 @@ const MainLayout: React.FC = () => {
     }
 
     const currentPath = location.pathname.replace("/", "") || "/";
-    const openKeys = getOpenKeysForPath(items, currentPath);
+    
+    // Handle survey sub-routes - map them to the main surveys menu item
+    let menuKey = currentPath;
+    if (currentPath.startsWith("admin/surveys/")) {
+      // For paths like "admin/surveys/create" or "admin/surveys/1/edit"
+      menuKey = "admin/surveys";
+    }
+    
+    const openKeys = getOpenKeysForPath(items, menuKey);
 
     // Only manage openKeys in expanded mode
     // In collapsed mode with inlineCollapsed=true, Ant Design handles everything automatically
@@ -576,7 +577,15 @@ const MainLayout: React.FC = () => {
 
   const breadcrumbItems = useMemo(() => {
     const currentPath = location.pathname.replace("/", "") || "/";
-    return buildBreadcrumbItems(items, currentPath);
+    
+    // Handle survey sub-routes - map them to the main surveys menu item for breadcrumbs
+    let menuKey = currentPath;
+    if (currentPath.startsWith("admin/surveys/")) {
+      // For paths like "admin/surveys/create" or "admin/surveys/1/edit"
+      menuKey = "admin/surveys";
+    }
+    
+    return buildBreadcrumbItems(items, menuKey);
   }, [items, location.pathname]);
 
   const handleMenuClick = useCallback(
