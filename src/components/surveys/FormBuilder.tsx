@@ -776,126 +776,10 @@ function DraggableField({
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-1 flex-shrink-0 ml-2">
-          {(field.type === "radio" || field.type === "checkbox") && (
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button variant="ghost" size="sm">
-                  <Settings className="w-3 h-3" />
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-md">
-                <DialogHeader className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                      {field.type === "radio" ? (
-                        <Circle className="h-5 w-5 text-primary" />
-                      ) : (
-                        <CheckSquare className="h-5 w-5 text-primary" />
-                      )}
-                    </div>
-                    <div>
-                      <DialogTitle className="text-lg font-semibold">
-                        {field.type === "radio"
-                          ? "Radio Group"
-                          : "Checkbox Group "}
-                        Settings
-                      </DialogTitle>
-                      <p className="text-sm text-muted-foreground">
-                        Configure the display options for this field
-                      </p>
-                    </div>
-                  </div>
-                </DialogHeader>
-
-                <div className="space-y-6 py-4">
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label className="text-sm font-medium">
-                        Layout Direction
-                      </Label>
-                      <p className="text-xs text-muted-foreground">
-                        Choose how the options should be displayed
-                      </p>
-                    </div>
-
-                    <RadioGroup
-                      value={field.layout || "horizontal"}
-                      onValueChange={(value) =>
-                        onUpdate(field.id, {
-                          layout: value as "horizontal" | "vertical",
-                        })
-                      }
-                      className="grid grid-cols-2 gap-3"
-                    >
-                      <div className="relative">
-                        <RadioGroupItem
-                          value="horizontal"
-                          id={`${field.id}_layout_horizontal`}
-                          className="peer sr-only"
-                        />
-                        <Label
-                          htmlFor={`${field.id}_layout_horizontal`}
-                          className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-muted bg-background p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
-                        >
-                          <AlignJustify className="h-5 w-5 mb-2" />
-                          <span className="text-sm font-medium">
-                            Horizontal
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            Single row
-                          </span>
-                        </Label>
-                      </div>
-
-                      <div className="relative">
-                        <RadioGroupItem
-                          value="vertical"
-                          id={`${field.id}_layout_vertical`}
-                          className="peer sr-only"
-                        />
-                        <Label
-                          htmlFor={`${field.id}_layout_vertical`}
-                          className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-muted bg-background p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
-                        >
-                          <AlignCenter className="h-5 w-5 mb-2" />
-                          <span className="text-sm font-medium">Vertical</span>
-                          <span className="text-xs text-muted-foreground">
-                            Stacked
-                          </span>
-                        </Label>
-                      </div>
-                    </RadioGroup>
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDuplicate(field);
-            }}
-          >
-            <Copy className="w-3 h-3" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(field.id);
-            }}
-          >
-            <Trash2 className="w-3 h-3" />
-          </Button>
-        </div>
       </div>
 
       {/* {renderField()} */}
-      <div className="space-y-3">
+      <div className="space-y-8">
         <Separator />
         {renderField()}
         {/* Inline Response Validation UI */}
@@ -1933,6 +1817,129 @@ function DraggableField({
 
         <Separator />
         <div className="flex items-center justify-end gap-2">
+          {/* Settings action for radio/checkbox fields */}
+          {(field.type === "radio" || field.type === "checkbox") && (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="ghost" size="sm">
+                  <Settings className="w-3 h-3" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                      {field.type === "radio" ? (
+                        <Circle className="h-5 w-5 text-primary" />
+                      ) : (
+                        <CheckSquare className="h-5 w-5 text-primary" />
+                      )}
+                    </div>
+                    <div>
+                      <DialogTitle className="text-lg font-semibold">
+                        {field.type === "radio"
+                          ? "Radio Group"
+                          : "Checkbox Group "}
+                        Settings
+                      </DialogTitle>
+                      <p className="text-sm text-muted-foreground">
+                        Configure the display options for this field
+                      </p>
+                    </div>
+                  </div>
+                </DialogHeader>
+
+                <div className="space-y-6 py-4">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">
+                        Layout Direction
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Choose how the options should be displayed
+                      </p>
+                    </div>
+
+                    <RadioGroup
+                      value={field.layout || "horizontal"}
+                      onValueChange={(value) =>
+                        onUpdate(field.id, {
+                          layout: value as "horizontal" | "vertical",
+                        })
+                      }
+                      className="grid grid-cols-2 gap-3"
+                    >
+                      <div className="relative">
+                        <RadioGroupItem
+                          value="horizontal"
+                          id={`${field.id}_layout_horizontal`}
+                          className="peer sr-only"
+                        />
+                        <Label
+                          htmlFor={`${field.id}_layout_horizontal`}
+                          className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-muted bg-background p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                        >
+                          <AlignJustify className="h-5 w-5 mb-2" />
+                          <span className="text-sm font-medium">
+                            Horizontal
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            Single row
+                          </span>
+                        </Label>
+                      </div>
+
+                      <div className="relative">
+                        <RadioGroupItem
+                          value="vertical"
+                          id={`${field.id}_layout_vertical`}
+                          className="peer sr-only"
+                        />
+                        <Label
+                          htmlFor={`${field.id}_layout_vertical`}
+                          className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-muted bg-background p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                        >
+                          <AlignCenter className="h-5 w-5 mb-2" />
+                          <span className="text-sm font-medium">Vertical</span>
+                          <span className="text-xs text-muted-foreground">
+                            Stacked
+                          </span>
+                        </Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          )}
+
+          {/* Duplicate action */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDuplicate(field);
+            }}
+          >
+            <Copy className="w-3 h-3" />
+          </Button>
+
+          {/* Delete action */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(field.id);
+            }}
+          >
+            <Trash2 className="w-3 h-3" />
+          </Button>
+
+          {/* Vertical separator */}
+          <div className="h-6 w-px bg-border mx-2"></div>
+
           <Label htmlFor={`${field.id}_required`} className="text-sm">
             Required
           </Label>
@@ -1945,7 +1952,7 @@ function DraggableField({
           />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="lg">
+              <Button variant="ghost" size="sm">
                 <EllipsisVertical className="w-3 h-3" />
               </Button>
             </DropdownMenuTrigger>
