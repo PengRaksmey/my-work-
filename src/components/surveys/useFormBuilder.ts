@@ -3,6 +3,9 @@ import { message } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { FormField, Survey, ApiResponse, FieldOption, ValidationRule, ConditionRule } from './FormBuilderTypes';
 import { getSurvey, createSurvey, updateSurvey, getFormStructure, saveFormStructure } from '../../api/surveyServices';
+import { getTotalRequiredFieldCount, getFormStatistics, FormStatistics } from '../../utils/formBuilderUtils';
+import { ResponseValidationService } from '../../services/responseValidationService';
+import { ConditionalLogicService } from '../../services/conditionalLogicService';
 
 export const useFormBuilder = (surveyId?: number) => {
   const navigate = useNavigate();
@@ -336,6 +339,37 @@ export const useFormBuilder = (surveyId?: number) => {
     }
   }, [formTitle, formDescription, formFields, surveyId, convertFormBuilderToApi, navigate]);
 
+  // Enhanced field statistics
+  const getRequiredFieldCount = useCallback(() => {
+    return getTotalRequiredFieldCount(formFields);
+  }, [formFields]);
+  
+  const getFormStats = useCallback((): FormStatistics => {
+    return getFormStatistics(formFields);
+  }, [formFields]);
+  
+  // Validation functions
+  const validateFormResponse = useCallback((responseData: Record<string, unknown>) => {
+    return ResponseValidationService.validateFormResponse(formFields, responseData);
+  }, [formFields]);
+  
+  const validateFieldValue = useCallback((fieldId: string, value: unknown) => {
+    const field = findFieldById(formFields, fieldId);
+    if (!field) return { isValid: true, message: '', type: 'custom' as const };
+    return ResponseValidationService.validateField(field, value);
+  }, [formFields, findFieldById]);
+  
+  // Conditional logic functions
+  const evaluateFieldVisibility = useCallback((fieldId: string, responseData: Record<string, unknown>) => {
+    const field = findFieldById(formFields, fieldId);
+    if (!field) return { shouldShow: true, matchedRules: 0, totalRules: 0, evaluationDetails: [] };
+    return ConditionalLogicService.evaluateFieldVisibility(field, responseData, formFields);
+  }, [formFields, findFieldById]);
+  
+  const getFieldsWithConditionalLogic = useCallback(() => {
+    return ConditionalLogicService.getFieldsWithConditionalLogic(formFields);
+  }, [formFields]);
+
   return {
     // State
     formFields,
@@ -357,6 +391,14 @@ export const useFormBuilder = (surveyId?: number) => {
     saveForm,
     findFieldById,
     generateId,
+    
+    // Enhanced functionality
+    getRequiredFieldCount,
+    getFormStats,
+    validateFormResponse,
+    validateFieldValue,
+    evaluateFieldVisibility,
+    getFieldsWithConditionalLogic,
   };
 };
 
