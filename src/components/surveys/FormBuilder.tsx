@@ -1972,7 +1972,7 @@ function DraggableField({
                 checked={!!field.isValidation}
                 onCheckedChange={(checked) =>
                   onUpdate(field.id, { isValidation: checked })
-                )
+                }
               >
                 Validation Rules
               </DropdownMenuCheckboxItem>
