@@ -154,7 +154,7 @@ interface FormField {
   collapsed?: boolean;
   parentId?: string;
   layout?: "horizontal" | "vertical";
-  responseValidation?: boolean;
+  isValidation?: boolean;
   validationRules?: ValidationRule[];
   validationMessage?: string;
   // File upload specific property
@@ -793,14 +793,14 @@ function DraggableField({
       <div className="space-y-8">
         <Separator />
         {renderField()}
-        {/* Inline Response Validation UI */}
-        {field.responseValidation && (
+        {/* Inline Validation Rules UI */}
+        {field.isValidation && (
           <div className="mt-4 p-4 border rounded-lg">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Label className="text-sm font-medium">
-                    Response Validation Rules
+                    Validation Rules
                   </Label>
                 </div>
                 <Badge variant="secondary" className="h-5 px-2 text-xs">
@@ -1454,7 +1454,7 @@ function DraggableField({
         )}
 
         {/* Inline Conditional Logic UI */}
-        {field.isConditional && (
+        {field.isConditional && field.conditionRules && field.conditionRules.length > 0 && (
           <div className="mt-4 p-4 border rounded-lg">
             <div className="space-y-4">
               <div className="flex items-center justify-between">
@@ -1969,12 +1969,12 @@ function DraggableField({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuCheckboxItem
-                checked={!!field.responseValidation}
+                checked={!!field.isValidation}
                 onCheckedChange={(checked) =>
-                  onUpdate(field.id, { responseValidation: checked })
-                }
+                  onUpdate(field.id, { isValidation: checked })
+                )
               >
-                Response Validation
+                Validation Rules
               </DropdownMenuCheckboxItem>
               <DropdownMenuCheckboxItem
                 checked={!!field.isConditional}
@@ -2224,7 +2224,7 @@ function PreviewForm({
 
   // Validation evaluation function
   const validateField = (field: FormField, value: unknown): string => {
-    if (!field.responseValidation || !field.validationRules) {
+    if (!field.isValidation || !field.validationRules) {
       return "";
     }
 
@@ -2895,6 +2895,61 @@ export default function FormBuilder({ surveyId }: FormBuilderProps) {
               field: Record<string, unknown>,
               parentId?: string
             ): FormField => {
+              // Helper function to safely parse JSON fields
+              const parseJsonField = (value: unknown): unknown => {
+                if (value === null || value === undefined) {
+                  return null;
+                }
+                if (typeof value === 'string') {
+                  try {
+                    return JSON.parse(value);
+                  } catch {
+                    console.warn('Failed to parse JSON field:', value);
+                    return null;
+                  }
+                }
+                return value;
+              };
+
+              // Parse JSON fields
+              const settings = parseJsonField(field.settings) as Record<string, unknown> || {};
+              const validationRules = parseJsonField(field.validation_rules);
+              const conditionalLogic = parseJsonField(field.conditional_logic);
+
+              // Handle conditional logic parsing with proper structure - similar to validation rules
+              let parsedConditionRules: ConditionRule[] | undefined = undefined;
+              if (conditionalLogic && Array.isArray(conditionalLogic)) {
+                parsedConditionRules = conditionalLogic.map((rule: Record<string, unknown>) => ({
+                  id: rule.id as string || `condition_${Date.now()}`,
+                  sourceFieldId: rule.sourceFieldId as string || rule.fieldId as string,
+                  operator: rule.operator as 'equals' | 'not_equals' | 'contains' | 'greater_than' | 'less_than',
+                  value: rule.value as string | number
+                }));
+              } else if (conditionalLogic && typeof conditionalLogic === 'object' && !Array.isArray(conditionalLogic)) {
+                // Handle single rule object (similar to how validation rules might be stored)
+                const rule = conditionalLogic as Record<string, unknown>;
+                parsedConditionRules = [{
+                  id: rule.id as string || `condition_${Date.now()}`,
+                  sourceFieldId: rule.sourceFieldId as string || rule.fieldId as string,
+                  operator: rule.operator as 'equals' | 'not_equals' | 'contains' | 'greater_than' | 'less_than',
+                  value: rule.value as string | number
+                }];
+              }
+              // Handle validation rules parsing with proper structure
+              let parsedValidationRules: ValidationRule[] | undefined = undefined;
+              if (validationRules && Array.isArray(validationRules)) {
+                parsedValidationRules = validationRules.map((rule: Record<string, unknown>) => ({
+                  id: rule.id as string || `validation_${Date.now()}`,
+                  type: rule.type as ValidationRule['type'],
+                  message: rule.message as string || 'Please enter a valid value',
+                  min: rule.min as number | undefined,
+                  max: rule.max as number | undefined,
+                  value: rule.value as string | undefined,
+                  pattern: rule.pattern as string | undefined,
+                  allowedTypes: rule.allowedTypes as string[] | undefined,
+                }));
+              }
+              
               const baseField: FormField = {
                 id: (field.id as string) || generateId(),
                 type: field.type as string,
@@ -2904,14 +2959,13 @@ export default function FormBuilder({ surveyId }: FormBuilderProps) {
                 required: (field.required as boolean) || false,
                 allowMultiple: (field.multiple as boolean) || false,
                 options: (field.options as FieldOption[]) || [],
-                layout:
-                  ((field.settings as Record<string, unknown>)?.layout as
-                    | "horizontal"
-                    | "vertical") || "vertical",
-                collapsed:
-                  ((field.settings as Record<string, unknown>)
-                    ?.collapsed as boolean) || false,
+                layout: (settings.layout as "horizontal" | "vertical") || "vertical",
+                collapsed: (settings.collapsed as boolean) || false,
                 children: undefined, // Initialize to avoid TypeScript issues
+                validationRules: parsedValidationRules,
+                conditionRules: parsedConditionRules,
+                isConditional: (field.isConditional as boolean) || (parsedConditionRules && parsedConditionRules.length > 0),
+                isValidation: (field.isValidation as boolean) || (parsedValidationRules && parsedValidationRules.length > 0),
               };
 
               // Add parentId if provided
@@ -3089,6 +3143,8 @@ export default function FormBuilder({ surveyId }: FormBuilderProps) {
                 layout: field.layout || "vertical",
                 collapsed: field.collapsed || false,
               },
+              validation_rules: field.validationRules || null,
+              conditional_logic: field.conditionRules || null,
               options: convertedOptions.length > 0 ? convertedOptions : [],
             };
 
@@ -3129,7 +3185,7 @@ export default function FormBuilder({ surveyId }: FormBuilderProps) {
         await saveFormStructure(surveyId, {
           title: formTitle,
           description: formDescription,
-          form_fields: convertedFields,
+          form_fields: convertedFields as any,
         });
 
         message.success("Survey updated successfully");

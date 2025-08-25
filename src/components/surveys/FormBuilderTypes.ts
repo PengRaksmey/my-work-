@@ -16,7 +16,9 @@ export interface ValidationRule {
 }
 
 export interface ConditionRule {
-  fieldId: string;
+  id?: string;
+  fieldId?: string;
+  sourceFieldId?: string;
   operator: 'equals' | 'not_equals' | 'contains' | 'greater_than' | 'less_than';
   value: string | number;
 }
@@ -33,13 +35,14 @@ export interface FormField {
   collapsed?: boolean;
   parentId?: string;
   layout?: "horizontal" | "vertical";
-  responseValidation?: boolean;
-  validationRules?: ValidationRule[];
+  isValidation?: boolean;
+  validationRules?: ValidationRule[] | Record<string, unknown> | null;
   validationMessage?: string;
   allowMultiple?: boolean;
   isConditional?: boolean;
   conditionRules?: ConditionRule[];
   conditionLogic?: "and" | "or";
+  conditionalLogic?: Record<string, unknown>; // Backend compatibility
   // Additional properties for real-world usage
   helpText?: string;
   defaultValue?: string;
