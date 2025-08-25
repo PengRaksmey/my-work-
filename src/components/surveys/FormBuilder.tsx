@@ -8,7 +8,7 @@ import {
   createSurvey,
   getFormStructure,
   saveFormStructure,
-  type Survey
+  type Survey,
 } from "@/api/surveyServices";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -2870,59 +2870,80 @@ export default function FormBuilder({ surveyId }: FormBuilderProps) {
   useEffect(() => {
     const loadSurvey = async () => {
       if (!surveyId) return;
-      
+
       try {
         setLoading(true);
         const response = await getSurvey(surveyId);
         const surveyData = response.data || response;
         setSurvey(surveyData);
-        
+
         if (surveyData.title) {
           setFormTitle(surveyData.title);
         }
         if (surveyData.description) {
           setFormDescription(surveyData.description);
         }
-        
+
         // Try to load form structure
         try {
           const structureResponse = await getFormStructure(surveyId);
           const structure = structureResponse.data || structureResponse;
-          
+
           if (structure.form_fields && Array.isArray(structure.form_fields)) {
-            // Simple conversion - just map essential properties
-            const convertedFields = structure.form_fields.map((field: Record<string, unknown>) => ({
-              id: (field.id as string) || generateId(),
-              type: field.type as string,
-              label: field.label as string,
-              description: field.description as string,
-              placeholder: field.placeholder as string,
-              required: field.required as boolean || false,
-              allowMultiple: field.multiple as boolean || false,
-              options: (field.options as FieldOption[]) || [],
-              layout: ((field.settings as Record<string, unknown>)?.layout as "horizontal" | "vertical") || "vertical",
-              collapsed: ((field.settings as Record<string, unknown>)?.collapsed as boolean) || false,
-              children: (field.children as Record<string, unknown>[])?.map((child: Record<string, unknown>) => ({
-                id: (child.id as string) || generateId(),
-                type: child.type as string,
-                label: child.label as string,
-                description: child.description as string,
-                placeholder: child.placeholder as string,
-                required: child.required as boolean || false,
-                allowMultiple: child.multiple as boolean || false,
-                options: (child.options as FieldOption[]) || [],
-                layout: ((child.settings as Record<string, unknown>)?.layout as "horizontal" | "vertical") || "vertical",
-                parentId: field.id as string
-              })) || []
-            }));
+            // Recursive conversion function to handle nested sections
+            const convertApiFieldToFormBuilder = (
+              field: Record<string, unknown>,
+              parentId?: string
+            ): FormField => {
+              const baseField: FormField = {
+                id: (field.id as string) || generateId(),
+                type: field.type as string,
+                label: field.label as string,
+                description: (field.description as string) || "",
+                placeholder: (field.placeholder as string) || "",
+                required: (field.required as boolean) || false,
+                allowMultiple: (field.multiple as boolean) || false,
+                options: (field.options as FieldOption[]) || [],
+                layout:
+                  ((field.settings as Record<string, unknown>)?.layout as
+                    | "horizontal"
+                    | "vertical") || "vertical",
+                collapsed:
+                  ((field.settings as Record<string, unknown>)
+                    ?.collapsed as boolean) || false,
+                children: undefined, // Initialize to avoid TypeScript issues
+              };
+
+              // Add parentId if provided
+              if (parentId) {
+                baseField.parentId = parentId;
+              }
+
+              // Recursively convert children if they exist
+              if (field.children && Array.isArray(field.children)) {
+                baseField.children = field.children.map(
+                  (child: Record<string, unknown>) =>
+                    convertApiFieldToFormBuilder(child, baseField.id)
+                );
+              }
+
+              return baseField;
+            };
+
+            const convertedFields = structure.form_fields.map(
+              (field: Record<string, unknown>) =>
+                convertApiFieldToFormBuilder(field)
+            );
+
+            console.log("Loaded form fields from API:", convertedFields);
             setFormFields(convertedFields);
           }
-        } catch {
-          console.warn('No existing form structure found');
+        } catch (error) {
+          console.warn("No existing form structure found:", error);
         }
       } catch (error) {
-        console.error('Error loading survey:', error);
-        message.error('Failed to load survey');
+        console.error("Error loading survey:", error);
+        message.error("Failed to load survey");
       } finally {
         setLoading(false);
       }
@@ -3034,86 +3055,92 @@ export default function FormBuilder({ surveyId }: FormBuilderProps) {
 
     try {
       setSaving(true);
-      
+
       // Convert FormField format to API format
-      const convertFormFields = (fields: FormField[]): any[] => {
-        return fields.map((field) => {
-          // Convert options to ensure string values
-          const convertedOptions = (field.options || []).map((option) => ({
-            id: option.id || undefined,
-            label: option.label,
-            value: String(option.value), // Ensure value is always string
-            description: undefined,
-            isDefault: false,
-            conditionalLogic: undefined,
-            metadata: undefined
-          }));
+      const convertFormFields = (
+        fields: FormField[]
+      ): Record<string, unknown>[] => {
+        return fields
+          .map((field) => {
+            // Convert options to ensure string values
+            const convertedOptions = (field.options || []).map((option) => ({
+              id: option.id || undefined,
+              label: option.label,
+              value: String(option.value), // Ensure value is always string
+              description: undefined,
+              isDefault: false,
+              conditionalLogic: undefined,
+              metadata: undefined,
+            }));
 
-          // Ensure we have required fields
-          if (!field.id || !field.type || !field.label) {
-            console.warn('Skipping invalid field:', field);
-            return null;
-          }
-
-          const baseField = {
-            id: field.id,
-            type: field.type,
-            label: field.label,
-            description: field.description || "",
-            required: field.required || false,
-            settings: {
-              layout: field.layout || "vertical",
-              collapsed: field.collapsed || false
-            },
-            options: convertedOptions.length > 0 ? convertedOptions : [],
-          };
-
-          // Add children for sections
-          if (field.type === "section" && field.children) {
-            const validChildren = convertFormFields(field.children).filter(Boolean);
-            if (validChildren.length > 0) {
-              baseField.children = validChildren;
+            // Ensure we have required fields
+            if (!field.id || !field.type || !field.label) {
+              console.warn("Skipping invalid field:", field);
+              return null;
             }
-          }
 
-          // Only add placeholder and multiple for non-section fields
-          if (field.type !== "section") {
-            return {
-              ...baseField,
-              placeholder: field.placeholder || "",
-              multiple: field.allowMultiple || false
+            const baseField: Record<string, unknown> = {
+              id: field.id,
+              type: field.type,
+              label: field.label,
+              description: field.description || "",
+              required: field.required || false,
+              settings: {
+                layout: field.layout || "vertical",
+                collapsed: field.collapsed || false,
+              },
+              options: convertedOptions.length > 0 ? convertedOptions : [],
             };
-          }
 
-          return baseField;
-        }).filter(Boolean); // Remove any null entries
+            // Add children for sections
+            if (field.type === "section" && field.children) {
+              const validChildren = convertFormFields(field.children).filter(
+                Boolean
+              );
+              if (validChildren.length > 0) {
+                baseField.children = validChildren;
+              }
+            }
+
+            // Only add placeholder and multiple for non-section fields
+            if (field.type !== "section") {
+              return {
+                ...baseField,
+                placeholder: field.placeholder || "",
+                multiple: field.allowMultiple || false,
+              };
+            }
+
+            return baseField;
+          })
+          .filter(Boolean) as Record<string, unknown>[]; // Remove any null entries and assert type
       };
 
       const convertedFields = convertFormFields(formFields);
-      console.log('Converted fields for API:', convertedFields);
+      console.log("Converted fields for API:", convertedFields);
 
       if (surveyId) {
         // Update existing survey
         await updateSurvey(surveyId, {
           title: formTitle,
-          description: formDescription
+          description: formDescription,
         });
 
         await saveFormStructure(surveyId, {
           title: formTitle,
           description: formDescription,
-          form_fields: convertedFields
+          form_fields: convertedFields,
         });
 
-        message.success('Survey updated successfully');
+        message.success("Survey updated successfully");
         // Navigate back to survey list after successful update
-        navigate('/admin/surveys');
+        navigate("/admin/surveys");
       } else {
         // Create new survey
         const newSurveyResponse = await createSurvey({
           title: formTitle,
           description: formDescription,
-          is_public: false
+          is_public: false,
         });
 
         const newSurvey = newSurveyResponse.data || newSurveyResponse;
@@ -3122,33 +3149,37 @@ export default function FormBuilder({ surveyId }: FormBuilderProps) {
         await saveFormStructure(newSurvey.id, {
           title: formTitle,
           description: formDescription,
-          form_fields: convertedFields
+          form_fields: convertedFields,
         });
 
-        message.success('Survey created successfully');
+        message.success("Survey created successfully");
         // Navigate back to survey list after successful creation
-        navigate('/admin/surveys');
+        navigate("/admin/surveys");
       }
     } catch (error) {
-      console.error('Error saving survey:', error);
+      console.error("Error saving survey:", error);
       // More detailed error message
       if (error instanceof Error) {
         message.error(`Failed to save survey: ${error.message}`);
-      } else if (error && typeof error === 'object' && 'response' in error) {
-        const apiError = error as { response: { data: { message?: string, fieldErrors?: Record<string, string[]> } } };
-        let errorMessage = apiError.response?.data?.message || 'Unknown error';
-        
+      } else if (error && typeof error === "object" && "response" in error) {
+        const apiError = error as {
+          response: {
+            data: { message?: string; fieldErrors?: Record<string, string[]> };
+          };
+        };
+        let errorMessage = apiError.response?.data?.message || "Unknown error";
+
         // Show field-specific errors if available
         if (apiError.response?.data?.fieldErrors) {
           const fieldErrors = Object.entries(apiError.response.data.fieldErrors)
-            .map(([field, errors]) => `${field}: ${errors.join(', ')}`)
-            .join('; ');
+            .map(([field, errors]) => `${field}: ${errors.join(", ")}`)
+            .join("; ");
           errorMessage += ` Field errors: ${fieldErrors}`;
         }
-        
+
         message.error(`Failed to save survey: ${errorMessage}`);
       } else {
-        message.error('Failed to save survey');
+        message.error("Failed to save survey");
       }
     } finally {
       setSaving(false);
@@ -3185,8 +3216,8 @@ export default function FormBuilder({ surveyId }: FormBuilderProps) {
       options:
         type === "select" || type === "radio" || type === "checkbox"
           ? [
-              { label: "Option 1", value: "option_1" },
-              { label: "Option 2", value: "option_2" },
+              { label: "Option 1", value: "1" },
+              { label: "Option 2", value: "2" },
             ]
           : [],
       children: type === "section" ? [] : undefined,
@@ -3716,10 +3747,15 @@ export default function FormBuilder({ surveyId }: FormBuilderProps) {
                     disabled={!canSaveForm() || saving}
                     className={cn(
                       "h-8 px-3 text-xs font-medium",
-                      (!canSaveForm() || saving) && "opacity-50 cursor-not-allowed"
+                      (!canSaveForm() || saving) &&
+                        "opacity-50 cursor-not-allowed"
                     )}
                     title={
-                      !canSaveForm() ? getValidationMessage() : saving ? "Saving..." : "Save form"
+                      !canSaveForm()
+                        ? getValidationMessage()
+                        : saving
+                        ? "Saving..."
+                        : "Save form"
                     }
                   >
                     <Save className="w-3 h-3 mr-1.5" />
