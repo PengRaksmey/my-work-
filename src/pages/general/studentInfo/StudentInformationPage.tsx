@@ -11,6 +11,7 @@ import {
 } from "antd";
 import { GraduationCap } from "lucide-react";
 import { getStudent, updateStudent } from "../../../api/studentService";
+import {useTranslation} from "react-i18next";
 
 interface Pagination {
   total: number;
@@ -38,17 +39,7 @@ interface StudentData {
 const { Title } = Typography;
 const { Search } = Input;
 
-const gradeLabels: Record<number, string> = {
-  1: "មត្តេយ្យកម្រិតទាប",
-  2: "មត្តេយ្យកម្រិតមធ្យម",
-  3: "មត្តេយ្យកម្រិតខ្ពស់",
-  4: "ថ្នាក់ទី 1",
-  5: "ថ្នាក់ទី 2",
-  6: "ថ្នាក់ទី 3",
-  7: "ថ្នាក់ទី 4",
-  8: "ថ្នាក់ទី 5",
-  9: "ថ្នាក់ទី 6",
-};
+
 
 const formatDate = (dateStr: string) => {
   const date = new Date(dateStr);
@@ -68,6 +59,10 @@ const StudentInformationPage: React.FC = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [form] = Form.useForm();
   const [searchTerm, setSearchTerm] = useState("");
+  const { t } = useTranslation();
+
+ const getGradeLabel = (grade_id: number) => t(`student_information.grades.${grade_id}`);
+
 
   // Fetch data with pagination support
   const fetchStudents = async (
@@ -80,13 +75,13 @@ const StudentInformationPage: React.FC = () => {
       const response = await getStudent(page, perPage, search);
       const studentsWithLabels = response.data.list.map((student: StudentData) => ({
         ...student,
-        grade_label: gradeLabels[student.grade_id] || "Unknown",
+        grade_label: getGradeLabel(student.grade_id),
       }));
 
       setData(studentsWithLabels);
       setPagination(response.data.pagination);
     } catch (error) {
-      message.error("មិនអាចទាញយកទិន្នន័យសិស្សបាន");
+      message.error(t("messages.fetch_error"));
       console.error(error);
     } finally {
       setLoading(false);
@@ -116,25 +111,27 @@ const StudentInformationPage: React.FC = () => {
 
   const exportToCSV = () => {
     const csvHeader = [
-      "លេខរៀង",
-      "ឈ្មោះសាលា",
-      "ឈ្មោះកម្រិតថ្នាក់",
-      "ចំនួនថ្នាក់សរុប",
-      "ចំនួនសិស្សសរុប",
-      "ចំនួនសិស្សស្រីសរុប",
-      "បង្កើតនៅ",
-      "បានកែប្រែចុងក្រោយ",
+      t("table.index"),
+      t("table.school_name"),
+      t("table.grade"),
+      t("table.total_classes"),
+      t("table.total_students"),
+      t("table.total_girls"),
+      t("table.created_at"),
+      t("table.updated_at"),
+      
     ];
 
     const csvRows = data.map((item, index) => [
       index + 1,
       item.school?.name || "N/A",
-      item.grade_label,
+       getGradeLabel(item.grade_id),
       item.total_classes,
       item.total_students,
       item.total_girls,
       formatDate(item.created_at),
       formatDate(item.updated_at),
+      "",
     ]);
 
     const csvContent =
@@ -159,7 +156,7 @@ const StudentInformationPage: React.FC = () => {
     setLoading(true);
     try {
       await updateStudent(editingStudent.id, values);
-      message.success("បានកែប្រែដោយជោគជ័យ");
+      message.success(t("messages.update_success"));
 
       setData((prev) =>
         prev.map((student) =>
@@ -171,7 +168,7 @@ const StudentInformationPage: React.FC = () => {
       setEditingStudent(null);
       form.resetFields();
     } catch (error) {
-      message.error("មានបញ្ហាក្នុងការកែប្រែ");
+      message.error(t("messages.update_error"));
       console.error(error);
     } finally {
       setLoading(false);
@@ -180,55 +177,57 @@ const StudentInformationPage: React.FC = () => {
 
   const columns = [
     {
-      title: "លេខរៀង",
+      title: t("table.index"),
       key: "index",
       render: (_: any, __: any, index: number) => index + 1,
     },
     {
-      title: "ឈ្មោះសាលា",
+      title: t("table.school_name"),
       dataIndex: ["school", "name"],
       key: "school_name",
       render: (text: string, record: StudentData) =>
         record.school?.name || "N/A",
     },
     {
-      title: "ឈ្មោះកម្រិតថ្នាក់",
-      dataIndex: "grade_label",
+      title: t("table.grade"),
+     
       key: "grade_label",
+      render: (_: any, record: StudentData) => getGradeLabel(record.grade_id),
     },
     {
-      title: "ចំនួនថ្នាក់សរុប",
+      title: t("table.total_classes"),
       dataIndex: "total_classes",
       key: "total_classes",
     },
     {
-      title: "ចំនួនសិស្សសរុប",
+      title: t("table.total_students"),
       dataIndex: "total_students",
       key: "total_students",
     },
     {
-      title: "ចំនួនសិស្សស្រីសរុប",
+      title: t("table.total_girls"),
       dataIndex: "total_girls",
       key: "total_girls",
     },
     {
-      title: "បង្កើតនៅ",
+      title: t("table.created_at"),
       dataIndex: "created_at",
       key: "created_at",
       render: (text: string) => formatDate(text),
     },
     {
-      title: "បានកែប្រែចុងក្រោយ",
+      title: t("table.updated_at"),
       dataIndex: "updated_at",
       key: "updated_at",
       render: (text: string) => formatDate(text),
     },
     {
-      title: "សកម្មភាព",
+      title: t("table.actions"),
+      dataIndex: "actions",
       key: "action",
       render: (_: any, record: StudentData) => (
         <Button type="primary" onClick={() => onEdit(record)}>
-          កែប្រែ
+          {t("btn.edit")}
         </Button>
       ),
     },
@@ -251,14 +250,14 @@ const StudentInformationPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <GraduationCap size={30} strokeWidth={1.6} color="#007bff" />
           <Title level={3} style={{ margin: 0 }}>
-            <span className="text-blue-500">ព័ត៌មានសិស្ស</span>
+            <span className="text-blue-500">{t("student_information.title")}</span>
           </Title>
         </div>
       </div>
 
       <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-300">
         <Search
-          placeholder="ស្វែងរកសាលា..."
+          placeholder={t("search.placeholder")}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           onSearch={handleSearch}
@@ -268,7 +267,7 @@ const StudentInformationPage: React.FC = () => {
         />
         <div style={{ width: 100 }}></div>
         <Button type="primary" onClick={exportToCSV} size="middle">
-          ទាញយក CSV
+           {t("btn.export_csv")}
         </Button>
       </div>
 
@@ -289,7 +288,7 @@ const StudentInformationPage: React.FC = () => {
       />
 
       <Modal
-        title="កែប្រែព័ត៌មានសិស្ស"
+        title={t("btn.edit")}
         open={modalVisible}
         onCancel={() => {
           setModalVisible(false);
@@ -297,32 +296,32 @@ const StudentInformationPage: React.FC = () => {
           form.resetFields();
         }}
         onOk={() => form.submit()}
-        okText="រក្សាទុក"
-        cancelText="បោះបង់"
+        okText={t("btn.save")}
+        cancelText={t("btn.cancel")}
         confirmLoading={loading}
       >
         <Form form={form} layout="vertical" onFinish={onFinish}>
           <Form.Item
             name="total_classes"
-            label="ចំនួនថ្នាក់សរុប"
-            rules={[{ required: true, message: "សូមបំពេញចំនួនថ្នាក់" }]}
+            label={t("student_information.total_classes")}
+            rules={[{ required: true, message: t("student.errors.required_class") }]}
           >
             <InputNumber min={0} style={{ width: "100%" }} />
           </Form.Item>
 
           <Form.Item
             name="total_students"
-            label="ចំនួនសិស្សសរុប"
-            rules={[{ required: true, message: "សូមបំពេញចំនួនសិស្ស" }]}
+            label={t("student_information.total_students")}
+            rules={[{ required: true, message:  t("student.errors.required_students") }]}
           >
             <InputNumber min={0} style={{ width: "100%" }} />
           </Form.Item>
 
           <Form.Item
             name="total_girls"
-            label="ចំនួនសិស្សស្រីសរុប"
+            label={t("student_information.total_girls")}
             rules={[
-              { required: true, message: "សូមបំពេញចំនួនសិស្សស្រី" },
+              { required: true, message: t("student.errors.required_girls") },
               ({ getFieldValue }) => ({
                 validator(_, value) {
                   const totalStudents = getFieldValue("total_students");
@@ -330,7 +329,7 @@ const StudentInformationPage: React.FC = () => {
                     return Promise.resolve();
                   }
                   return Promise.reject(
-                    new Error("ចំនួនសិស្សស្រីមិនអាចធំជាងចំនួនសិស្សសរុបបានទេ")
+                    new Error(t("student.errors.girls_exceed"))
                   );
                 },
               }),

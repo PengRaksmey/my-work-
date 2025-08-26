@@ -6,6 +6,7 @@
     "general": "General",
     "school_information": "School Information",
     "student_information": "Student Management",
+    "insert_student": "Insert Student",
     "teacher_information": "Teacher Management",
     "form_data_teacher": "Teacher Data Form",
     "infrastructure": "Infrastructure",
@@ -167,5 +168,95 @@
       "footer_organization": "Department of Primary Education of MoEYS",
       "footer_rights": "All rights reserved"
     }
+  },
+
+  "insert_title": "Insert Student Data",
+  "show_preschool": "Show Preschool",
+  "hide_preschool": "Hide Preschool",
+  "btn_submit": "Submit",
+  "student": {
+    "grades": {
+      "1": " Level 1",
+      "2": " Level 2",
+      "3": " Level 3",
+      "4": "Grade 1",
+      "5": "Grade 2",
+      "6": "Grade 3",
+      "7": "Grade 4",
+      "8": "Grade 5",
+      "9": "Grade 6"
+    },
+    "labels": {
+      "total_classes": "Total Classes",
+      "total_students": "Total Students",
+      "total_girls": "Total Girls"
+    },
+    "errors": {
+      "required_classes": "Please enter total classes",
+      "required_students": "Please enter total students",
+      "required_girls": "Please enter total girls",
+      "girls_exceed": "Number of girls cannot exceed total students"
+    },
+    "messages": {
+      "at_least_one": "Please enter at least one record",
+      "success": "Data inserted successfully"
+    }
+  },
+
+
+  "student_information": {
+    "title": "Student Information",
+    "grades": {
+      "1": " Level 1",
+      "2": " Level 2",
+      "3": " Level 3",
+      "4": "Grade 1",
+      "5": "Grade 2",
+      "6": "Grade 3",
+      "7": "Grade 4",
+      "8": "Grade 5",
+      "9": "Grade 6"
+    },
+    "total_classes": "Total Classes",
+    "total_students": "Total Students",
+    "total_girls": "Total Girls",
+    "errors": {
+      "required_class": "Please enter total classes",
+      "required_students": "Please enter total students",
+      "required_girls": "Please enter total girls",
+      "girls_exceed": "Number of girls cannot bigger than total students"
+    }
+  },
+  "btn": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "export_csv": "Export CSV",
+    "edit": "Edit"
+  },
+  "table": {
+    "index": "No.",
+    "school_name": "School Name",
+    "grade": "Grade",
+    "total_classes": "Total Classes",
+    "total_students": "Total Students",
+    "total_girls": "Total Girls",
+    "created_at": "Created At",
+    "updated_at": "Last Updated",
+    "actions": "Actions"
+
+  },
+  "messages": {
+    "fetch_error": "Cannot fetch student data",
+    "update_success": "Updated successfully",
+    "update_error": "Error updating student"
+  },
+  "search": {
+    "placeholder": "Search school..."
   }
 }
+
+
+
+
+
+

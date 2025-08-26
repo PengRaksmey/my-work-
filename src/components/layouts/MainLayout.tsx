@@ -31,6 +31,7 @@ import {
   MapPin,
   FolderOpen,
   FormInput,
+  BookPlus,
   Edit,
 } from "lucide-react";
 import { getPageTitleFromMenu } from "../../utils/pageTitle";
@@ -77,7 +78,7 @@ const getMenuItems = (
         {
           key: "insert_student",
           label: t("menu.insert_student"),
-          icon: <GraduationCap size={largeFontSize} />,
+          icon: <BookPlus size={largeFontSize} />,
           className: "font-normal",
           style: { fontSize: `${largeFontSize}px` },
         },

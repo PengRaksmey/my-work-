@@ -9,27 +9,29 @@ import {
   message,
   Typography,
 } from "antd";
-import { GraduationCap } from "lucide-react";
+import { BookPlus } from "lucide-react";
 import { storeStudent } from "../../../../api/studentService";
+import {useTranslation} from "react-i18next";
 
 const { Title } = Typography;
 
 const grades = [
-  { grade_id: 1, label: "មត្តេយ្យកម្រិតទាប" },
-  { grade_id: 2, label: "មត្តេយ្យកម្រិតមធ្យម" },
-  { grade_id: 3, label: "មត្តេយ្យកម្រិតខ្ពស់" },
-  { grade_id: 4, label: "ថ្នាក់ទី 1" },
-  { grade_id: 5, label: "ថ្នាក់ទី 2" },
-  { grade_id: 6, label: "ថ្នាក់ទី 3" },
-  { grade_id: 7, label: "ថ្នាក់ទី 4" },
-  { grade_id: 8, label: "ថ្នាក់ទី 5" },
-  { grade_id: 9, label: "ថ្នាក់ទី 6" },
+  { grade_id: 1, },
+  { grade_id: 2,  },
+  { grade_id: 3, },
+  { grade_id: 4, },
+  { grade_id: 5,  },
+  { grade_id: 6,  },
+  { grade_id: 7,  },
+  { grade_id: 8,  },
+  { grade_id: 9, },
 ];
 
 const InsertStudentPage: React.FC = () => {
   const [form] = Form.useForm();
   const [hasPreschool, setHasPreschool] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { t } = useTranslation();
 
   useEffect(() => {
     const initialValues: any = {};
@@ -45,7 +47,7 @@ const InsertStudentPage: React.FC = () => {
     const totalStudents = form.getFieldValue(`total_students_${gradeId}`) || 0;
     if (value > totalStudents) {
       return Promise.reject(
-        new Error("ចំនួនសិស្សស្រីមិនអាចលើសចំនួនសិស្សសរុបបានទេ")
+        new Error(t("student.errors.girls_exceed"))
       );
     }
     return Promise.resolve();
@@ -68,14 +70,14 @@ const InsertStudentPage: React.FC = () => {
       );
 
     if (payload.length === 0) {
-      message.error("សូមបញ្ចូលទិន្នន័យយ៉ាងហោចណាស់មួយ");
+      message.error(t("message.at_least_one"));
       return;
     }
 
     setIsSubmitting(true);
     try {
       await storeStudent(payload);
-      message.success("បញ្ចូលទិន្នន័យបានជោគជ័យ");
+      message.success(t("message.create_success"));
       form.resetFields();
     } catch (error: any) {
       console.error(error);
@@ -104,14 +106,14 @@ const InsertStudentPage: React.FC = () => {
         }}
       >
         <div className="flex items-center gap-2">
-          <GraduationCap size={28} strokeWidth={1.8} />
+          <BookPlus size={28} strokeWidth={1.8} />
           <Title level={3} style={{ margin: 0}}>
-            បញ្ចូលព័ត៌មានសិស្ស
+            {t("insert_title")}
           </Title>
         </div>
 
         <Button onClick={togglePreschool} style={{ alignSelf: "flex-start",color: "#fff", backgroundColor: "#007bff", marginTop: 8 }}>
-          {hasPreschool ? "លាក់ថ្នាក់មត្តេយ្យ" : "បង្ហាញថ្នាក់មត្តេយ្យ"}
+          {hasPreschool ? t("hide_preschool") : t("show_preschool")}
         </Button>
       </div>
 
@@ -119,10 +121,10 @@ const InsertStudentPage: React.FC = () => {
         <Row gutter={[16, 16]}>
           {grades
             .filter((g) => hasPreschool || g.grade_id > 3)
-            .map(({ grade_id, label }) => (
+            .map(({ grade_id,  }) => (
               <Col key={grade_id} xs={24} sm={24} md={12} lg={8}>
                 <Card
-                  title={label}
+                  title={t(`student.grades.${grade_id}`)}
                   style={{
                     borderRadius: 8,
                     boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
@@ -132,30 +134,30 @@ const InsertStudentPage: React.FC = () => {
                   }}
                 >
                   <Form.Item
-                    label="ចំនួនថ្នាក់សរុប"
+                     label={t("student.labels.total_classes")}
                     name={`total_classes_${grade_id}`}
                     rules={[
-                      { required: true, message: "សូមបញ្ចូលចំនួនថ្នាក់សរុប" },
+                      { required: true, message: t("student.errors.required_classes") },
                     ]}
                   >
                     <InputNumber min={0} style={{ width: "100%" }} />
                   </Form.Item>
                   <Form.Item
-                    label="ចំនួនសិស្សសរុប"
+                    label={t("student.labels.total_students")}
                     name={`total_students_${grade_id}`}
                     rules={[
-                      { required: true, message: "សូមបញ្ចូលចំនួនសិស្សសរុប" },
+                      { required: true, message: t("student.errors.required_students") },
                     ]}
                   >
                     <InputNumber min={0} style={{ width: "100%" }} />
                   </Form.Item>
                   <Form.Item
-                    label="ចំនួនសិស្សស្រីសរុប"
+                      label={t("student.labels.total_girls")}
                     name={`total_girls_${grade_id}`}
                     rules={[
                       {
                         required: true,
-                        message: "សូមបញ្ចូលចំនួនសិស្សស្រីសរុប",
+                        message: t("student.errors.required_girls"),
                       },
                       {
                         validator: (_, value) =>
@@ -176,7 +178,7 @@ const InsertStudentPage: React.FC = () => {
             loading={isSubmitting}
             disabled={isSubmitting}
           >
-            បញ្ចូលទិន្នន័យ
+           {t("btn_submit")}
           </Button>
         </Form.Item>
       </Form>
